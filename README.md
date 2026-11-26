@@ -4,9 +4,9 @@ Build behaviours for World at War single player, multiplayer and Zombies. Assemb
 
 WaW Visual Scripter is not affiliated with Treyarch, Activision or any modding community.
 
-![A sidearm pickup behaviour beside its generated GSC in WaW Visual Scripter](images/sidearm-pickup-editor.png)
+![The Two-switch puzzle starter open in the maximized Behaviours editor, with its generated GSC on the right](images/preview.png)
 
-**Full-size screenshots** · [Behaviours editor](images/sidearm-pickup-editor.png) · [Scripting Reference](images/scripting-reference.png) · [Starters](images/starter-browser.png)
+**Popup screenshots** · [Scripting Reference](images/scripting-reference.png) · [Starters](images/starter-browser.png)
 
 ## Download and run
 
