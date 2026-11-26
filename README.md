@@ -6,7 +6,7 @@ WaW Visual Scripter is not affiliated with Treyarch, Activision or any modding c
 
 ![A sidearm pickup behaviour beside its generated GSC in WaW Visual Scripter](images/sidearm-pickup-editor.png)
 
-**Full-size screenshots** · [Behaviours editor](images/sidearm-pickup-editor.png) · [Starters](images/starter-browser.png) · [Engine functions](images/scripting-reference-engine-functions.png) · [Utility functions](images/scripting-reference-utility-functions.png)
+**Full-size screenshots** · [Behaviours editor](images/sidearm-pickup-editor.png) · [Scripting Reference](images/scripting-reference.png) · [Starters](images/starter-browser.png)
 
 ## Download and run
 
