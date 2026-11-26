@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WaW Visual Scripter</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand"><span class="brand-symbol" aria-hidden="true">≋</span> WaW Visual Scripter <small id="app-version">v0.1.0</small></div>
+    <label class="filename"><input id="filename" aria-label="Script filename" spellcheck="false"><span>.gsc</span></label>
+    <div class="toolbar-actions">
+      <button id="open-reference" aria-haspopup="dialog">Reference…</button>
+      <button id="new">New</button><button id="open">Open…</button>
+      <select id="document-mode" aria-label="Behaviour game mode" title="Behaviour game mode">
+        <option>Single player</option><option>Multiplayer</option><option selected>Zombies</option>
+      </select>
+      <select id="starter" aria-label="Open a starter behaviour">
+        <option value="">Starters…</option>
+        <optgroup label="Mission events" data-mode="Single player">
+          <option value="sp_patrol_order">Send a guard to a marker</option>
+          <option value="sp_supply_cache">Collect a sidearm</option>
+          <option value="sp_cargo_lift">Call a cargo lift</option>
+          <option value="sp_radio_report">Report reaching a checkpoint</option>
+          <option value="sp_village_objective">Complete a mission objective</option>
+          <option value="sp_quiet_dialogue">Quiet allied chatter for a scene</option>
+          <option value="sp_shellshock_zone">Apply a brief shellshock effect</option>
+        </optgroup>
+        <optgroup label="Match events" data-mode="Multiplayer">
+          <option value="mp_team_radio">Send a team radio message</option>
+          <option value="mp_supply_pickup">Claim a sidearm pickup</option>
+          <option value="mp_open_route">Open a shortcut for the match</option>
+          <option value="mp_beacon">Announce who reached a beacon</option>
+          <option value="mp_team_scores">Show both team scores</option>
+          <option value="mp_team_cue">Play a sound for one team</option>
+          <option value="mp_team_switch">Reserve a switch for one team</option>
+        </optgroup>
+        <optgroup label="Doors" data-shared>
+          <option value="hinged_door">Single hinged door</option>
+          <option value="double_hinged_door">Double hinged doors</option>
+          <option value="sliding_door">Single sliding door</option>
+          <option value="double_sliding_door">Double sliding doors</option>
+        </optgroup>
+        <optgroup label="Movement and effects">
+          <option value="move_object" data-shared>Move an object</option>
+          <option value="power_chime">Power-on sound</option>
+          <option value="switch_sparks" data-shared>Sparks on use</option>
+        </optgroup>
+        <optgroup label="Player inventory">
+          <option value="give_carbine">Give a player a weapon</option>
+          <option value="switch_sidearm">Switch to an owned weapon</option>
+          <option value="take_carbine">Take a weapon</option>
+          <option value="give_grenades">Give two stick grenades</option>
+          <option value="take_equipment">Remove a Molotov</option>
+          <option value="starting_weapon_list">Give every starting player a weapon list</option>
+          <option value="random_player_weapon">Give one random player a weapon</option>
+        </optgroup>
+        <optgroup label="Players">
+          <option value="host_name">Show the host’s name</option>
+        </optgroup>
+        <optgroup label="Zombies utilities">
+          <option value="grant_perk">Give Speed Cola</option>
+          <option value="max_ammo">Activate team Max Ammo</option>
+          <option value="box_weapon_limit">Limit a mystery-box reward</option>
+          <option value="stock_wall_buy">Set up a working wall buy</option>
+          <option value="registry_reward">Pick a registered weapon by name</option>
+        </optgroup>
+        <optgroup label="Spawning and tags">
+          <option value="random_prop">Spawn a prop at one of five markers</option>
+          <option value="player_tag_fx">Play an effect on a player tag</option>
+          <option value="spawn_anchor">Spawn an origin for a moving prop</option>
+        </optgroup>
+        <optgroup label="Collections" data-shared>
+          <option value="struct_message">Store and read a struct field</option>
+          <option value="room_messages">Look up messages by room name</option>
+        </optgroup>
+        <optgroup label="Sequences">
+          <option value="two_switches">Two-switch puzzle</option>
+          <option value="escalator" data-shared>Escalator</option>
+        </optgroup>
+      </select>
+      <button id="save">Save as…</button>
+      <button id="export" class="primary">Export .gsc</button>
+    </div>
+  </header>
+  <main>
+    <aside class="library pane">
+      <h2>Block library</h2>
+      <div class="search"><input type="search" id="search" placeholder="Search blocks…" aria-label="Search blocks"></div>
+      <nav id="catalog" aria-label="Blocks"></nav>
+    </aside>
+    <div class="split-view" id="split-view">
+      <section class="workspace pane" id="workspace">
+        <div class="pane-head"><h2>Behaviours</h2><div class="tools"><button id="undo" title="Undo" aria-label="Undo">↶</button><button id="redo" title="Redo" aria-label="Redo">↷</button></div></div>
+        <div class="document-head"><span class="sequence-mark" aria-hidden="true">⑂</span><input id="title" aria-label="Behaviour name" title="Rename behaviour"></div>
+        <div id="outline" class="scroll"></div>
+      </section>
+      <div id="splitter" role="separator" tabindex="0" aria-label="Behaviours pane width" aria-orientation="vertical" aria-controls="workspace" aria-valuenow="60" title="Drag to resize · Arrow keys to adjust · Double-click to reset"></div>
+      <section class="preview pane">
+        <div class="pane-head"><h2><span class="code-icon">&lt;/&gt;</span> Generated GSC</h2><button id="copy">Copy</button></div>
+        <div id="code" class="code scroll" tabindex="0" aria-label="Generated GSC"></div>
+        <div id="setup-splitter" role="separator" tabindex="0" aria-label="Map setup height" aria-orientation="horizontal" aria-controls="setup" title="Drag to resize Map setup · Arrow keys to adjust · Double-click to reset"></div>
+        <details class="setup"><summary>Map setup</summary><div id="setup"></div></details>
+      </section>
+    </div>
+  </main>
+  <footer><span id="count"></span><span id="status" role="status"></span><button id="open-about" aria-haspopup="dialog">About</button></footer>
+  <dialog id="about" class="app-dialog" aria-labelledby="about-title">
+    <h2 id="about-title">WaW Visual Scripter</h2>
+    <p>Build a behaviour, read its GSC and export it for your World at War map. Use the game and Modtools to build and playtest your map.</p>
+    <p>Created by phil81334 with JavaScript, Rust and Tauri. Application code is licensed under GPL-3.0-only.</p>
+    <p class="repository-url">https://github.com/phil81334/waw-visual-scripter</p>
+    <form method="dialog" class="dialog-actions"><button autofocus>Close</button></form>
+  </dialog>
+  <input id="file" type="file" accept=".wawvs" hidden>
+  <dialog id="file-picker" class="app-dialog" aria-labelledby="picker-title">
+    <h2 id="picker-title"></h2>
+    <fieldset id="picker-controls">
+      <form id="picker-address">
+        <button type="button" id="picker-up" aria-label="Parent folder" title="Parent folder">↑</button>
+        <label for="picker-path">Folder</label>
+        <input id="picker-path" spellcheck="false" autocomplete="off">
+        <button>Go</button>
+      </form>
+      <div class="picker-browser">
+        <nav id="picker-locations" aria-label="Locations"></nav>
+        <div id="picker-list" aria-label="Folders and files" tabindex="0"></div>
+      </div>
+      <form id="picker-file">
+        <label for="picker-name">File name</label>
+        <input id="picker-name" spellcheck="false" autocomplete="off">
+      </form>
+    </fieldset>
+    <p id="picker-status" role="status"></p>
+    <div class="dialog-actions"><button id="picker-cancel">Cancel</button><button form="picker-file" id="picker-submit" class="primary"></button></div>
+  </dialog>
+  <dialog id="confirmation" class="app-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-message"></p>
+    <form method="dialog" class="dialog-actions">
+      <button id="confirm-cancel" value="cancel" autofocus>Cancel</button><button id="confirm-accept" class="primary" value="accept"></button>
+    </form>
+  </dialog>
+  <dialog id="reference" aria-labelledby="reference-title">
+    <header class="reference-head"><h2 id="reference-title">World at War scripting reference</h2><button id="close-reference">Close</button></header>
+    <div class="reference-filters">
+      <input id="reference-query" type="search" aria-label="Search scripting reference" placeholder="Search functions or ask how to do something…" autofocus>
+      <select id="reference-kind" aria-label="Reference entries">
+        <option>All entries</option>
+        <option>Engine functions</option>
+        <option>Utility functions</option>
+        <option>Starters</option>
+      </select>
+      <select id="reference-mode" aria-label="Game mode">
+        <option>All modes</option>
+        <option>Single player</option>
+        <option>Multiplayer</option>
+        <option>Zombies</option>
+      </select>
+    </div>
+    <div class="reference-body">
+      <div class="reference-index"><p id="reference-count" role="status"></p><nav id="reference-results" aria-label="Reference results"></nav></div>
+      <article id="reference-detail" tabindex="0" aria-label="Reference entry"></article>
+    </div>
+  </dialog>
+  <script type="module" src="./editor.js"></script>
+</body>
+</html>

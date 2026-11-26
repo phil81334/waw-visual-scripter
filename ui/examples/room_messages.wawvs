@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "filename": "room_messages",
+  "title": "Look up messages by room name",
+  "notes": "No Radiant setup is required. Each room name is a text key. Change a room name or message, or add another Set keyed entry before Get array keys. The loop reads and displays each message once. Either message may appear first.",
+  "steps": [
+    {
+      "id": "messages",
+      "type": "createTable",
+      "values": {
+        "as": "messages"
+      }
+    },
+    {
+      "id": "lobby",
+      "type": "setEntry",
+      "values": {
+        "table": "messages",
+        "key": "lobby",
+        "format": "Text",
+        "value": "Welcome to the lobby"
+      }
+    },
+    {
+      "id": "workshop",
+      "type": "setEntry",
+      "values": {
+        "table": "messages",
+        "key": "workshop",
+        "format": "Text",
+        "value": "Workshop ready"
+      }
+    },
+    {
+      "id": "keys",
+      "type": "arrayKeys",
+      "values": {
+        "table": "messages",
+        "as": "rooms"
+      }
+    },
+    {
+      "id": "rooms",
+      "type": "each",
+      "values": {
+        "array": "rooms",
+        "item": "room",
+        "mode": "In sequence"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "type": "readEntry",
+          "values": {
+            "table": "messages",
+            "key": "$room",
+            "as": "message"
+          }
+        },
+        {
+          "id": "display",
+          "type": "showValue",
+          "values": {
+            "value": "message"
+          }
+        }
+      ]
+    }
+  ]
+}

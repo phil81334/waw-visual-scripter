@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "mode": "Single player",
+  "filename": "sp_village_objective",
+  "title": "Complete a mission objective",
+  "notes": "Place a script_origin named village_marker at the destination. Surround it with a dedicated player-only trigger_multiple named village_arrival. Choose a free objective slot in both objective blocks. The sample uses the stock MAK_OBJ_SECURE_VILLAGE text. Include that localised string in your map build or select your own string key.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "village_marker",
+        "as": "marker"
+      }
+    },
+    {
+      "id": "find-2",
+      "type": "find",
+      "values": {
+        "target": "village_arrival",
+        "as": "zone"
+      }
+    },
+    {
+      "id": "missionObjective-3",
+      "type": "missionObjective",
+      "values": {
+        "slot": "0",
+        "entity": "marker",
+        "textKey": "MAK_OBJ_SECURE_VILLAGE"
+      }
+    },
+    {
+      "id": "trigger-4",
+      "type": "trigger",
+      "values": {
+        "entity": "zone",
+        "as": "player"
+      }
+    },
+    {
+      "id": "completeObjective-5",
+      "type": "completeObjective",
+      "values": {
+        "slot": "0"
+      }
+    },
+    {
+      "id": "remove-6",
+      "type": "remove",
+      "values": {
+        "entity": "zone"
+      }
+    }
+  ]
+}

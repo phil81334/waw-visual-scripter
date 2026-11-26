@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "filename": "take_carbine",
+  "title": "Take a weapon",
+  "notes": "Place a dedicated trigger_use named take_carbine_use within reach. The first use runs this example once.\nGive the test player zombie_m1carbine first. Only that item is removed. Change Weapon to another owned inventory ID to reuse the example.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "take_carbine_use",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "take-3",
+      "type": "take",
+      "values": {
+        "player": "player",
+        "weapon": "zombie_m1carbine"
+      }
+    },
+    {
+      "id": "remove-4",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    }
+  ]
+}

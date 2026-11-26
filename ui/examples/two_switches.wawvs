@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "filename": "two_switches",
+  "title": "Two-switch puzzle",
+  "notes": "Place two separate trigger_use brushes named puzzle_left and puzzle_right. Put a script_origin named puzzle_speaker where the completion sound should play. Include the perks_power_on sound alias in the mod. After power is on, the two switches can be used in either order. Each has its own listener and is removed when used. The two puzzle flags remember which switches have fired. Use unique flag names if adding this puzzle more than once.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "puzzle_speaker",
+        "as": "speaker"
+      }
+    },
+    {
+      "id": "initFlag-2",
+      "type": "initFlag",
+      "values": {
+        "flag": "vs_puzzle_left_used"
+      }
+    },
+    {
+      "id": "initFlag-3",
+      "type": "initFlag",
+      "values": {
+        "flag": "vs_puzzle_right_used"
+      }
+    },
+    {
+      "id": "waitFlag-4",
+      "type": "waitFlag",
+      "values": {
+        "flag": "electricity_on"
+      }
+    },
+    {
+      "id": "worker-5",
+      "type": "worker",
+      "values": {},
+      "steps": [
+        {
+          "id": "find-6",
+          "type": "find",
+          "values": {
+            "target": "puzzle_left",
+            "as": "use_trigger"
+          }
+        },
+        {
+          "id": "trigger-7",
+          "type": "trigger",
+          "values": {
+            "entity": "use_trigger",
+            "as": "player"
+          }
+        },
+        {
+          "id": "remove-8",
+          "type": "remove",
+          "values": {
+            "entity": "use_trigger"
+          }
+        },
+        {
+          "id": "setFlag-9",
+          "type": "setFlag",
+          "values": {
+            "flag": "vs_puzzle_left_used"
+          }
+        }
+      ]
+    },
+    {
+      "id": "worker-10",
+      "type": "worker",
+      "values": {},
+      "steps": [
+        {
+          "id": "find-11",
+          "type": "find",
+          "values": {
+            "target": "puzzle_right",
+            "as": "use_trigger"
+          }
+        },
+        {
+          "id": "trigger-12",
+          "type": "trigger",
+          "values": {
+            "entity": "use_trigger",
+            "as": "player"
+          }
+        },
+        {
+          "id": "remove-13",
+          "type": "remove",
+          "values": {
+            "entity": "use_trigger"
+          }
+        },
+        {
+          "id": "setFlag-14",
+          "type": "setFlag",
+          "values": {
+            "flag": "vs_puzzle_right_used"
+          }
+        }
+      ]
+    },
+    {
+      "id": "waitFlag-15",
+      "type": "waitFlag",
+      "values": {
+        "flag": "vs_puzzle_left_used"
+      }
+    },
+    {
+      "id": "waitFlag-16",
+      "type": "waitFlag",
+      "values": {
+        "flag": "vs_puzzle_right_used"
+      }
+    },
+    {
+      "id": "sound-17",
+      "type": "sound",
+      "values": {
+        "entity": "speaker",
+        "alias": "perks_power_on"
+      }
+    }
+  ]
+}

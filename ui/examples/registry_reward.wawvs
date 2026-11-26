@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "filename": "registry_reward",
+  "title": "Pick a registered weapon by name",
+  "notes": "Place a dedicated trigger_use named registry_reward_use within reach. The first use runs this example once.\nThis reads the keys of level.zombie_weapons after Zombies initialisation, chooses one name, and gives that item. This teaching example uses the complete map registry, including upgraded entries; a real mystery box uses additional ownership and eligibility rules.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "registry_reward_use",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "weaponKeys-3",
+      "type": "weaponKeys",
+      "values": {
+        "as": "registered"
+      }
+    },
+    {
+      "id": "pick-4",
+      "type": "pick",
+      "values": {
+        "array": "registered",
+        "as": "reward"
+      }
+    },
+    {
+      "id": "give-5",
+      "type": "give",
+      "values": {
+        "player": "player",
+        "weapon": "$reward"
+      }
+    },
+    {
+      "id": "remove-6",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    }
+  ]
+}

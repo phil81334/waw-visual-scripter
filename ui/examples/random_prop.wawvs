@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "filename": "random_prop",
+  "title": "Spawn a prop at one of five markers",
+  "notes": "Place a dedicated trigger_use named random_prop_use within reach. The first use runs this example once.\nPlace five script_origin entities named prop_spot. Rotate each marker to set the prop orientation. Include xmodel zombie_teddybear in the mod build. One random marker is chosen; the script spawns a script_model there. No AI spawner is involved.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "random_prop_use",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "findAll-3",
+      "type": "findAll",
+      "values": {
+        "target": "prop_spot",
+        "as": "spots"
+      }
+    },
+    {
+      "id": "pick-4",
+      "type": "pick",
+      "values": {
+        "array": "spots",
+        "as": "spot"
+      }
+    },
+    {
+      "id": "spawnModel-5",
+      "type": "spawnModel",
+      "values": {
+        "entity": "spot",
+        "model": "zombie_teddybear",
+        "as": "bear"
+      }
+    },
+    {
+      "id": "remove-6",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "filename": "take_equipment",
+  "title": "Remove a Molotov",
+  "notes": "Place a dedicated trigger_use named take_equipment_use within reach. The first use runs this example once.\nHave the player acquire molotov_zombie first. Equipment carried as a weapon uses its inventory ID. Change it to molotov if your map uses the other variant.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "take_equipment_use",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "take-3",
+      "type": "take",
+      "values": {
+        "player": "player",
+        "weapon": "molotov_zombie"
+      }
+    },
+    {
+      "id": "remove-4",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    }
+  ]
+}

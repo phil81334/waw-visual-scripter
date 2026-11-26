@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "mode": "Multiplayer",
+  "filename": "mp_supply_pickup",
+  "title": "Claim a sidearm pickup",
+  "notes": "Place a trigger_use named supply_pickup at the pickup location. Include colt_mp in the multiplayer mod build. The first player to use it receives and equips the sidearm. The pickup is shared and can be claimed once per map start.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "supply_pickup",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-3",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    },
+    {
+      "id": "give-4",
+      "type": "give",
+      "values": {
+        "player": "player",
+        "weapon": "colt_mp",
+        "as": "reward"
+      }
+    },
+    {
+      "id": "equip-5",
+      "type": "equip",
+      "values": {
+        "player": "player",
+        "weapon": "$reward"
+      }
+    }
+  ]
+}

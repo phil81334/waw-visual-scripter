@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "mode": "Multiplayer",
+  "filename": "mp_open_route",
+  "title": "Open a shortcut for the match",
+  "notes": "Create a script_brushmodel named shortcut_gate with an origin brush and a script_origin named shortcut_open at the retracted position. Place a dedicated trigger_use named shortcut_control. On first use the gate opens for everyone and announces when movement finishes.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "shortcut_control",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-3",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    },
+    {
+      "id": "find-4",
+      "type": "find",
+      "values": {
+        "target": "shortcut_gate",
+        "as": "mover"
+      }
+    },
+    {
+      "id": "find-5",
+      "type": "find",
+      "values": {
+        "target": "shortcut_open",
+        "as": "destination"
+      }
+    },
+    {
+      "id": "move-6",
+      "type": "move",
+      "values": {
+        "entity": "mover",
+        "to": "destination",
+        "seconds": "2"
+      }
+    },
+    {
+      "id": "movedone-7",
+      "type": "movedone",
+      "values": {
+        "entity": "mover"
+      }
+    },
+    {
+      "id": "showMessage-8",
+      "type": "showMessage",
+      "values": {
+        "message": "The shortcut is open."
+      }
+    }
+  ]
+}

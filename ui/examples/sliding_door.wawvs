@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "filename": "sliding_door",
+  "title": "Single sliding door",
+  "notes": "Use a dedicated trigger_use brush where the player can reach it. This starter removes that trigger after its first use, so the use prompt disappears. Name it slide_use.\nMake the panel a script_brushmodel named slide_leaf. Place a script_origin named slide_open inside the wall pocket on the left or right, in line with the track. Move this marker to the other side to reverse the opening direction. Give each moving brush its own centred origin brush. Put each destination at the final position of that origin, at exactly the same height as it starts. Leave a pocket deep enough for the whole leaf to clear the opening.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "slide_leaf",
+        "as": "panel"
+      }
+    },
+    {
+      "id": "find-2",
+      "type": "find",
+      "values": {
+        "target": "slide_open",
+        "as": "open_position"
+      }
+    },
+    {
+      "id": "find-3",
+      "type": "find",
+      "values": {
+        "target": "slide_use",
+        "as": "use_trigger"
+      }
+    },
+    {
+      "id": "trigger-4",
+      "type": "trigger",
+      "values": {
+        "entity": "use_trigger",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-5",
+      "type": "remove",
+      "values": {
+        "entity": "use_trigger"
+      }
+    },
+    {
+      "id": "move-6",
+      "type": "move",
+      "values": {
+        "entity": "panel",
+        "to": "open_position",
+        "seconds": "1.5"
+      }
+    }
+  ]
+}

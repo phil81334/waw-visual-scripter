@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "mode": "Multiplayer",
+  "filename": "mp_beacon",
+  "title": "Announce who reached a beacon",
+  "notes": "Place a dedicated player-activated trigger_multiple named relay_beacon at the finish. The first player to enter claims the beacon. Their multiplayer display name is included in a message to everyone.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "relay_beacon",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-3",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    },
+    {
+      "id": "playerName-4",
+      "type": "playerName",
+      "values": {
+        "player": "player",
+        "as": "runner"
+      }
+    },
+    {
+      "id": "showMessage-5",
+      "type": "showMessage",
+      "values": {
+        "message": "{runner} reached the beacon."
+      }
+    }
+  ]
+}

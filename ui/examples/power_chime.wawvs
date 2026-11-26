@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "filename": "power_chime",
+  "title": "Power-on sound",
+  "notes": "Place a script_origin named power_speaker where the sound should come from. This starter waits for the existing Zombies electricity_on flag and plays the perks_power_on sound alias once. Include the stock sound alias and its sound assets in your mod if your map does not already load them.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "power_speaker",
+        "as": "speaker"
+      }
+    },
+    {
+      "id": "waitFlag-2",
+      "type": "waitFlag",
+      "values": {
+        "flag": "electricity_on"
+      }
+    },
+    {
+      "id": "sound-3",
+      "type": "sound",
+      "values": {
+        "entity": "speaker",
+        "alias": "perks_power_on"
+      }
+    }
+  ]
+}

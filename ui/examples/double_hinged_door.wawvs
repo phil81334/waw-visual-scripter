@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "filename": "double_hinged_door",
+  "title": "Double hinged doors",
+  "notes": "Use a dedicated trigger_use brush where the player can reach it. This starter removes that trigger after its first use, so the use prompt disappears. Name it pair_use.\nCreate separate closed script_brushmodel leaves named pair_left and pair_right. Put a script_origin at each outside hinge-side corner. Name them pair_left_hinge and pair_right_hinge. Each leaf links only to its own hinge. Keep the script_origin upright. Its position sets the axis of the swing. The leaf stays where you built it when linked. Reverse the sign of Degrees if the swing goes the wrong way. Reverse both angles together to open to the other side.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "pair_left",
+        "as": "left_leaf"
+      }
+    },
+    {
+      "id": "find-2",
+      "type": "find",
+      "values": {
+        "target": "pair_right",
+        "as": "right_leaf"
+      }
+    },
+    {
+      "id": "find-3",
+      "type": "find",
+      "values": {
+        "target": "pair_left_hinge",
+        "as": "left_hinge"
+      }
+    },
+    {
+      "id": "find-4",
+      "type": "find",
+      "values": {
+        "target": "pair_right_hinge",
+        "as": "right_hinge"
+      }
+    },
+    {
+      "id": "find-5",
+      "type": "find",
+      "values": {
+        "target": "pair_use",
+        "as": "use_trigger"
+      }
+    },
+    {
+      "id": "link-6",
+      "type": "link",
+      "values": {
+        "entity": "left_leaf",
+        "parent": "left_hinge"
+      }
+    },
+    {
+      "id": "link-7",
+      "type": "link",
+      "values": {
+        "entity": "right_leaf",
+        "parent": "right_hinge"
+      }
+    },
+    {
+      "id": "trigger-8",
+      "type": "trigger",
+      "values": {
+        "entity": "use_trigger",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-9",
+      "type": "remove",
+      "values": {
+        "entity": "use_trigger"
+      }
+    },
+    {
+      "id": "yaw-10",
+      "type": "yaw",
+      "values": {
+        "entity": "left_hinge",
+        "degrees": "90",
+        "seconds": "1"
+      }
+    },
+    {
+      "id": "yaw-11",
+      "type": "yaw",
+      "values": {
+        "entity": "right_hinge",
+        "degrees": "-90",
+        "seconds": "1"
+      }
+    }
+  ]
+}

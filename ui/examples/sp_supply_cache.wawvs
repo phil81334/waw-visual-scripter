@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "mode": "Single player",
+  "filename": "sp_supply_cache",
+  "title": "Collect a sidearm",
+  "notes": "Place a trigger_use named supply_cache_use on the supply cabinet. Include the campaign colt weapon asset in the mod. The first use gives that player the pistol and switches to it.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "supply_cache_use",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-3",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    },
+    {
+      "id": "give-4",
+      "type": "give",
+      "values": {
+        "player": "player",
+        "weapon": "colt",
+        "as": "reward"
+      }
+    },
+    {
+      "id": "equip-5",
+      "type": "equip",
+      "values": {
+        "player": "player",
+        "weapon": "$reward"
+      }
+    }
+  ]
+}

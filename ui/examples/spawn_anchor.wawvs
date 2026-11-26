@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "filename": "spawn_anchor",
+  "title": "Spawn an origin for a moving prop",
+  "notes": "Place a script_origin named anchor_start and another named anchor_end. Include xmodel zombie_teddybear in your build. At map start the script creates a new script_origin at anchor_start, spawns the model there, links it to that origin and moves the origin to anchor_end.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "anchor_start",
+        "as": "start"
+      }
+    },
+    {
+      "id": "find-2",
+      "type": "find",
+      "values": {
+        "target": "anchor_end",
+        "as": "destination"
+      }
+    },
+    {
+      "id": "spawnOrigin-3",
+      "type": "spawnOrigin",
+      "values": {
+        "entity": "start",
+        "as": "anchor"
+      }
+    },
+    {
+      "id": "spawnModel-4",
+      "type": "spawnModel",
+      "values": {
+        "entity": "anchor",
+        "model": "zombie_teddybear",
+        "as": "bear"
+      }
+    },
+    {
+      "id": "link-5",
+      "type": "link",
+      "values": {
+        "entity": "bear",
+        "parent": "anchor"
+      }
+    },
+    {
+      "id": "move-6",
+      "type": "move",
+      "values": {
+        "entity": "anchor",
+        "to": "destination",
+        "seconds": "2"
+      }
+    }
+  ]
+}

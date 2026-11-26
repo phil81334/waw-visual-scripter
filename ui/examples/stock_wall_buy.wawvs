@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "filename": "stock_wall_buy",
+  "title": "Set up a working wall buy",
+  "notes": "Place a dedicated trigger_use named carbine_purchase facing a script_model named carbine_display. Assign the matching weapon world model to the display in Radiant. Do not name this trigger weapon_upgrade: the stock initializer would start a second listener. Include zombie_m1carbine in the map's Zombies weapon list, with its normal cost and hint. The original WaW listener handles repeat purchases, ammo and points.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "carbine_purchase",
+        "as": "purchase"
+      }
+    },
+    {
+      "id": "find-2",
+      "type": "find",
+      "values": {
+        "target": "carbine_display",
+        "as": "display"
+      }
+    },
+    {
+      "id": "wallBuy-3",
+      "type": "wallBuy",
+      "values": {
+        "entity": "purchase",
+        "display": "display",
+        "weapon": "zombie_m1carbine"
+      }
+    }
+  ]
+}

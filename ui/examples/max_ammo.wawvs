@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "filename": "max_ammo",
+  "title": "Activate team Max Ammo",
+  "notes": "Place a dedicated trigger_use named max_ammo_use within reach. The first use runs this example once.\nEnable full_ammo in your map's Zombies power-up list. The action uses the registered entry and the stock team refill and HUD routine. The reward is immediate without a pickup model.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "max_ammo_use",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "maxAmmo-3",
+      "type": "maxAmmo",
+      "values": {}
+    },
+    {
+      "id": "remove-4",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    }
+  ]
+}

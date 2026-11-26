@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "filename": "switch_sparks",
+  "title": "Sparks on use",
+  "notes": "Use a dedicated trigger_use brush where the player can reach it. This starter removes that trigger after its first use, so the use prompt disappears. Name it spark_use.\nPlace a script_origin named spark_emitter where the burst should appear. Include the FX asset env/electrical/fx_elec_wire_spark_burst in your mod build. The generated init() loads it during map precaching. Follow both calls shown in Map setup.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "spark_use",
+        "as": "use_trigger"
+      }
+    },
+    {
+      "id": "find-2",
+      "type": "find",
+      "values": {
+        "target": "spark_emitter",
+        "as": "emitter"
+      }
+    },
+    {
+      "id": "trigger-3",
+      "type": "trigger",
+      "values": {
+        "entity": "use_trigger",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-4",
+      "type": "remove",
+      "values": {
+        "entity": "use_trigger"
+      }
+    },
+    {
+      "id": "fx-5",
+      "type": "fx",
+      "values": {
+        "entity": "emitter",
+        "asset": "env/electrical/fx_elec_wire_spark_burst"
+      }
+    }
+  ]
+}

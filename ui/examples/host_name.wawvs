@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "filename": "host_name",
+  "title": "Show the host’s name",
+  "notes": "No Radiant setup is needed. Once the starting group is connected, this displays the co-op host’s name to everyone. The Player input on Read player name can also use a player selected at random or the activator of a trigger.",
+  "steps": [
+    {
+      "id": "waitFlag",
+      "type": "waitFlag",
+      "values": {
+        "flag": "all_players_connected"
+      }
+    },
+    {
+      "id": "host",
+      "type": "host",
+      "values": {
+        "as": "host"
+      }
+    },
+    {
+      "id": "playerName",
+      "type": "playerName",
+      "values": {
+        "player": "host",
+        "as": "host_name"
+      }
+    },
+    {
+      "id": "showValue",
+      "type": "showValue",
+      "values": {
+        "value": "host_name"
+      }
+    }
+  ]
+}

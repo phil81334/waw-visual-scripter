@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "filename": "starting_weapon_list",
+  "title": "Give every starting player a weapon list",
+  "notes": "No Radiant entities needed. Include both listed weapon assets in the mod. This adds the listed items to the starting loadout once. It waits for the initial co-op group and each player's loadout_given flag from maps/_loadout.gsc. Edit the comma-separated list. The inner loop gives each item to the player from the outer loop.",
+  "steps": [
+    {
+      "id": "weaponList-1",
+      "type": "weaponList",
+      "values": {
+        "items": "zombie_colt, zombie_m1carbine",
+        "as": "kit"
+      }
+    },
+    {
+      "id": "waitFlag-2",
+      "type": "waitFlag",
+      "values": {
+        "flag": "all_players_connected"
+      }
+    },
+    {
+      "id": "players-3",
+      "type": "players",
+      "values": {
+        "as": "players"
+      }
+    },
+    {
+      "id": "each-4",
+      "type": "each",
+      "values": {
+        "array": "players",
+        "item": "player",
+        "mode": "Together"
+      },
+      "steps": [
+        {
+          "id": "waitLoadout-5",
+          "type": "waitLoadout",
+          "values": {
+            "player": "player"
+          }
+        },
+        {
+          "id": "each-6",
+          "type": "each",
+          "values": {
+            "array": "kit",
+            "item": "weapon",
+            "mode": "In sequence"
+          },
+          "steps": [
+            {
+              "id": "give-7",
+              "type": "give",
+              "values": {
+                "player": "player",
+                "weapon": "$weapon"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

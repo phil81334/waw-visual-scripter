@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "filename": "grant_perk",
+  "title": "Give Speed Cola",
+  "notes": "Place a dedicated trigger_use named grant_perk_use within reach. The first use runs this example once.\nUse a Zombies map with stock perk scripts and HUD shaders initialised. The first eligible activation grants the perk directly, with its HUD icon and normal loss-on-down handling. It skips the paid vending and drinking sequence.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "grant_perk_use",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "perk-3",
+      "type": "perk",
+      "values": {
+        "player": "player",
+        "perk": "specialty_fastreload"
+      }
+    },
+    {
+      "id": "remove-4",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    }
+  ]
+}

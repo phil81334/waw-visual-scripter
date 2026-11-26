@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "filename": "switch_sidearm",
+  "title": "Switch to an owned weapon",
+  "notes": "Place a dedicated trigger_use named switch_sidearm_use within reach. The first use runs this example once.\nThe PG loadout gives zombie_colt at spawn. The action checks that the activating player still owns it before switching.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "switch_sidearm_use",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "equip-3",
+      "type": "equip",
+      "values": {
+        "player": "player",
+        "weapon": "zombie_colt"
+      }
+    },
+    {
+      "id": "remove-4",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    }
+  ]
+}

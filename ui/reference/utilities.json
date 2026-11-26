@@ -1,0 +1,3179 @@
+[
+  {
+    "name": "flag_init",
+    "module": "common_scripts\\utility",
+    "category": "Level flags",
+    "receiver": "",
+    "purpose": "Create a named level flag. It starts false. Initialise your own flag once before reading or setting it.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "A new, unique flag name for this map."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "common_scripts\\utility::flag_init(\"lift_ready\");",
+    "definition": "raw/common_scripts/utility.gsc:372",
+    "source": "raw/maps/_zombiemode.gsc:634"
+  },
+  {
+    "name": "flag",
+    "module": "common_scripts\\utility",
+    "category": "Level flags",
+    "receiver": "",
+    "purpose": "Read an initialised level flag without waiting.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Name of a level flag created with flag_init."
+      }
+    ],
+    "returns": "True if the flag is set, otherwise false.",
+    "example": "if (common_scripts\\utility::flag(\"electricity_on\"))\n    lift_trigger show();",
+    "definition": "raw/common_scripts/utility.gsc:348",
+    "source": "raw/maps/_zombiemode.gsc:2219"
+  },
+  {
+    "name": "flag_wait",
+    "module": "common_scripts\\utility",
+    "category": "Level flags",
+    "receiver": "",
+    "purpose": "Pause this sequence until the flag is set. If it is already set, execution continues immediately.",
+    "parameters": [
+      {
+        "name": "msg",
+        "detail": "Level flag to wait for. Zombies sets all_players_connected during startup."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "common_scripts\\utility::flag_wait(\"all_players_connected\");\nplayers = getPlayers();",
+    "definition": "raw/common_scripts/utility.gsc:461",
+    "source": "raw/maps/_zombiemode.gsc:128"
+  },
+  {
+    "name": "flag_set",
+    "module": "common_scripts\\utility",
+    "category": "Level flags",
+    "receiver": "",
+    "purpose": "Set an initialised flag to true and notify sequences waiting for it.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Name of a level flag created with flag_init."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "common_scripts\\utility::flag_set(\"lift_ready\");",
+    "definition": "raw/common_scripts/utility.gsc:435",
+    "source": "raw/maps/_zombiemode.gsc:3505"
+  },
+  {
+    "name": "flag_clear",
+    "module": "common_scripts\\utility",
+    "category": "Level flags",
+    "receiver": "",
+    "purpose": "Reset an initialised flag to false so the map can wait for it again.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Name of a level flag created with flag_init."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "common_scripts\\utility::flag_clear(\"lift_ready\");",
+    "definition": "raw/common_scripts/utility.gsc:480",
+    "source": "raw/maps/_zombiemode.gsc:3519"
+  },
+  {
+    "name": "getstructarray",
+    "module": "common_scripts\\utility",
+    "category": "Radiant lookups",
+    "receiver": "",
+    "purpose": "Find all registered map structs with the same key and value. Call after the map has initialised its structs.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Value to look up, such as a targetname set in Radiant."
+      },
+      {
+        "name": "type",
+        "detail": "Key to search, such as targetname."
+      }
+    ],
+    "returns": "Array of matching structs. An empty array means there were no matches.",
+    "example": "points = common_scripts\\utility::getstructarray(\"reward_point\", \"targetname\");\nif (points.size)\n    position = points[0].origin;",
+    "definition": "raw/common_scripts/utility.gsc:772",
+    "source": "raw/maps/_zombiemode.gsc:1339"
+  },
+  {
+    "name": "vectorScale",
+    "module": "common_scripts\\utility",
+    "category": "Vectors",
+    "receiver": "",
+    "purpose": "Multiply each component of a vector by the same number.",
+    "parameters": [
+      {
+        "name": "vector",
+        "detail": "Input direction or offset."
+      },
+      {
+        "name": "scale",
+        "detail": "Multiplier applied to x, y and z."
+      }
+    ],
+    "returns": "The scaled vector.",
+    "example": "offset = common_scripts\\utility::vectorScale(anglesToForward(marker.angles), 64);",
+    "definition": "raw/common_scripts/utility.gsc:79",
+    "source": "raw/maps/_zombiemode_spawner.gsc:3153"
+  },
+  {
+    "name": "trigger_off",
+    "module": "common_scripts\\utility",
+    "category": "Triggers",
+    "receiver": "trigger",
+    "purpose": "Store the trigger’s position and move it out of reach. Pair this helper with trigger_on to restore it.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "use_trigger common_scripts\\utility::trigger_off();",
+    "definition": "raw/common_scripts/utility.gsc:662",
+    "source": "raw/maps/_zombiemode_blockers_new.gsc:263"
+  },
+  {
+    "name": "trigger_on",
+    "module": "common_scripts\\utility",
+    "category": "Triggers",
+    "receiver": "trigger",
+    "purpose": "Restore the position saved by trigger_off and clear its disabled marker.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "use_trigger common_scripts\\utility::trigger_on();",
+    "definition": "raw/common_scripts/utility.gsc:629",
+    "source": "raw/maps/_zombiemode_dogs.gsc:818"
+  },
+  {
+    "name": "get_players",
+    "module": "maps\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Return the current players using the stock script wrapper around the engine function GetPlayers.",
+    "parameters": [],
+    "returns": "Array of player entities.",
+    "example": "players = maps\\_utility::get_players();\nprintln(players.size);",
+    "definition": "raw/maps/_utility.gsc:9267",
+    "source": "raw/maps/_zombiemode.gsc:196"
+  },
+  {
+    "name": "is_coop",
+    "module": "maps\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Check whether the current player list contains more than one player.",
+    "parameters": [],
+    "returns": "True for two or more current players.",
+    "example": "if (maps\\_utility::is_coop())\n    println(\"Co-op players present\");",
+    "definition": "raw/maps/_utility.gsc:9308",
+    "source": "raw/maps/_zombiemode.gsc:2725"
+  },
+  {
+    "name": "getClosest",
+    "module": "maps\\_utility",
+    "category": "Radiant lookups",
+    "receiver": "",
+    "purpose": "Find the entity in a list whose origin is closest to a world position.",
+    "parameters": [
+      {
+        "name": "org",
+        "detail": "Position to measure from."
+      },
+      {
+        "name": "array",
+        "detail": "Candidate entities with an origin."
+      }
+    ],
+    "returns": "Closest entity, or undefined for an empty list.",
+    "example": "nearest = maps\\_utility::getClosest(player.origin, markers);\nif (isDefined(nearest))\n    println(nearest.origin);",
+    "definition": "raw/maps/_utility.gsc:882",
+    "source": "raw/maps/_zombiemode_blockers.gsc:526"
+  },
+  {
+    "name": "getstruct",
+    "module": "maps\\_utility",
+    "category": "Radiant lookups",
+    "receiver": "",
+    "purpose": "Look up one registered map struct by key and value after map structs are initialised. Give it a unique value, since duplicate matches trigger a script assertion.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Value to look up, such as a targetname set in Radiant."
+      },
+      {
+        "name": "type",
+        "detail": "Key to search, such as targetname."
+      }
+    ],
+    "returns": "The matching struct, or undefined if there is no match.",
+    "example": "point = maps\\_utility::getstruct(\"lift_end\", \"targetname\");\nif (isDefined(point))\n    lift moveTo(point.origin, 2);",
+    "definition": "raw/maps/_utility.gsc:4242",
+    "source": "raw/maps/_zombiemode.gsc:3348"
+  },
+  {
+    "name": "random",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Pick one value from a non-empty numbered list.",
+    "parameters": [
+      {
+        "name": "array",
+        "detail": "Numerically indexed list."
+      }
+    ],
+    "returns": "One of the supplied values.",
+    "example": "if (markers.size)\n    chosen = maps\\_utility::random(markers);",
+    "definition": "raw/maps/_utility.gsc:2114",
+    "source": "raw/maps/_zombiemode.gsc:274"
+  },
+  {
+    "name": "array_randomize",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Shuffle a numbered list by swapping entries. Store the returned array to use the shuffled order.",
+    "parameters": [
+      {
+        "name": "array",
+        "detail": "Numerically indexed list."
+      }
+    ],
+    "returns": "Array containing the original values in shuffled order.",
+    "example": "points = maps\\_utility::array_randomize(points);",
+    "definition": "raw/maps/_utility.gsc:1666",
+    "source": "raw/maps/_zombiemode.gsc:3319"
+  },
+  {
+    "name": "array_remove",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Build a numbered list that excludes every occurrence of a value. Assign the result back to keep the change.",
+    "parameters": [
+      {
+        "name": "ents",
+        "detail": "Source collection."
+      },
+      {
+        "name": "remover",
+        "detail": "Value or entity to exclude."
+      }
+    ],
+    "returns": "New numbered array of the remaining values in this two-argument form.",
+    "example": "remaining = maps\\_utility::array_remove(players, winner);",
+    "definition": "raw/maps/_utility.gsc:4156",
+    "source": "raw/maps/_zombiemode.gsc:276"
+  },
+  {
+    "name": "array_add",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Append a value at the end of a numbered list.",
+    "parameters": [
+      {
+        "name": "array",
+        "detail": "Numerically indexed list."
+      },
+      {
+        "name": "ent",
+        "detail": "Value or entity to append."
+      }
+    ],
+    "returns": "The updated array.",
+    "example": "markers = maps\\_utility::array_add(markers, new_marker);",
+    "definition": "raw/maps/_utility.gsc:4031",
+    "source": "raw/maps/_zombiemode_cymbal_monkey.gsc:219"
+  },
+  {
+    "name": "array_remove_index",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Remove the entry with the given key and reindex the surviving values.",
+    "parameters": [
+      {
+        "name": "array",
+        "detail": "Source collection."
+      },
+      {
+        "name": "index",
+        "detail": "Key or numeric index of the entry to remove."
+      }
+    ],
+    "returns": "New numbered array.",
+    "example": "remaining = maps\\_utility::array_remove_index(markers, 0);",
+    "definition": "raw/maps/_utility.gsc:4195",
+    "source": "raw/maps/_zombiemode_utility.gsc:632"
+  },
+  {
+    "name": "array_check_for_dupes",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Check whether a value can be added to a numbered list without duplicating it.",
+    "parameters": [
+      {
+        "name": "array",
+        "detail": "Numerically indexed list."
+      },
+      {
+        "name": "single",
+        "detail": "Value to look for."
+      }
+    ],
+    "returns": "True if the value is absent. False if it already appears.",
+    "example": "if (maps\\_utility::array_check_for_dupes(markers, candidate))\n    markers[markers.size] = candidate;",
+    "definition": "raw/maps/_utility.gsc:4215",
+    "source": "raw/maps/_zombiemode_cymbal_monkey.gsc:215"
+  },
+  {
+    "name": "array_combine",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Collect values from two arrays into one list. Repeated values are kept.",
+    "parameters": [
+      {
+        "name": "array1",
+        "detail": "First array."
+      },
+      {
+        "name": "array2",
+        "detail": "Second array."
+      }
+    ],
+    "returns": "A numbered list of values from both arrays. If the first array is empty, the second is returned directly.",
+    "example": "all_spawners = maps\\_utility::array_combine(indoor_spawners, outdoor_spawners);",
+    "definition": "raw/maps/_utility.gsc:3164",
+    "source": "raw/maps/_zombiemode_blockers.gsc:944"
+  },
+  {
+    "name": "vector_multiply",
+    "module": "maps\\_utility",
+    "category": "Vectors",
+    "receiver": "",
+    "purpose": "Scale all three vector components by one factor.",
+    "parameters": [
+      {
+        "name": "vec",
+        "detail": "Input vector."
+      },
+      {
+        "name": "dif",
+        "detail": "Numeric scale factor."
+      }
+    ],
+    "returns": "Scaled vector.",
+    "example": "half_offset = maps\\_utility::vector_multiply(full_offset, 0.5);",
+    "definition": "raw/maps/_utility.gsc:2098",
+    "source": "raw/maps/_zombiemode.gsc:2839"
+  },
+  {
+    "name": "waittill_notify_or_timeout",
+    "module": "maps\\_utility",
+    "category": "Timing",
+    "receiver": "entity",
+    "purpose": "Wait for this entity’s named notification or for the time limit, whichever happens first.",
+    "parameters": [
+      {
+        "name": "msg",
+        "detail": "Notification on the receiving entity."
+      },
+      {
+        "name": "timer",
+        "detail": "Maximum wait in seconds."
+      }
+    ],
+    "returns": "No value is returned to distinguish the outcomes.",
+    "example": "platform maps\\_utility::waittill_notify_or_timeout(\"movedone\", 2);",
+    "definition": "raw/maps/_utility.gsc:6370",
+    "source": "raw/maps/_zombiemode_blockers_new.gsc:962"
+  },
+  {
+    "name": "set_all_players_visionset",
+    "module": "maps\\_utility",
+    "category": "Vision",
+    "receiver": "level",
+    "purpose": "Wait for the starting players and the all_players_connected flag, then blend each current player to a vision preset.",
+    "parameters": [
+      {
+        "name": "vision_file",
+        "detail": "WaW vision preset available to the map."
+      },
+      {
+        "name": "time",
+        "detail": "Blend duration in seconds."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "level thread maps\\_utility::set_all_players_visionset(vision_preset, 2);",
+    "definition": "raw/maps/_utility.gsc:9537",
+    "source": "raw/maps/_zombiemode.gsc:3247"
+  },
+  {
+    "name": "create_simple_hud",
+    "module": "maps\\_zombiemode_utility",
+    "category": "HUD",
+    "receiver": "",
+    "purpose": "Create a foreground Zombies HUD element for the specified player. Use destroy_hud when finished so the Zombies HUD counter stays accurate.",
+    "parameters": [
+      {
+        "name": "client",
+        "detail": "Player who should see the element. Omit this argument to create a shared HUD element."
+      }
+    ],
+    "returns": "New HUD element.",
+    "example": "counter = maps\\_zombiemode_utility::create_simple_hud(player);\ncounter setValue(0);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:61",
+    "source": "raw/maps/_zombiemode_perks.gsc:873"
+  },
+  {
+    "name": "destroy_hud",
+    "module": "maps\\_zombiemode_utility",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Destroy an element made with create_simple_hud and decrement the level’s HUD count.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "counter maps\\_zombiemode_utility::destroy_hud();",
+    "definition": "raw/maps/_zombiemode_utility.gsc:81",
+    "source": "raw/maps/_zombiemode.gsc:1910"
+  },
+  {
+    "name": "get_enemy_count",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Zombies",
+    "receiver": "",
+    "purpose": "Count Axis AI across species, skipping actors whose animname is boss_zombie.",
+    "parameters": [],
+    "returns": "Number of matching AI currently present.",
+    "example": "enemy_count = maps\\_zombiemode_utility::get_enemy_count();",
+    "definition": "raw/maps/_zombiemode_utility.gsc:11",
+    "source": "raw/maps/_zombiemode.gsc:1551"
+  },
+  {
+    "name": "is_player_valid",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Check whether a Zombies player is eligible as a target. The helper checks existence, life, player type, zombie state, spectator or intermission state, last stand and no-target status.",
+    "parameters": [
+      {
+        "name": "player",
+        "detail": "Player candidate to check."
+      }
+    ],
+    "returns": "True if the candidate passes all of the stock checks.",
+    "example": "if (maps\\_zombiemode_utility::is_player_valid(activator))\n    activator giveMaxAmmo(weapon_id);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:716",
+    "source": "raw/maps/_zombiemode.gsc:1346"
+  },
+  {
+    "name": "get_closest_valid_player",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Find the nearest player who passes the Zombies is_player_valid checks. Downed players and spectators are skipped.",
+    "parameters": [
+      {
+        "name": "origin",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "Closest eligible player, or undefined if none qualify.",
+    "example": "nearest = maps\\_zombiemode_utility::get_closest_valid_player(machine.origin);\nif (isDefined(nearest))\n    println(nearest.playerName);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:685",
+    "source": "raw/maps/_zombiemode_asylum.gsc:946"
+  },
+  {
+    "name": "in_revive_trigger",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Check whether this player is touching a revive trigger belonging to a living player.",
+    "parameters": [],
+    "returns": "True while touching one of the active revive triggers.",
+    "example": "if (player maps\\_zombiemode_utility::in_revive_trigger())\n    return;",
+    "definition": "raw/maps/_zombiemode_utility.gsc:761",
+    "source": "raw/maps/_zombiemode_betty.gsc:36"
+  },
+  {
+    "name": "round_up_to_ten",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Scoring",
+    "receiver": "",
+    "purpose": "Round a positive score up to the next multiple of ten. Exact multiples stay the same.",
+    "parameters": [
+      {
+        "name": "score",
+        "detail": "Points before rounding."
+      }
+    ],
+    "returns": "Rounded points. For example, 23 becomes 30.",
+    "example": "award = maps\\_zombiemode_utility::round_up_to_ten(23);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:162",
+    "source": "raw/maps/_zombiemode_score.gsc:65"
+  },
+  {
+    "name": "enemy_is_dog",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Zombies",
+    "receiver": "enemy",
+    "purpose": "Read the enemy’s script type and check whether it is dog.",
+    "parameters": [],
+    "returns": "True if the type field equals dog.",
+    "example": "if (enemy maps\\_zombiemode_utility::enemy_is_dog())\n    println(\"Dog spawned\");",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1719",
+    "source": "raw/maps/_zombiemode_dogs.gsc:325"
+  },
+  {
+    "name": "all_chunks_intact",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Barriers",
+    "receiver": "",
+    "purpose": "Check whether a barrier has any destroyed chunks still awaiting repair. Chunks already being repaired count as intact for this check.",
+    "parameters": [
+      {
+        "name": "barrier_chunks",
+        "detail": "Array of chunk entities belonging to one Zombies barrier."
+      }
+    ],
+    "returns": "True if every chunk is intact or under repair.",
+    "example": "repaired = maps\\_zombiemode_utility::all_chunks_intact(window.barrier_chunks);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:87",
+    "source": "raw/maps/_zombiemode_blockers.gsc:552"
+  },
+  {
+    "name": "all_chunks_destroyed",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Barriers",
+    "receiver": "",
+    "purpose": "Check that every barrier chunk is destroyed and none has a target_by_zombie assignment.",
+    "parameters": [
+      {
+        "name": "barrier_chunks",
+        "detail": "Array of chunk entities belonging to one Zombies barrier."
+      }
+    ],
+    "returns": "True if every chunk passes both checks.",
+    "example": "clear_to_enter = maps\\_zombiemode_utility::all_chunks_destroyed(window.barrier_chunks);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:100",
+    "source": "raw/maps/_zombiemode_blockers.gsc:835"
+  },
+  {
+    "name": "get_random_destroyed_chunk",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Barriers",
+    "receiver": "",
+    "purpose": "Pick a destroyed barrier chunk that is available for repair. Chunks under repair are excluded.",
+    "parameters": [
+      {
+        "name": "barrier_chunks",
+        "detail": "Array of chunk entities belonging to one Zombies barrier."
+      }
+    ],
+    "returns": "A chunk entity, or undefined if none are available.",
+    "example": "board = maps\\_zombiemode_utility::get_random_destroyed_chunk(window.barrier_chunks);\nif (isDefined(board))\n    println(board.origin);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:904",
+    "source": "raw/maps/_zombiemode_blockers.gsc:677"
+  },
+  {
+    "name": "check_point_in_playable_area",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Map areas",
+    "receiver": "",
+    "purpose": "Test for contact with map entities named playable_area using a temporary probe placed 40 units above the supplied point.",
+    "parameters": [
+      {
+        "name": "origin",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "True if the probe touches a playable area.",
+    "example": "inside = maps\\_zombiemode_utility::check_point_in_playable_area(reward_marker.origin);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:117",
+    "source": "raw/maps/_zombiemode_cymbal_monkey.gsc:88"
+  },
+  {
+    "name": "disable_trigger",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Triggers",
+    "receiver": "trigger",
+    "purpose": "Mark a Zombies trigger disabled and lower it 10,000 units. Repeated calls leave it in place once disabled.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "purchase_trigger maps\\_zombiemode_utility::disable_trigger();",
+    "definition": "raw/maps/_zombiemode_utility.gsc:810",
+    "source": "raw/maps/_zombiemode_blockers.gsc:843"
+  },
+  {
+    "name": "enable_trigger",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Triggers",
+    "receiver": "trigger",
+    "purpose": "Raise a trigger previously lowered by the Zombies disable_trigger helper and clear its disabled flag.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "purchase_trigger maps\\_zombiemode_utility::enable_trigger();",
+    "definition": "raw/maps/_zombiemode_utility.gsc:819",
+    "source": "raw/maps/_zombiemode_blockers.gsc:690"
+  },
+  {
+    "name": "add_zombie_hint",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Trigger hints",
+    "receiver": "",
+    "purpose": "Precache a localized hint and register it under a name during level setup.",
+    "parameters": [
+      {
+        "name": "ref",
+        "detail": "Key used to look up the hint later."
+      },
+      {
+        "name": "text",
+        "detail": "Localized string reference supplied by the map."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_zombiemode_utility::add_zombie_hint(\"lift_use\", &\"MY_MAP_USE_LIFT\");",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1108",
+    "source": "raw/maps/_zombiemode.gsc:403"
+  },
+  {
+    "name": "set_hint_string",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Trigger hints",
+    "receiver": "trigger",
+    "purpose": "Display a registered Zombies hint on this trigger. A script_hint key on the supplied entity overrides the default.",
+    "parameters": [
+      {
+        "name": "ent",
+        "detail": "Map entity to check for a script_hint override, often the trigger itself."
+      },
+      {
+        "name": "default_ref",
+        "detail": "Registered hint key to use when no override is present."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "use_trigger maps\\_zombiemode_utility::set_hint_string(use_trigger, \"lift_use\");",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1134",
+    "source": "raw/maps/_zombiemode_blockers.gsc:119"
+  },
+  {
+    "name": "add_sound",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Sound",
+    "receiver": "",
+    "purpose": "Register a sound alias under a key for the Zombies sound helpers.",
+    "parameters": [
+      {
+        "name": "ref",
+        "detail": "Key used in later Zombies sound calls."
+      },
+      {
+        "name": "alias",
+        "detail": "Sound alias available in the mod."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_zombiemode_utility::add_sound(\"lift_arrived\", lift_chime_alias);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1150",
+    "source": "raw/maps/_zombiemode.gsc:461"
+  },
+  {
+    "name": "play_sound_at_pos",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Sound",
+    "receiver": "",
+    "purpose": "Play a registered Zombies sound at a world position.",
+    "parameters": [
+      {
+        "name": "ref",
+        "detail": "Key from the Zombies sound list, such as purchase."
+      },
+      {
+        "name": "pos",
+        "detail": "World position of the sound."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_zombiemode_utility::play_sound_at_pos(\"purchase\", machine.origin);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1160",
+    "source": "raw/maps/_zombiemode_betty.gsc:49"
+  },
+  {
+    "name": "play_sound_on_ent",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Sound",
+    "receiver": "entity",
+    "purpose": "Play a registered Zombies sound on this entity. The entity’s script_soundalias can supply a direct alias, or script_sound can override the registry key.",
+    "parameters": [
+      {
+        "name": "ref",
+        "detail": "Registered Zombies sound key."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "machine maps\\_zombiemode_utility::play_sound_on_ent(\"purchase\");",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1190",
+    "source": "raw/maps/_zombiemode.gsc:2507"
+  },
+  {
+    "name": "array_thread",
+    "module": "common_scripts\\utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Start a separate thread on each entity in an array. Inside the called function, self is that entity.",
+    "parameters": [
+      {
+        "name": "entities",
+        "detail": "Entities to run the function on."
+      },
+      {
+        "name": "process",
+        "detail": "Function reference, written without call parentheses."
+      }
+    ],
+    "returns": "No value is returned. The caller continues while the workers run.",
+    "example": "players = getPlayers();\ncommon_scripts\\utility::array_thread(players, ::greet_player);\n\ngreet_player()\n{\n    self iPrintLn(\"Welcome\");\n}",
+    "definition": "raw/common_scripts/utility.gsc:557",
+    "source": "raw/maps/_zombiemode.gsc:2066"
+  },
+  {
+    "name": "waittill_any",
+    "module": "common_scripts\\utility",
+    "category": "Timing",
+    "receiver": "entity",
+    "purpose": "Pause until either named event is sent by the receiving entity.",
+    "parameters": [
+      {
+        "name": "string1",
+        "detail": "First event to watch for."
+      },
+      {
+        "name": "string2",
+        "detail": "Another event that ends the wait."
+      }
+    ],
+    "returns": "No event name is returned.",
+    "example": "box common_scripts\\utility::waittill_any(\"weapon_grabbed\", \"box_moving\");",
+    "definition": "raw/common_scripts/utility.gsc:269",
+    "source": "raw/maps/_zombiemode_weapons.gsc:1574"
+  },
+  {
+    "name": "waittill_any_return",
+    "module": "common_scripts\\utility",
+    "category": "Timing",
+    "receiver": "player",
+    "purpose": "Wait for one of several notifications on the same entity and identify which one arrived. Include death if you want death returned as an event.",
+    "parameters": [
+      {
+        "name": "string1",
+        "detail": "First notification name."
+      },
+      {
+        "name": "string2",
+        "detail": "Second notification name."
+      },
+      {
+        "name": "string3",
+        "detail": "Third notification name."
+      },
+      {
+        "name": "string4",
+        "detail": "Fourth notification name."
+      },
+      {
+        "name": "string5",
+        "detail": "Fifth notification name."
+      }
+    ],
+    "returns": "Name of the first notification received.",
+    "example": "event = player common_scripts\\utility::waittill_any_return(\"death\", \"player_downed\", \"weapon_change\", \"grenade_fire\", \"grenade_pullback\");\nprintln(event);",
+    "definition": "raw/common_scripts/utility.gsc:238",
+    "source": "raw/maps/_zombiemode_tesla.gsc:448"
+  },
+  {
+    "name": "randomvector",
+    "module": "common_scripts\\utility",
+    "category": "Vectors",
+    "receiver": "",
+    "purpose": "Generate a random offset independently along each of the three axes.",
+    "parameters": [
+      {
+        "name": "num",
+        "detail": "Width of each component’s range, centred on zero."
+      }
+    ],
+    "returns": "Vector with components ranging from minus half the width to below plus half.",
+    "example": "offset = common_scripts\\utility::randomvector(32);",
+    "definition": "raw/common_scripts/utility.gsc:29",
+    "source": "raw/maps/_spawner.gsc:756"
+  },
+  {
+    "name": "sign",
+    "module": "common_scripts\\utility",
+    "category": "Math",
+    "receiver": "",
+    "purpose": "Choose a direction multiplier from the sign of a number.",
+    "parameters": [
+      {
+        "name": "x",
+        "detail": "Number to test."
+      }
+    ],
+    "returns": "1 for zero or positive numbers, otherwise -1.",
+    "example": "direction = common_scripts\\utility::sign(destination[0] - lift.origin[0]);",
+    "definition": "raw/common_scripts/utility.gsc:85",
+    "source": "raw/maps/mp/animscripts/shared.gsc:222"
+  },
+  {
+    "name": "cointoss",
+    "module": "common_scripts\\utility",
+    "category": "Math",
+    "receiver": "",
+    "purpose": "Make a random yes-or-no choice with equal chances.",
+    "parameters": [],
+    "returns": "True or false.",
+    "example": "if (common_scripts\\utility::cointoss())\n    println(\"Heads\");",
+    "definition": "raw/common_scripts/utility.gsc:141",
+    "source": "raw/maps/pel1a.gsc:2140"
+  },
+  {
+    "name": "waittill_multiple",
+    "module": "common_scripts\\utility",
+    "category": "Timing",
+    "receiver": "entity",
+    "purpose": "Start listening for both events at once and wait for both. The receiver’s death ends the wait.",
+    "parameters": [
+      {
+        "name": "string1",
+        "detail": "First notification on the receiver."
+      },
+      {
+        "name": "string2",
+        "detail": "Second notification on the same receiver."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "lift common_scripts\\utility::waittill_multiple(\"movedone\", \"rotatedone\");",
+    "definition": "raw/common_scripts/utility.gsc:157",
+    "source": "raw/maps/hol1.gsc:1742"
+  },
+  {
+    "name": "waittill_multiple_ents",
+    "module": "common_scripts\\utility",
+    "category": "Timing",
+    "receiver": "",
+    "purpose": "Wait for one event on each of two entities, in either order.",
+    "parameters": [
+      {
+        "name": "ent1",
+        "detail": "First entity."
+      },
+      {
+        "name": "string1",
+        "detail": "Event sent by the first entity."
+      },
+      {
+        "name": "ent2",
+        "detail": "Second entity."
+      },
+      {
+        "name": "string2",
+        "detail": "Event sent by the second entity."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "common_scripts\\utility::waittill_multiple_ents(left_leaf, \"movedone\", right_leaf, \"movedone\");",
+    "definition": "raw/common_scripts/utility.gsc:198",
+    "source": "raw/maps/rhi2_event_sweep.gsc:496"
+  },
+  {
+    "name": "flag_waitopen",
+    "module": "common_scripts\\utility",
+    "category": "Level flags",
+    "receiver": "",
+    "purpose": "Pause while a level flag is true. Continue as soon as it clears, or immediately if it is already clear.",
+    "parameters": [
+      {
+        "name": "msg",
+        "detail": "Name of the level flag."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "common_scripts\\utility::flag_waitopen(\"lift_busy\");",
+    "definition": "raw/common_scripts/utility.gsc:509",
+    "source": "raw/maps/see2_sound.gsc:139"
+  },
+  {
+    "name": "remove_undefined_from_array",
+    "module": "common_scripts\\utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Copy the defined entries of a numbered list into consecutive slots.",
+    "parameters": [
+      {
+        "name": "array",
+        "detail": "Numbered list to clean."
+      }
+    ],
+    "returns": "New list with undefined entries removed.",
+    "example": "markers = common_scripts\\utility::remove_undefined_from_array(markers);",
+    "definition": "raw/common_scripts/utility.gsc:603",
+    "source": "raw/common_scripts/utility.gsc:692"
+  },
+  {
+    "name": "is_mature",
+    "module": "common_scripts\\utility",
+    "category": "Settings",
+    "receiver": "",
+    "purpose": "Read the stock mature-content setting. The script treats an online game as enabled.",
+    "parameters": [],
+    "returns": "True online, otherwise the integer value of cg_mature.",
+    "example": "if (common_scripts\\utility::is_mature())\n    println(\"Mature content enabled\");",
+    "definition": "raw/common_scripts/utility.gsc:1052",
+    "source": "raw/maps/ber2_event1.gsc:510"
+  },
+  {
+    "name": "is_german_build",
+    "module": "common_scripts\\utility",
+    "category": "Settings",
+    "receiver": "",
+    "purpose": "Check whether the game’s language dvar is set to german.",
+    "parameters": [],
+    "returns": "True if the language value equals german.",
+    "example": "german_language = common_scripts\\utility::is_german_build();",
+    "definition": "raw/common_scripts/utility.gsc:1062",
+    "source": "raw/maps/ber1.gsc:211"
+  },
+  {
+    "name": "ent_flag_init",
+    "module": "maps\\_utility",
+    "category": "Entity flags",
+    "receiver": "actor",
+    "purpose": "Create a flag on this entity and initialise it to false. Call once per flag.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Name of a flag on this entity."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "actor maps\\_utility::ent_flag_init(\"ready\");",
+    "definition": "raw/maps/_utility.gsc:192",
+    "source": "raw/maps/mak.gsc:648"
+  },
+  {
+    "name": "ent_flag",
+    "module": "maps\\_utility",
+    "category": "Entity flags",
+    "receiver": "actor",
+    "purpose": "Read this entity’s own ready state independently of the level and other entities.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Name of a flag on this entity."
+      }
+    ],
+    "returns": "True when the named flag is set.",
+    "example": "ready = actor maps\\_utility::ent_flag(\"ready\");",
+    "definition": "raw/maps/_utility.gsc:300",
+    "source": "raw/maps/_stealth_behavior.gsc:894"
+  },
+  {
+    "name": "ent_flag_set",
+    "module": "maps\\_utility",
+    "category": "Entity flags",
+    "receiver": "actor",
+    "purpose": "Set this entity’s initialised flag to true and notify its listeners.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Name of a flag on this entity."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "actor maps\\_utility::ent_flag_set(\"ready\");",
+    "definition": "raw/maps/_utility.gsc:240",
+    "source": "raw/maps/mak.gsc:4525"
+  },
+  {
+    "name": "ent_flag_clear",
+    "module": "maps\\_utility",
+    "category": "Entity flags",
+    "receiver": "actor",
+    "purpose": "Clear this entity’s initialised flag.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Name of a flag on this entity."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "actor maps\\_utility::ent_flag_clear(\"ready\");",
+    "definition": "raw/maps/_utility.gsc:265",
+    "source": "raw/maps/_stealth_behavior.gsc:933"
+  },
+  {
+    "name": "ent_flag_wait",
+    "module": "maps\\_utility",
+    "category": "Entity flags",
+    "receiver": "actor",
+    "purpose": "Wait for the flag on this particular entity to become true.",
+    "parameters": [
+      {
+        "name": "msg",
+        "detail": "Name of a flag on this entity."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "actor maps\\_utility::ent_flag_wait(\"ready\");",
+    "definition": "raw/maps/_utility.gsc:98",
+    "source": "raw/maps/mak.gsc:4789"
+  },
+  {
+    "name": "player_flag_init",
+    "module": "maps\\_utility",
+    "category": "Player flags",
+    "receiver": "player",
+    "purpose": "Create a flag on this player and initialise it to false. Call once per flag.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Name of a flag on this player."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "player maps\\_utility::player_flag_init(\"ready\");",
+    "definition": "raw/maps/_utility.gsc:9628",
+    "source": "raw/maps/_callbackglobal.gsc:428"
+  },
+  {
+    "name": "player_flag",
+    "module": "maps\\_utility",
+    "category": "Player flags",
+    "receiver": "player",
+    "purpose": "Read this player’s own ready state independently of the level and other entities.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Name of a flag on this player."
+      }
+    ],
+    "returns": "True when the named flag is set.",
+    "example": "ready = player maps\\_utility::player_flag(\"ready\");",
+    "definition": "raw/maps/_utility.gsc:9671",
+    "source": "raw/maps/_autosave.gsc:689"
+  },
+  {
+    "name": "player_flag_set",
+    "module": "maps\\_utility",
+    "category": "Player flags",
+    "receiver": "player",
+    "purpose": "Set this player’s initialised flag to true and notify its listeners.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Name of a flag on this player."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "player maps\\_utility::player_flag_set(\"ready\");",
+    "definition": "raw/maps/_utility.gsc:9649",
+    "source": "raw/maps/mak_anim.gsc:2063"
+  },
+  {
+    "name": "player_flag_clear",
+    "module": "maps\\_utility",
+    "category": "Player flags",
+    "receiver": "player",
+    "purpose": "Clear this player’s initialised flag.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Name of a flag on this player."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "player maps\\_utility::player_flag_clear(\"ready\");",
+    "definition": "raw/maps/_utility.gsc:9660",
+    "source": "raw/maps/_callbackglobal.gsc:437"
+  },
+  {
+    "name": "player_flag_wait",
+    "module": "maps\\_utility",
+    "category": "Player flags",
+    "receiver": "player",
+    "purpose": "Wait for the flag on this particular player to become true.",
+    "parameters": [
+      {
+        "name": "msg",
+        "detail": "Name of a flag on this player."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "player maps\\_utility::player_flag_wait(\"ready\");",
+    "definition": "raw/maps/_utility.gsc:9594",
+    "source": "raw/maps/_autosave.gsc:42"
+  },
+  {
+    "name": "ent_flag_waitopen",
+    "module": "maps\\_utility",
+    "category": "Entity flags",
+    "receiver": "actor",
+    "purpose": "Wait while the named entity flag is set. The actor’s death ends the wait.",
+    "parameters": [
+      {
+        "name": "msg",
+        "detail": "Entity flag name."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "actor maps\\_utility::ent_flag_waitopen(\"busy\");",
+    "definition": "raw/maps/_utility.gsc:166",
+    "source": "raw/maps/_stealth_behavior.gsc:1327"
+  },
+  {
+    "name": "flag_wait_either",
+    "module": "maps\\_utility",
+    "category": "Level flags",
+    "receiver": "",
+    "purpose": "Wait for at least one of two initialised level flags to be set.",
+    "parameters": [
+      {
+        "name": "flag1",
+        "detail": "First flag name."
+      },
+      {
+        "name": "flag2",
+        "detail": "Second flag name."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::flag_wait_either(\"route_a\", \"route_b\");",
+    "definition": "raw/maps/_utility.gsc:354",
+    "source": "raw/maps/ber1_tankride.gsc:545"
+  },
+  {
+    "name": "flag_wait_all",
+    "module": "maps\\_utility",
+    "category": "Level flags",
+    "receiver": "",
+    "purpose": "Wait for each named level flag in sequence. Useful when two separate events must both have happened.",
+    "parameters": [
+      {
+        "name": "flag1",
+        "detail": "First flag name."
+      },
+      {
+        "name": "flag2",
+        "detail": "Second flag name."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::flag_wait_all(\"switch_left\", \"switch_right\");",
+    "definition": "raw/maps/_utility.gsc:438",
+    "source": "raw/maps/ber1_tankride.gsc:755"
+  },
+  {
+    "name": "flag_wait_or_timeout",
+    "module": "maps\\_utility",
+    "category": "Level flags",
+    "receiver": "",
+    "purpose": "Wait until a level flag is set or a time limit is reached. Read the flag afterwards to tell which happened.",
+    "parameters": [
+      {
+        "name": "flagname",
+        "detail": "Initialised flag name."
+      },
+      {
+        "name": "timer",
+        "detail": "Time limit in seconds."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::flag_wait_or_timeout(\"lift_ready\", 5);",
+    "definition": "raw/maps/_utility.gsc:467",
+    "source": "raw/maps/ber1_event2.gsc:582"
+  },
+  {
+    "name": "getFarthest",
+    "module": "maps\\_utility",
+    "category": "Radiant lookups",
+    "receiver": "",
+    "purpose": "Find the entity farthest from a reference point.",
+    "parameters": [
+      {
+        "name": "org",
+        "detail": "World position to measure from."
+      },
+      {
+        "name": "array",
+        "detail": "Numbered list of candidate entities with an origin."
+      }
+    ],
+    "returns": "Farthest entity, or undefined if the array is empty.",
+    "example": "far_marker = maps\\_utility::getFarthest(player.origin, markers);",
+    "definition": "raw/maps/_utility.gsc:922",
+    "source": "raw/maps/mak.gsc:5280"
+  },
+  {
+    "name": "get_closest_living",
+    "module": "maps\\_utility",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Choose the nearest living entity from a list.",
+    "parameters": [
+      {
+        "name": "org",
+        "detail": "World position to measure from."
+      },
+      {
+        "name": "array",
+        "detail": "Numbered list of candidate entities with an origin."
+      }
+    ],
+    "returns": "Closest eligible entity or undefined.",
+    "example": "guard = maps\\_utility::get_closest_living(post.origin, squad);",
+    "definition": "raw/maps/_utility.gsc:1099",
+    "source": "raw/maps/oki3_util.gsc:2182"
+  },
+  {
+    "name": "get_closest_exclude",
+    "module": "maps\\_utility",
+    "category": "Radiant lookups",
+    "receiver": "",
+    "purpose": "Find the nearest candidate after skipping excluded entities.",
+    "parameters": [
+      {
+        "name": "org",
+        "detail": "World position to measure from."
+      },
+      {
+        "name": "ents",
+        "detail": "Numbered list of candidate entities with an origin."
+      },
+      {
+        "name": "excluders",
+        "detail": "Array of entities to leave out."
+      }
+    ],
+    "returns": "Closest remaining entity, or undefined if there is no match.",
+    "example": "next_point = maps\\_utility::get_closest_exclude(player.origin, markers, visited);",
+    "definition": "raw/maps/_utility.gsc:1198",
+    "source": "raw/maps/pel2_airfield.gsc:3286"
+  },
+  {
+    "name": "array_reverse",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Copy a numbered list in reverse order.",
+    "parameters": [
+      {
+        "name": "array",
+        "detail": "Numbered list to process."
+      }
+    ],
+    "returns": "New reversed array.",
+    "example": "return_route = maps\\_utility::array_reverse(route);",
+    "definition": "raw/maps/_utility.gsc:1690",
+    "source": "raw/maps/_collectibles.gsc:153"
+  },
+  {
+    "name": "flat_angle",
+    "module": "maps\\_utility",
+    "category": "Vectors",
+    "receiver": "",
+    "purpose": "Keep yaw and remove pitch and roll.",
+    "parameters": [
+      {
+        "name": "angle",
+        "detail": "Input (pitch, yaw, roll) angles."
+      }
+    ],
+    "returns": "Angles vector with pitch and roll set to zero.",
+    "example": "yaw_only = maps\\_utility::flat_angle(marker.angles);",
+    "definition": "raw/maps/_utility.gsc:3265",
+    "source": "raw/maps/_painter.gsc:497"
+  },
+  {
+    "name": "flat_origin",
+    "module": "maps\\_utility",
+    "category": "Vectors",
+    "receiver": "",
+    "purpose": "Project a position onto the horizontal plane at height zero.",
+    "parameters": [
+      {
+        "name": "org",
+        "detail": "Input position."
+      }
+    ],
+    "returns": "Vector (x, y, 0).",
+    "example": "floor_plan_point = maps\\_utility::flat_origin(marker.origin);",
+    "definition": "raw/maps/_utility.gsc:3284",
+    "source": "raw/maps/_createpath.gsc:244"
+  },
+  {
+    "name": "get_links",
+    "module": "maps\\_utility",
+    "category": "Radiant lookups",
+    "receiver": "entity",
+    "purpose": "Split an entity’s script_linkTo field into individual link names.",
+    "parameters": [],
+    "returns": "Array of names separated by spaces in the original field.",
+    "example": "links = marker maps\\_utility::get_links();",
+    "definition": "raw/maps/_utility.gsc:3858",
+    "source": "raw/maps/_interactive_objects.gsc:427"
+  },
+  {
+    "name": "get_linked_ents",
+    "module": "maps\\_utility",
+    "category": "Radiant lookups",
+    "receiver": "entity",
+    "purpose": "Resolve script_linkTo names against the script_linkname keys of map entities.",
+    "parameters": [],
+    "returns": "Array of entities found, empty if there are no links.",
+    "example": "linked = marker maps\\_utility::get_linked_ents();",
+    "definition": "raw/maps/_utility.gsc:3875",
+    "source": "raw/maps/_patrol.gsc:98"
+  },
+  {
+    "name": "array_notify",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Send the same notification to every entity in a numbered list.",
+    "parameters": [
+      {
+        "name": "ents",
+        "detail": "Numbered list of candidate entities with an origin."
+      },
+      {
+        "name": "notifier",
+        "detail": "Name of the event to send."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::array_notify(platforms, \"start_moving\");",
+    "definition": "raw/maps/_utility.gsc:4208",
+    "source": "raw/maps/_load.gsc:1884"
+  },
+  {
+    "name": "array_insert",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Insert a value into a numbered list, shifting later entries one slot to the right.",
+    "parameters": [
+      {
+        "name": "array",
+        "detail": "Numbered list to process."
+      },
+      {
+        "name": "object",
+        "detail": "New value."
+      },
+      {
+        "name": "index",
+        "detail": "Insertion index, from zero through the list size."
+      }
+    ],
+    "returns": "Resulting array.",
+    "example": "route = maps\\_utility::array_insert(route, extra_stop, 1);",
+    "definition": "raw/maps/_utility.gsc:4119",
+    "source": "raw/maps/payload_zombiemode.gsc:1926"
+  },
+  {
+    "name": "array_removeUndefined",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Compact a numbered array by dropping undefined values.",
+    "parameters": [
+      {
+        "name": "array",
+        "detail": "Numbered list to process."
+      }
+    ],
+    "returns": "New numbered array of the remaining values.",
+    "example": "active = maps\\_utility::array_removeUndefined(tracked);",
+    "definition": "raw/maps/_utility.gsc:4091",
+    "source": "raw/maps/mak.gsc:3446"
+  },
+  {
+    "name": "groundpos",
+    "module": "maps\\_utility",
+    "category": "Physics and traces",
+    "receiver": "",
+    "purpose": "Trace downwards from a point to find the ground, ignoring character hits.",
+    "parameters": [
+      {
+        "name": "origin",
+        "detail": "Starting world position."
+      }
+    ],
+    "returns": "End position of the downward bullet trace.",
+    "example": "floor_pos = maps\\_utility::groundpos(marker.origin);",
+    "definition": "raw/maps/_utility.gsc:5324",
+    "source": "raw/maps/ber1_util.gsc:293"
+  },
+  {
+    "name": "playergroundpos",
+    "module": "maps\\_utility",
+    "category": "Physics and traces",
+    "receiver": "",
+    "purpose": "Trace downwards using the player physics trace to find a ground position.",
+    "parameters": [
+      {
+        "name": "origin",
+        "detail": "Starting world position."
+      }
+    ],
+    "returns": "End position of the player physics trace.",
+    "example": "floor_pos = maps\\_utility::playergroundpos(spawn_marker.origin);",
+    "definition": "raw/maps/_utility.gsc:5329",
+    "source": "raw/maps/_utility.gsc:10161"
+  },
+  {
+    "name": "is_in_array",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Test whether a numbered array contains the requested value.",
+    "parameters": [
+      {
+        "name": "aeCollection",
+        "detail": "Numbered list to process."
+      },
+      {
+        "name": "eFindee",
+        "detail": "Value to find."
+      }
+    ],
+    "returns": "True on the first match, otherwise false.",
+    "example": "visited = maps\\_utility::is_in_array(visited_markers, current_marker);",
+    "definition": "raw/maps/_utility.gsc:2732",
+    "source": "raw/maps/ber1_event1.gsc:392"
+  },
+  {
+    "name": "get_host",
+    "module": "maps\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Find the connected player whose engine entity number is zero.",
+    "parameters": [],
+    "returns": "Host player entity, or undefined if none matches.",
+    "example": "host = maps\\_utility::get_host();\nif (isDefined(host))\n    println(host.playerName);",
+    "definition": "raw/maps/_utility.gsc:9284",
+    "source": "raw/maps/ber3_event_intro.gsc:286"
+  },
+  {
+    "name": "any_player_IsTouching",
+    "module": "maps\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Check whether at least one living player touches a map entity.",
+    "parameters": [
+      {
+        "name": "ent",
+        "detail": "Volume or other entity to test."
+      }
+    ],
+    "returns": "True when a living player touches it.",
+    "example": "occupied = maps\\_utility::any_player_IsTouching(exit_volume);",
+    "definition": "raw/maps/_utility.gsc:9331",
+    "source": "raw/maps/hol3.gsc:551"
+  },
+  {
+    "name": "get_player_touching",
+    "module": "maps\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Find the first living player touching the supplied entity.",
+    "parameters": [
+      {
+        "name": "ent",
+        "detail": "Volume or other entity to test."
+      }
+    ],
+    "returns": "Player entity or undefined.",
+    "example": "visitor = maps\\_utility::get_player_touching(shop_volume);",
+    "definition": "raw/maps/_utility.gsc:9358",
+    "source": "raw/maps/pel2.gsc:4222"
+  },
+  {
+    "name": "get_closest_player",
+    "module": "maps\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Find the current player nearest to a world position.",
+    "parameters": [
+      {
+        "name": "org",
+        "detail": "World position to measure from."
+      }
+    ],
+    "returns": "Player entity or undefined for an empty player list.",
+    "example": "nearest = maps\\_utility::get_closest_player(radio.origin);",
+    "definition": "raw/maps/_utility.gsc:9385",
+    "source": "raw/maps/ber2_event1.gsc:2114"
+  },
+  {
+    "name": "get_random_player",
+    "module": "maps\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Shuffle the current players and take the first one. Call once players have connected.",
+    "parameters": [],
+    "returns": "One player from the current list.",
+    "example": "winner = maps\\_utility::get_random_player();",
+    "definition": "raw/maps/_utility.gsc:9439",
+    "source": "raw/maps/see2_grave.gsc:111"
+  },
+  {
+    "name": "freezecontrols_all",
+    "module": "maps\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Freeze or release input for every current player.",
+    "parameters": [
+      {
+        "name": "toggle",
+        "detail": "True to freeze controls, false to restore them."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::freezecontrols_all(true);\nwait 1;\nmaps\\_utility::freezecontrols_all(false);",
+    "definition": "raw/maps/_utility.gsc:9413",
+    "source": "raw/maps/mak.gsc:727"
+  },
+  {
+    "name": "hide_all_player_models",
+    "module": "maps\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Hide the models of all current players.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::hide_all_player_models();",
+    "definition": "raw/maps/_utility.gsc:9560",
+    "source": "raw/maps/ber3_event_intro.gsc:344"
+  },
+  {
+    "name": "show_all_player_models",
+    "module": "maps\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Wait for the starting players to connect, then show each player’s model.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::show_all_player_models();",
+    "definition": "raw/maps/_utility.gsc:9580",
+    "source": "raw/maps/mak_anim.gsc:1382"
+  },
+  {
+    "name": "wait_for_first_player",
+    "module": "maps\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Wait for first_player_ready if the current player list is empty.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::wait_for_first_player();\nplayers = getPlayers();",
+    "definition": "raw/maps/_utility.gsc:9693",
+    "source": "raw/maps/ber1_geo.gsc:13"
+  },
+  {
+    "name": "wait_for_all_players",
+    "module": "maps\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Wait for the level’s all_players_connected flag before continuing.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::wait_for_all_players();\nplayers = getPlayers();",
+    "definition": "raw/maps/_utility.gsc:9713",
+    "source": "raw/maps/nazi_zombie_factory_teleporter.gsc:25"
+  },
+  {
+    "name": "findBoxCenter",
+    "module": "maps\\_utility",
+    "category": "Vectors",
+    "receiver": "",
+    "purpose": "Calculate the midpoint between the minimum and maximum corners of a bounding box.",
+    "parameters": [
+      {
+        "name": "mins",
+        "detail": "Minimum corner (x, y, z)."
+      },
+      {
+        "name": "maxs",
+        "detail": "Maximum corner (x, y, z)."
+      }
+    ],
+    "returns": "World position of the centre.",
+    "example": "centre = maps\\_utility::findBoxCenter((0, 0, 0), (80, 40, 20));",
+    "definition": "raw/maps/_utility.gsc:9718",
+    "source": "raw/maps/_load.gsc:3742"
+  },
+  {
+    "name": "expandMins",
+    "module": "maps\\_utility",
+    "category": "Vectors",
+    "receiver": "",
+    "purpose": "Expand the minimum corner of a bounding box to include another point. Each axis is checked separately.",
+    "parameters": [
+      {
+        "name": "mins",
+        "detail": "Current minimum corner."
+      },
+      {
+        "name": "point",
+        "detail": "Point to include."
+      }
+    ],
+    "returns": "Updated minimum corner.",
+    "example": "bounds_minimum = maps\\_utility::expandMins(bounds_minimum, marker.origin);",
+    "definition": "raw/maps/_utility.gsc:9726",
+    "source": "raw/maps/_load.gsc:3717"
+  },
+  {
+    "name": "expandMaxs",
+    "module": "maps\\_utility",
+    "category": "Vectors",
+    "receiver": "",
+    "purpose": "Expand the maximum corner of a bounding box to include another point. Each axis is checked separately.",
+    "parameters": [
+      {
+        "name": "maxs",
+        "detail": "Current maximum corner."
+      },
+      {
+        "name": "point",
+        "detail": "Point to include."
+      }
+    ],
+    "returns": "Updated maximum corner.",
+    "example": "bounds_maximum = maps\\_utility::expandMaxs(bounds_maximum, marker.origin);",
+    "definition": "raw/maps/_utility.gsc:9743",
+    "source": "raw/maps/_load.gsc:3718"
+  },
+  {
+    "name": "getAIarrayTouchingVolume",
+    "module": "maps\\_utility",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Collect AI belonging to the requested team that touch a named volume.",
+    "parameters": [
+      {
+        "name": "sTeamName",
+        "detail": "Team name, or \"all\" for all teams."
+      },
+      {
+        "name": "sVolumeName",
+        "detail": "Unique targetname of the volume."
+      }
+    ],
+    "returns": "Array of matching actors.",
+    "example": "guards = maps\\_utility::getAIarrayTouchingVolume(\"axis\", \"guard_room\");",
+    "definition": "raw/maps/_utility.gsc:9762",
+    "source": "raw/maps/ber1_event1.gsc:1428"
+  },
+  {
+    "name": "wait_network_frame",
+    "module": "maps\\_utility",
+    "category": "Timing",
+    "receiver": "",
+    "purpose": "Wait for the current network snapshots to be acknowledged before proceeding.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::wait_network_frame();",
+    "definition": "raw/maps/_utility.gsc:9896",
+    "source": "raw/maps/ber1_event1.gsc:66"
+  },
+  {
+    "name": "get_ai_group_count",
+    "module": "maps\\_utility",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Read the combined spawner and actor counts from an initialised AI group.",
+    "parameters": [
+      {
+        "name": "aigroup",
+        "detail": "Group key in level._ai_group."
+      }
+    ],
+    "returns": "Sum of the group's spawnercount and aicount.",
+    "example": "remaining = maps\\_utility::get_ai_group_count(\"courtyard\");",
+    "definition": "raw/maps/_utility.gsc:2874",
+    "source": "raw/maps/ber1_event1.gsc:704"
+  },
+  {
+    "name": "get_living_ai_array",
+    "module": "maps\\_utility",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Search current Allied and Axis AI for a matching map key.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Value to match."
+      },
+      {
+        "name": "type",
+        "detail": "One of targetname, script_noteworthy or classname."
+      }
+    ],
+    "returns": "Array of matching actors.",
+    "example": "guards = maps\\_utility::get_living_ai_array(\"gate_guard\", \"targetname\");",
+    "definition": "raw/maps/_utility.gsc:2937",
+    "source": "raw/maps/see2.gsc:2424"
+  },
+  {
+    "name": "play_sound_on_entity",
+    "module": "maps\\_utility",
+    "category": "Sound",
+    "receiver": "entity",
+    "purpose": "Play a sound alias at this entity through the stock sound-on-tag helper.",
+    "parameters": [
+      {
+        "name": "alias",
+        "detail": "Sound alias available to the level."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "radio maps\\_utility::play_sound_on_entity(chime_alias);",
+    "definition": "raw/maps/_utility.gsc:2357",
+    "source": "raw/maps/ber3b_event_roof.gsc:1616"
+  },
+  {
+    "name": "play_sound_in_space",
+    "module": "maps\\_utility",
+    "category": "Sound",
+    "receiver": "",
+    "purpose": "Play a sound at a fixed world position and wait for it to finish before deleting its temporary sound origin.",
+    "parameters": [
+      {
+        "name": "alias",
+        "detail": "Sound alias."
+      },
+      {
+        "name": "origin",
+        "detail": "World position where the sound should play."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "thread maps\\_utility::play_sound_in_space(chime_alias, marker.origin);",
+    "definition": "raw/maps/_utility.gsc:2473",
+    "source": "raw/maps/ber2_event1.gsc:835"
+  },
+  {
+    "name": "stop_loop_sound_on_entity",
+    "module": "maps\\_utility",
+    "category": "Sound",
+    "receiver": "entity",
+    "purpose": "Signal the matching loop-sound worker on this entity to stop.",
+    "parameters": [
+      {
+        "name": "alias",
+        "detail": "The same alias used to start the loop."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "motor maps\\_utility::stop_loop_sound_on_entity(motor_alias);",
+    "definition": "raw/maps/_utility.gsc:2414",
+    "source": "raw/maps/_vehicle_aianim.gsc:1364"
+  },
+  {
+    "name": "spawn_failed",
+    "module": "maps\\_utility",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Check the result of a spawn. If the actor is alive but still initialising, wait for its finished spawning event.",
+    "parameters": [
+      {
+        "name": "spawn",
+        "detail": "Actor returned by the spawn attempt."
+      }
+    ],
+    "returns": "True if the actor is not alive when checked, otherwise false.",
+    "example": "failed = maps\\_utility::spawn_failed(spawned_actor);",
+    "definition": "raw/maps/_utility.gsc:2534",
+    "source": "raw/maps/ber1_melee.gsc:48"
+  },
+  {
+    "name": "script_delay",
+    "module": "maps\\_utility",
+    "category": "Timing",
+    "receiver": "entity",
+    "purpose": "Wait for script_delay seconds, or choose between script_delay_min and script_delay_max on the entity.",
+    "parameters": [],
+    "returns": "True when a delay was configured and used, otherwise false.",
+    "example": "did_wait = marker maps\\_utility::script_delay();",
+    "definition": "raw/maps/_utility.gsc:4667",
+    "source": "raw/maps/credits.gsc:293"
+  },
+  {
+    "name": "script_wait",
+    "module": "maps\\_utility",
+    "category": "Timing",
+    "receiver": "entity",
+    "purpose": "Wait using this entity’s script_wait or min/max fields. A configured script_wait_add increases the values for the next call.",
+    "parameters": [],
+    "returns": "Elapsed time in milliseconds.",
+    "example": "elapsed_ms = marker maps\\_utility::script_wait();",
+    "definition": "raw/maps/_utility.gsc:4685",
+    "source": "raw/maps/credits.gsc:299"
+  },
+  {
+    "name": "enable_pain",
+    "module": "maps\\_utility",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Enable scripted pain reactions on a live AI actor.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "guard maps\\_utility::enable_pain();",
+    "definition": "raw/maps/_utility.gsc:8072",
+    "source": "raw/maps/ber3_event_steps.gsc:1286"
+  },
+  {
+    "name": "disable_pain",
+    "module": "maps\\_utility",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Disable scripted pain reactions on a live AI actor.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "guard maps\\_utility::disable_pain();",
+    "definition": "raw/maps/_utility.gsc:8054",
+    "source": "raw/maps/_zombiemode_dogs.gsc:651"
+  },
+  {
+    "name": "linetime_proc",
+    "module": "maps\\_utility_code",
+    "category": "Internal utility helpers",
+    "receiver": "",
+    "purpose": "Worker used by the map debug-line utility. Redraw a coloured line at 0.05-second intervals for the requested duration.",
+    "parameters": [
+      {
+        "name": "start",
+        "detail": "Start position."
+      },
+      {
+        "name": "end",
+        "detail": "End position."
+      },
+      {
+        "name": "color",
+        "detail": "RGB vector."
+      },
+      {
+        "name": "timer",
+        "detail": "Duration in seconds."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "thread maps\\_utility_code::linetime_proc(start.origin, end.origin, (1, 1, 0), 2);",
+    "definition": "raw/maps/_utility_code.gsc:8",
+    "source": "raw/maps/_utility.gsc:5427"
+  },
+  {
+    "name": "wait_until_done_speaking",
+    "module": "maps\\_utility_code",
+    "category": "Internal utility helpers",
+    "receiver": "actor",
+    "purpose": "Wait while this actor’s isSpeaking field is true. Its death stops the wait.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "speaker maps\\_utility_code::wait_until_done_speaking();",
+    "definition": "raw/maps/_utility_code.gsc:98",
+    "source": "raw/maps/_utility.gsc:3609"
+  },
+  {
+    "name": "wait_for_trigger",
+    "module": "maps\\_utility_code",
+    "category": "Internal utility helpers",
+    "receiver": "",
+    "purpose": "Wait for any trigger matching the supplied map key. At least one matching trigger must exist and fire for the wait to finish.",
+    "parameters": [
+      {
+        "name": "msg",
+        "detail": "Map key value to find."
+      },
+      {
+        "name": "type",
+        "detail": "Entity key to search, such as targetname."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility_code::wait_for_trigger(\"gate_use\", \"targetname\");",
+    "definition": "raw/maps/_utility_code.gsc:116",
+    "source": "raw/maps/_utility.gsc:6218"
+  },
+  {
+    "name": "ent_waits_for_level_notify",
+    "module": "maps\\_utility_code",
+    "category": "Internal utility helpers",
+    "receiver": "entity",
+    "purpose": "Relay a level event into a done notification on this receiver.",
+    "parameters": [
+      {
+        "name": "msg",
+        "detail": "Level event name."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "relay thread maps\\_utility_code::ent_waits_for_level_notify(\"gate_open\");\nrelay waittill(\"done\");",
+    "definition": "raw/maps/_utility_code.gsc:126",
+    "source": "raw/maps/_utility.gsc:6232"
+  },
+  {
+    "name": "ent_waits_for_trigger",
+    "module": "maps\\_utility_code",
+    "category": "Internal utility helpers",
+    "receiver": "entity",
+    "purpose": "Notify the receiving entity with done when the specified trigger is activated.",
+    "parameters": [
+      {
+        "name": "trigger",
+        "detail": "Trigger entity that sends the trigger event."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "relay thread maps\\_utility_code::ent_waits_for_trigger(use_trigger);\nrelay waittill(\"done\");",
+    "definition": "raw/maps/_utility_code.gsc:132",
+    "source": "raw/maps/_utility.gsc:6240"
+  },
+  {
+    "name": "ent_times_out",
+    "module": "maps\\_utility_code",
+    "category": "Internal utility helpers",
+    "receiver": "entity",
+    "purpose": "Send done to this receiver after a delay. Stock timeout helpers run it alongside another event listener.",
+    "parameters": [
+      {
+        "name": "timer",
+        "detail": "Delay in seconds."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "relay thread maps\\_utility_code::ent_times_out(2);\nrelay waittill(\"done\");",
+    "definition": "raw/maps/_utility_code.gsc:138",
+    "source": "raw/maps/_utility.gsc:6233"
+  },
+  {
+    "name": "structarray_swap",
+    "module": "maps\\_utility_code",
+    "category": "Internal utility helpers",
+    "receiver": "collection",
+    "purpose": "Swap two objects in a stock indexed struct-array container and update both objects’ struct_array_index fields.",
+    "parameters": [
+      {
+        "name": "object1",
+        "detail": "First object already stored in the container."
+      },
+      {
+        "name": "object2",
+        "detail": "Second object in the same container."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "collection maps\\_utility_code::structarray_swap(first_item, second_item);",
+    "definition": "raw/maps/_utility_code.gsc:17",
+    "source": "raw/maps/_utility.gsc:4299"
+  },
+  {
+    "name": "get_destroyed_chunks",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Barriers",
+    "receiver": "",
+    "purpose": "Find destroyed chunks that have no mid_repair marker.",
+    "parameters": [
+      {
+        "name": "barrier_chunks",
+        "detail": "Array of chunk entities for one Zombies barrier."
+      }
+    ],
+    "returns": "Array of repairable chunks, or undefined if there are none.",
+    "example": "boards = maps\\_zombiemode_utility::get_destroyed_chunks(window.barrier_chunks);\nif (isDefined(boards))\n    println(boards.size);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:940",
+    "source": "raw/maps/_zombiemode_utility.gsc:908"
+  },
+  {
+    "name": "get_non_destroyed_chunks",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Barriers",
+    "receiver": "",
+    "purpose": "Collect intact chunks at their original positions which are neither under repair nor targeted by a zombie.",
+    "parameters": [
+      {
+        "name": "barrier_chunks",
+        "detail": "Array of chunk entities for one Zombies barrier."
+      }
+    ],
+    "returns": "Array of available intact chunks, or undefined.",
+    "example": "intact = maps\\_zombiemode_utility::get_non_destroyed_chunks(window.barrier_chunks);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:918",
+    "source": "raw/maps/_zombiemode_utility.gsc:880"
+  },
+  {
+    "name": "get_closest_non_destroyed_chunk",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Barriers",
+    "receiver": "",
+    "purpose": "Find the nearest available intact board using horizontal distance.",
+    "parameters": [
+      {
+        "name": "origin",
+        "detail": "World position to measure from."
+      },
+      {
+        "name": "barrier_chunks",
+        "detail": "Array of chunk entities for one Zombies barrier."
+      }
+    ],
+    "returns": "Closest eligible chunk or undefined.",
+    "example": "board = maps\\_zombiemode_utility::get_closest_non_destroyed_chunk(zombie.origin, window.barrier_chunks);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:890",
+    "source": "raw/maps/_zombiemode_spawner.gsc:676"
+  },
+  {
+    "name": "get_closest_2d",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Radiant lookups",
+    "receiver": "",
+    "purpose": "Choose the nearest entity in the horizontal plane, ignoring height. Supply a non-empty list.",
+    "parameters": [
+      {
+        "name": "origin",
+        "detail": "World position to measure from."
+      },
+      {
+        "name": "ents",
+        "detail": "Non-empty array of entities with origins."
+      }
+    ],
+    "returns": "Closest entity by 2D distance.",
+    "example": "if (markers.size)\n    nearest = maps\\_zombiemode_utility::get_closest_2d(player.origin, markers);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:788",
+    "source": "raw/maps/_zombiemode_utility.gsc:898"
+  },
+  {
+    "name": "array_validate",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Check that an array exists and has at least one entry.",
+    "parameters": [
+      {
+        "name": "array",
+        "detail": "Array to check."
+      }
+    ],
+    "returns": "True only for a defined, non-empty array.",
+    "example": "if (maps\\_zombiemode_utility::array_validate(points))\n    first_point = points[0];",
+    "definition": "raw/maps/_zombiemode_utility.gsc:988",
+    "source": "raw/maps/_zombiemode_spawner.gsc:1871"
+  },
+  {
+    "name": "spawn_zombie",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Spawning",
+    "receiver": "",
+    "purpose": "Spawn from a Zombies spawner and wait for the result. The helper respects script_forcespawn and sets the spawner count to 666.",
+    "parameters": [
+      {
+        "name": "spawner",
+        "detail": "Zombies spawner entity."
+      }
+    ],
+    "returns": "Spawned actor, or undefined on failure.",
+    "example": "zombie = maps\\_zombiemode_utility::spawn_zombie(spawner);\nif (isDefined(zombie))\n    println(zombie.origin);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:26",
+    "source": "raw/maps/_zombiemode.gsc:1613"
+  },
+  {
+    "name": "add_spawner",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Spawning",
+    "receiver": "",
+    "purpose": "Add an eligible spawner to level.enemy_spawns. Locked spawners, future-round spawners and existing entries are skipped.",
+    "parameters": [
+      {
+        "name": "spawner",
+        "detail": "Spawner entity to consider."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_zombiemode_utility::add_spawner(room_spawner);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1010",
+    "source": "raw/maps/_zombiemode_blockers.gsc:958"
+  },
+  {
+    "name": "add_to_spectate_list",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Append the receiving player to the Zombies spectate list. Call once for each addition.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "player maps\\_zombiemode_utility::add_to_spectate_list();",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1059",
+    "source": "raw/maps/_zombiemode.gsc:1025"
+  },
+  {
+    "name": "remove_from_spectate_list",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Remove the receiving player from the Zombies spectate list.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "player maps\\_zombiemode_utility::remove_from_spectate_list();",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1069",
+    "source": "raw/maps/_zombiemode.gsc:1006"
+  },
+  {
+    "name": "get_zombie_hint",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Trigger hints",
+    "receiver": "",
+    "purpose": "Look up a registered Zombies hint, using the registered undefined hint as a fallback.",
+    "parameters": [
+      {
+        "name": "ref",
+        "detail": "Hint key registered by add_zombie_hint."
+      }
+    ],
+    "returns": "Localized hint string, or the fallback entry.",
+    "example": "hint = maps\\_zombiemode_utility::get_zombie_hint(\"lift_use\");",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1119",
+    "source": "raw/maps/_zombiemode_utility.gsc:1138"
+  },
+  {
+    "name": "set_zombie_var",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Settings",
+    "receiver": "",
+    "purpose": "Set a Zombies tuning variable. A non-empty entry in mp/zombiemode.csv overrides the supplied default, using integer conversion in this call form.",
+    "parameters": [
+      {
+        "name": "var",
+        "detail": "Variable key in level.zombie_vars and the tuning table."
+      },
+      {
+        "name": "value",
+        "detail": "Default value to use when no table value is supplied."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_zombiemode_utility::set_zombie_var(\"zombify_player\", false);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1260",
+    "source": "raw/maps/_zombiemode.gsc:511"
+  },
+  {
+    "name": "play_sound_2D",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Sound",
+    "receiver": "",
+    "purpose": "Start the Zombies sound worker, which plays an alias on a temporary origin and cleans it up after playback.",
+    "parameters": [
+      {
+        "name": "sound",
+        "detail": "Sound alias configured for the intended playback."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_zombiemode_utility::play_sound_2D(\"bright_sting\");",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1736",
+    "source": "raw/maps/_zombiemode.gsc:1990"
+  },
+  {
+    "name": "include_weapon",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Player inventory",
+    "receiver": "",
+    "purpose": "Register a weapon with the stock Zombies weapon system during map setup and choose its mystery-box eligibility.",
+    "parameters": [
+      {
+        "name": "weapon_name",
+        "detail": "Internal Zombies weapon ID."
+      },
+      {
+        "name": "in_box",
+        "detail": "True to include it in the box, false to exclude it."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_zombiemode_utility::include_weapon(\"zombie_m1carbine\", false);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1898",
+    "source": "raw/maps/nazi_zombie_factory.gsc:454"
+  },
+  {
+    "name": "include_powerup",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Power-ups",
+    "receiver": "",
+    "purpose": "Include a named stock Zombies power-up during map setup.",
+    "parameters": [
+      {
+        "name": "powerup_name",
+        "detail": "Power-up key recognised by the map’s Zombies scripts."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_zombiemode_utility::include_powerup(\"full_ammo\");",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1907",
+    "source": "raw/maps/nazi_zombie_factory.gsc:607"
+  },
+  {
+    "name": "is_magic_bullet_shield_enabled",
+    "module": "maps\\_zombiemode_utility",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Check the magic_bullet_shield script field on an entity.",
+    "parameters": [
+      {
+        "name": "ent",
+        "detail": "Entity to check."
+      }
+    ],
+    "returns": "True if the entity exists and its shield field is true.",
+    "example": "shielded = maps\\_zombiemode_utility::is_magic_bullet_shield_enabled(actor);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1711",
+    "source": "raw/maps/_zombiemode_dogs.gsc:326"
+  },
+  {
+    "name": "getOtherTeam",
+    "module": "maps\\mp\\_utility",
+    "category": "Teams",
+    "receiver": "",
+    "purpose": "Look up the opposing team in a two-team match.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "Multiplayer team name, such as allies or axis."
+      }
+    ],
+    "returns": "axis for allies, or allies for axis. Other team names trigger an assertion.",
+    "example": "opponents = maps\\mp\\_utility::getOtherTeam(\"allies\");",
+    "definition": "raw/maps/mp/_utility.gsc:1106",
+    "source": "raw/maps/mp/_dogs.gsc:313"
+  },
+  {
+    "name": "get_players",
+    "module": "maps\\mp\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Collect multiplayer entities whose classname is player.",
+    "parameters": [],
+    "returns": "Array of player entities in the match.",
+    "example": "players = maps\\mp\\_utility::get_players();",
+    "definition": "raw/maps/mp/_utility.gsc:1348",
+    "source": "raw/maps/mp/_art.gsc:562"
+  },
+  {
+    "name": "printOnTeam",
+    "module": "maps\\mp\\_utility",
+    "category": "Team messages",
+    "receiver": "",
+    "purpose": "Display a standard message to players whose persistent team matches the supplied team.",
+    "parameters": [
+      {
+        "name": "text",
+        "detail": "Message to display."
+      },
+      {
+        "name": "team",
+        "detail": "Multiplayer team name, such as allies or axis."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\mp\\_utility::printOnTeam(\"Objective secured\", \"allies\");",
+    "definition": "raw/maps/mp/_utility.gsc:667",
+    "source": "raw/maps/mp/gametypes/koth.gsc:513"
+  },
+  {
+    "name": "printBoldOnTeam",
+    "module": "maps\\mp\\_utility",
+    "category": "Team messages",
+    "receiver": "",
+    "purpose": "Display a bold message to players whose persistent team matches the supplied team.",
+    "parameters": [
+      {
+        "name": "text",
+        "detail": "Message to display."
+      },
+      {
+        "name": "team",
+        "detail": "Multiplayer team name, such as allies or axis."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\mp\\_utility::printBoldOnTeam(\"Objective secured\", \"allies\");",
+    "definition": "raw/maps/mp/_utility.gsc:679",
+    "source": "raw/maps/mp/gametypes/sab.gsc:649"
+  },
+  {
+    "name": "printOnTeamArg",
+    "module": "maps\\mp\\_utility",
+    "category": "Team messages",
+    "receiver": "",
+    "purpose": "Display a standard message to players whose persistent team matches the supplied team. Substitute one value into the localized message.",
+    "parameters": [
+      {
+        "name": "text",
+        "detail": "Localized message with a substitution."
+      },
+      {
+        "name": "team",
+        "detail": "Multiplayer team name, such as allies or axis."
+      },
+      {
+        "name": "arg",
+        "detail": "Value for the message substitution."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\mp\\_utility::printOnTeamArg(capture_message, \"allies\", carrier.name);",
+    "definition": "raw/maps/mp/_utility.gsc:704",
+    "source": "raw/maps/mp/gametypes/koth.gsc:512"
+  },
+  {
+    "name": "printBoldOnTeamArg",
+    "module": "maps\\mp\\_utility",
+    "category": "Team messages",
+    "receiver": "",
+    "purpose": "Display a bold message to players whose persistent team matches the supplied team. Substitute one value into the localized message.",
+    "parameters": [
+      {
+        "name": "text",
+        "detail": "Localized message with a substitution."
+      },
+      {
+        "name": "team",
+        "detail": "Multiplayer team name, such as allies or axis."
+      },
+      {
+        "name": "arg",
+        "detail": "Value for the message substitution."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\mp\\_utility::printBoldOnTeamArg(capture_message, \"allies\", carrier.name);",
+    "definition": "raw/maps/mp/_utility.gsc:692",
+    "source": "raw/maps/mp/gametypes/sab.gsc:648"
+  },
+  {
+    "name": "get_player_height",
+    "module": "maps\\mp\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Read the fixed reference height used by multiplayer scripts. This helper always returns the same value regardless of stance.",
+    "parameters": [],
+    "returns": "70 world units.",
+    "example": "height = maps\\mp\\_utility::get_player_height();",
+    "definition": "raw/maps/mp/_utility.gsc:550",
+    "source": "raw/maps/mp/gametypes/_dev.gsc:590"
+  },
+  {
+    "name": "get_all_alive_players_s",
+    "module": "maps\\mp\\_utility",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Collect players from the multiplayer gametype’s level.alivePlayers lists.",
+    "parameters": [],
+    "returns": "A struct with the players in its .a array.",
+    "example": "living = maps\\mp\\_utility::get_all_alive_players_s();\nprintln(living.a.size);",
+    "definition": "raw/maps/mp/_utility.gsc:582",
+    "source": "raw/maps/mp/_vehicles.gsc:1619"
+  },
+  {
+    "name": "dvarIntValue",
+    "module": "maps\\mp\\_utility",
+    "category": "Gametype settings",
+    "receiver": "",
+    "purpose": "Read a gametype-specific integer dvar. Create a missing value from the default and clamp an existing value to the supplied bounds.",
+    "parameters": [
+      {
+        "name": "dVar",
+        "detail": "Setting suffix. The helper prefixes scr_, the gametype and an underscore."
+      },
+      {
+        "name": "defVal",
+        "detail": "Default for an unset dvar."
+      },
+      {
+        "name": "minVal",
+        "detail": "Lowest allowed value."
+      },
+      {
+        "name": "maxVal",
+        "detail": "Highest allowed value."
+      }
+    ],
+    "returns": "The setting value used by the gametype.",
+    "example": "limit = maps\\mp\\_utility::dvarIntValue(\"reward_limit\", 10, 1, 50);",
+    "definition": "raw/maps/mp/_utility.gsc:821",
+    "source": "raw/maps/mp/gametypes/ctf.gsc:375"
+  },
+  {
+    "name": "dvarFloatValue",
+    "module": "maps\\mp\\_utility",
+    "category": "Gametype settings",
+    "receiver": "",
+    "purpose": "Read a gametype-specific floating-point dvar. Create a missing value from the default and clamp an existing value to the supplied bounds.",
+    "parameters": [
+      {
+        "name": "dVar",
+        "detail": "Setting suffix. The helper prefixes scr_, the gametype and an underscore."
+      },
+      {
+        "name": "defVal",
+        "detail": "Default for an unset dvar."
+      },
+      {
+        "name": "minVal",
+        "detail": "Lowest allowed value."
+      },
+      {
+        "name": "maxVal",
+        "detail": "Highest allowed value."
+      }
+    ],
+    "returns": "The setting value used by the gametype.",
+    "example": "limit = maps\\mp\\_utility::dvarFloatValue(\"reward_limit\", 1.5, 0.5, 3);",
+    "definition": "raw/maps/mp/_utility.gsc:844",
+    "source": "raw/maps/mp/gametypes/ctf.gsc:374"
+  },
+  {
+    "name": "getClosest",
+    "module": "maps\\mp\\_utility",
+    "category": "Radiant lookups",
+    "receiver": "",
+    "purpose": "Find the multiplayer map entity nearest a reference point.",
+    "parameters": [
+      {
+        "name": "org",
+        "detail": "Reference world position."
+      },
+      {
+        "name": "array",
+        "detail": "Array of candidate entities with origins."
+      }
+    ],
+    "returns": "Closest entity, or undefined for an empty list.",
+    "example": "closest = maps\\mp\\_utility::getClosest(player.origin, flags);",
+    "definition": "raw/maps/mp/_utility.gsc:1477",
+    "source": "raw/maps/mp/_dogs.gsc:873"
+  },
+  {
+    "name": "random",
+    "module": "maps\\mp\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Pick one element from a non-empty numbered list.",
+    "parameters": [
+      {
+        "name": "array",
+        "detail": "Numbered array to sample."
+      }
+    ],
+    "returns": "Random element of the list.",
+    "example": "if (spawns.size)\n    chosen = maps\\mp\\_utility::random(spawns);",
+    "definition": "raw/maps/mp/_utility.gsc:1600",
+    "source": "raw/maps/mp/animscripts/dog_combat.gsc:32"
+  },
+  {
+    "name": "playSoundOnPlayers",
+    "module": "maps\\mp\\_utility",
+    "category": "Sound",
+    "receiver": "",
+    "purpose": "Play a local sound for members of the selected team. In split-screen the stock helper plays it once through the first player.",
+    "parameters": [
+      {
+        "name": "sound",
+        "detail": "Sound alias to play."
+      },
+      {
+        "name": "team",
+        "detail": "Multiplayer team name, such as allies or axis."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\mp\\_utility::playSoundOnPlayers(capture_alias, \"allies\");",
+    "definition": "raw/maps/mp/_utility.gsc:521",
+    "source": "raw/maps/mp/gametypes/_globallogic.gsc:1672"
+  },
+  {
+    "name": "vector_scale",
+    "module": "maps\\mp\\_utility",
+    "category": "Vectors",
+    "receiver": "",
+    "purpose": "Multiply each component of a vector by the supplied factor.",
+    "parameters": [
+      {
+        "name": "vec",
+        "detail": "Input vector."
+      },
+      {
+        "name": "scale",
+        "detail": "Scale factor."
+      }
+    ],
+    "returns": "Scaled vector.",
+    "example": "offset = maps\\mp\\_utility::vector_scale(direction, 64);",
+    "definition": "raw/maps/mp/_utility.gsc:35",
+    "source": "raw/maps/mp/_ac130.gsc:11"
+  },
+  {
+    "name": "triggerOff",
+    "module": "maps\\mp\\_utility",
+    "category": "Triggers",
+    "receiver": "trigger",
+    "purpose": "Save this trigger’s original position and move it 10,000 units down to take it out of reach.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "flag_trigger maps\\mp\\_utility::triggerOff();",
+    "definition": "raw/maps/mp/_utility.gsc:4",
+    "source": "raw/maps/mp/gametypes/_gameobjects.gsc:2123"
+  },
+  {
+    "name": "triggerOn",
+    "module": "maps\\mp\\_utility",
+    "category": "Triggers",
+    "receiver": "trigger",
+    "purpose": "Return a multiplayer trigger to the position saved by triggerOff.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "flag_trigger maps\\mp\\_utility::triggerOn();",
+    "definition": "raw/maps/mp/_utility.gsc:17",
+    "source": "raw/maps/mp/gametypes/_gameobjects.gsc:2138"
+  },
+  {
+    "name": "clearLowerMessage",
+    "module": "maps\\mp\\_utility",
+    "category": "HUD",
+    "receiver": "player",
+    "purpose": "Clear the player’s lower-screen message and timer. A positive fade time fades them out before clearing the text.",
+    "parameters": [
+      {
+        "name": "fadetime",
+        "detail": "Fade time in seconds. Zero clears immediately."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "player maps\\mp\\_utility::clearLowerMessage(0.5);",
+    "definition": "raw/maps/mp/_utility.gsc:640",
+    "source": "raw/maps/mp/gametypes/_globallogic.gsc:4099"
+  },
+  {
+    "name": "trigger_wait",
+    "module": "maps\\_utility",
+    "category": "Triggers",
+    "receiver": "",
+    "purpose": "Find one named trigger, wait for it to fire, then relay the event to level using the lookup value as the notification name.",
+    "parameters": [
+      {
+        "name": "strName",
+        "detail": "Unique key value on the trigger."
+      },
+      {
+        "name": "strKey",
+        "detail": "Map key to search."
+      }
+    ],
+    "returns": "The entity that activated the trigger.",
+    "example": "visitor = maps\\_utility::trigger_wait(\"lift_call\", \"targetname\");",
+    "definition": "raw/maps/_utility.gsc:2643",
+    "source": "raw/maps/ber1_asylum.gsc:102"
+  },
+  {
+    "name": "set_flag_on_trigger",
+    "module": "maps\\_utility",
+    "category": "Triggers",
+    "receiver": "",
+    "purpose": "Wait for a trigger and set an initialised level flag. When the flag is already true the helper returns immediately.",
+    "parameters": [
+      {
+        "name": "eTrigger",
+        "detail": "Trigger entity to watch."
+      },
+      {
+        "name": "strFlag",
+        "detail": "Level flag name."
+      }
+    ],
+    "returns": "The activating entity if the helper waited for a trigger, otherwise undefined.",
+    "example": "visitor = maps\\_utility::set_flag_on_trigger(use_trigger, \"lift_called\");",
+    "definition": "raw/maps/_utility.gsc:2684",
+    "source": "raw/maps/hol3_street.gsc:658"
+  },
+  {
+    "name": "set_forcegoal",
+    "module": "maps\\_utility",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Save the actor’s combat path and sight distances, then reduce them for a scripted movement sequence. Pair with unset_forcegoal.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "guard maps\\_utility::set_forcegoal();",
+    "definition": "raw/maps/_utility.gsc:4004",
+    "source": "raw/maps/_vehicle.gsc:641"
+  },
+  {
+    "name": "unset_forcegoal",
+    "module": "maps\\_utility",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Restore the combat path and sight distances previously saved by set_forcegoal on this actor.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "guard maps\\_utility::unset_forcegoal();",
+    "definition": "raw/maps/_utility.gsc:4019",
+    "source": "raw/maps/_vehicle.gsc:646"
+  },
+  {
+    "name": "battlechatter_off",
+    "module": "maps\\_utility",
+    "category": "Dialogue",
+    "receiver": "",
+    "purpose": "Disable battle chatter for the supplied AI team.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "AI team name."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::battlechatter_off(\"allies\");",
+    "definition": "raw/maps/_utility.gsc:3564",
+    "source": "raw/maps/ber2_event1.gsc:217"
+  },
+  {
+    "name": "battlechatter_on",
+    "module": "maps\\_utility",
+    "category": "Dialogue",
+    "receiver": "",
+    "purpose": "Enable battle chatter for the supplied AI team.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "AI team name."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::battlechatter_on(\"allies\");",
+    "definition": "raw/maps/_utility.gsc:3641",
+    "source": "raw/maps/ber2_event1.gsc:1488"
+  },
+  {
+    "name": "draw_line_for_time",
+    "module": "maps\\_utility",
+    "category": "Debug drawing",
+    "receiver": "",
+    "purpose": "Redraw a coloured debug line for a fixed time.",
+    "parameters": [
+      {
+        "name": "org1",
+        "detail": "Starting world position."
+      },
+      {
+        "name": "org2",
+        "detail": "Ending world position."
+      },
+      {
+        "name": "r",
+        "detail": "Red component."
+      },
+      {
+        "name": "g",
+        "detail": "Green component."
+      },
+      {
+        "name": "b",
+        "detail": "Blue component."
+      },
+      {
+        "name": "timer",
+        "detail": "Duration in seconds."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "thread maps\\_utility::draw_line_for_time(start.origin, end.origin, 0, 1, 0, 3);",
+    "definition": "raw/maps/_utility.gsc:3327",
+    "source": "raw/maps/_drone.gsc:379"
+  },
+  {
+    "name": "add_to_array",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Append a defined entity to a numbered list. An undefined entity leaves the list alone.",
+    "parameters": [
+      {
+        "name": "array",
+        "detail": "Existing list, which may be undefined."
+      },
+      {
+        "name": "ent",
+        "detail": "Entity to append."
+      }
+    ],
+    "returns": "Updated list.",
+    "example": "squad = maps\\_utility::add_to_array(squad, new_actor);",
+    "definition": "raw/maps/_utility.gsc:844",
+    "source": "raw/maps/ber3.gsc:608"
+  },
+  {
+    "name": "get_living_ai",
+    "module": "maps\\_utility",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Look up one current Allied or Axis actor by map key. Choose a unique value because multiple matches raise a script assertion.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Key value to match."
+      },
+      {
+        "name": "type",
+        "detail": "targetname, script_noteworthy or classname."
+      }
+    ],
+    "returns": "Matching actor, or undefined.",
+    "example": "guard = maps\\_utility::get_living_ai(\"lift_guard\", \"targetname\");",
+    "definition": "raw/maps/_utility.gsc:2912",
+    "source": "raw/maps/pel1.gsc:3741"
+  },
+  {
+    "name": "is_hero",
+    "module": "maps\\_utility",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Look for this actor’s AI number in the level hero list.",
+    "parameters": [],
+    "returns": "True when an entry exists for the actor.",
+    "example": "hero = guard maps\\_utility::is_hero();",
+    "definition": "raw/maps/_utility.gsc:5877",
+    "source": "raw/maps/mak.gsc:3064"
+  },
+  {
+    "name": "make_hero",
+    "module": "maps\\_utility",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Register an actor with an assigned ai_number in the level hero list.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "guard maps\\_utility::make_hero();",
+    "definition": "raw/maps/_utility.gsc:5897",
+    "source": "raw/maps/mak.gsc:527"
+  },
+  {
+    "name": "unmake_hero",
+    "module": "maps\\_utility",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Remove this actor’s number from the level hero list.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "guard maps\\_utility::unmake_hero();",
+    "definition": "raw/maps/_utility.gsc:5902",
+    "source": "raw/maps/_spawner.gsc:1600"
+  },
+  {
+    "name": "ignore_triggers",
+    "module": "maps\\_utility",
+    "category": "Triggers",
+    "receiver": "player",
+    "purpose": "Set the player’s ignoreTriggers field temporarily for scripts that check it, then clear it.",
+    "parameters": [
+      {
+        "name": "timer",
+        "detail": "Time in seconds."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "player thread maps\\_utility::ignore_triggers(0.5);",
+    "definition": "raw/maps/_utility.gsc:5800",
+    "source": "raw/maps/ber2_event1.gsc:1108"
+  },
+  {
+    "name": "isSpawner",
+    "module": "maps\\_utility",
+    "category": "Spawning",
+    "receiver": "entity",
+    "purpose": "Check whether the receiving entity occurs in the current engine spawner list.",
+    "parameters": [],
+    "returns": "True for a recognised spawner.",
+    "example": "is_spawn_point = marker maps\\_utility::isSpawner();",
+    "definition": "raw/maps/_utility.gsc:6287",
+    "source": "raw/maps/pel1.gsc:5738"
+  },
+  {
+    "name": "set_goal_node",
+    "module": "maps\\_utility",
+    "category": "Navigation",
+    "receiver": "actor",
+    "purpose": "Send an actor to a path node and record the node as its last scripted goal.",
+    "parameters": [
+      {
+        "name": "node",
+        "detail": "Path node to reach."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "guard maps\\_utility::set_goal_node(goal_node);",
+    "definition": "raw/maps/_utility.gsc:7501",
+    "source": "raw/maps/_spawner.gsc:1801"
+  },
+  {
+    "name": "set_goal_pos",
+    "module": "maps\\_utility",
+    "category": "Navigation",
+    "receiver": "actor",
+    "purpose": "Send an actor towards a world position and record it as its last scripted goal.",
+    "parameters": [
+      {
+        "name": "origin",
+        "detail": "World position to reach."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "guard maps\\_utility::set_goal_pos(marker.origin);",
+    "definition": "raw/maps/_utility.gsc:7523",
+    "source": "raw/maps/_anim.gsc:1672"
+  },
+  {
+    "name": "getfx",
+    "module": "maps\\_utility",
+    "category": "Effects",
+    "receiver": "",
+    "purpose": "Look up a previously loaded effect in level._effect. The helper asserts if the key is missing.",
+    "parameters": [
+      {
+        "name": "fx",
+        "detail": "Effect key registered by the level."
+      }
+    ],
+    "returns": "Loaded effect handle.",
+    "example": "effect = maps\\_utility::getfx(effect_key);\nplayFx(effect, marker.origin);",
+    "definition": "raw/maps/_utility.gsc:6407",
+    "source": "raw/maps/_c4.gsc:88"
+  },
+  {
+    "name": "getanim",
+    "module": "maps\\_utility",
+    "category": "Animation",
+    "receiver": "actor",
+    "purpose": "Find an animation under the actor’s animname in level.scr_anim. Both the actor’s animation set and the entry must exist.",
+    "parameters": [
+      {
+        "name": "anime",
+        "detail": "Key in the actor’s animation set."
+      }
+    ],
+    "returns": "Animation handle.",
+    "example": "idle_anim = guard maps\\_utility::getanim(idle_key);",
+    "definition": "raw/maps/_utility.gsc:6413",
+    "source": "raw/maps/_anim.gsc:2965"
+  },
+  {
+    "name": "clear_run_anim",
+    "module": "maps\\_utility",
+    "category": "Animation",
+    "receiver": "actor",
+    "purpose": "Clear the actor’s combat and noncombat run/walk overrides and enable its pre-combat run behaviour.",
+    "parameters": [],
+    "returns": "No value is returned.",
+    "example": "guard maps\\_utility::clear_run_anim();",
+    "definition": "raw/maps/_utility.gsc:6767",
+    "source": "raw/maps/ber2_event1.gsc:446"
+  },
+  {
+    "name": "waittill_either",
+    "module": "maps\\_utility",
+    "category": "Timing",
+    "receiver": "entity",
+    "purpose": "Wait for either of two notifications on the receiver.",
+    "parameters": [
+      {
+        "name": "msg1",
+        "detail": "Notification that ends the helper."
+      },
+      {
+        "name": "msg2",
+        "detail": "Alternative notification that completes the wait."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "lift maps\\_utility::waittill_either(\"movedone\", \"rotatedone\");",
+    "definition": "raw/maps/_utility.gsc:3099",
+    "source": "raw/maps/ber2_util.gsc:301"
+  },
+  {
+    "name": "array_Delete",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Delete every entity in a numbered list. Use this for temporary map objects you created.",
+    "parameters": [
+      {
+        "name": "array",
+        "detail": "Array containing only entities that may be deleted."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::array_Delete(temporary_markers);",
+    "definition": "raw/maps/_utility.gsc:5763",
+    "source": "raw/maps/rhi3.gsc:966"
+  },
+  {
+    "name": "enable_trigger_with_noteworthy",
+    "module": "maps\\_utility",
+    "category": "Triggers",
+    "receiver": "",
+    "purpose": "Restore one trigger by its unique script_noteworthy value using the common trigger helpers.",
+    "parameters": [
+      {
+        "name": "msg",
+        "detail": "Value assigned to script_noteworthy in Radiant."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::enable_trigger_with_noteworthy(\"courtyard_exit\");",
+    "definition": "raw/maps/_utility.gsc:5871",
+    "source": "raw/maps/ber2_event1.gsc:4390"
+  },
+  {
+    "name": "disable_trigger_with_noteworthy",
+    "module": "maps\\_utility",
+    "category": "Triggers",
+    "receiver": "",
+    "purpose": "Disable one trigger by its unique script_noteworthy value using the common trigger helpers.",
+    "parameters": [
+      {
+        "name": "msg",
+        "detail": "Value assigned to script_noteworthy in Radiant."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::disable_trigger_with_noteworthy(\"courtyard_exit\");",
+    "definition": "raw/maps/_utility.gsc:5858",
+    "source": "raw/maps/ber2.gsc:56"
+  },
+  {
+    "name": "struct_arraySpawn",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Create a container for the stock indexed struct-array helpers.",
+    "parameters": [],
+    "returns": "Struct with an empty .array and a .lastindex of zero.",
+    "example": "registry = maps\\_utility::struct_arraySpawn();",
+    "definition": "raw/maps/_utility.gsc:4260",
+    "source": "raw/maps/_drone.gsc:51"
+  },
+  {
+    "name": "structarray_add",
+    "module": "maps\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Append an object to a stock struct-array container and write the assigned struct_array_index onto that object.",
+    "parameters": [
+      {
+        "name": "struct",
+        "detail": "Container created by struct_arraySpawn."
+      },
+      {
+        "name": "object",
+        "detail": "Object without an existing struct_array_index."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_utility::structarray_add(registry, marker);",
+    "definition": "raw/maps/_utility.gsc:4268",
+    "source": "raw/maps/ber1_event1.gsc:3697"
+  },
+  {
+    "name": "waitSpread_insert",
+    "module": "maps\\_utility_code",
+    "category": "Internal utility helpers",
+    "receiver": "",
+    "purpose": "Insert a randomly chosen value inside the largest gap in an ordered list of wait times.",
+    "parameters": [
+      {
+        "name": "allotment",
+        "detail": "Sorted list containing at least two times with a positive gap."
+      }
+    ],
+    "returns": "New ordered list with one extra time.",
+    "example": "slots = maps\\_utility_code::waitSpread_insert(time_slots);",
+    "definition": "raw/maps/_utility_code.gsc:55",
+    "source": "raw/maps/_utility_code.gsc:48"
+  },
+  {
+    "name": "debug_print",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Debugging",
+    "receiver": "",
+    "purpose": "Print a Zombies debug message when developer script blocks are active and zombie_debug is positive.",
+    "parameters": [
+      {
+        "name": "msg",
+        "detail": "Message to send to the script console."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "maps\\_zombiemode_utility::debug_print(\"Lift test started\");",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1433",
+    "source": "raw/maps/_zombiemode.gsc:2971"
+  },
+  {
+    "name": "do_player_vo",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Dialogue",
+    "receiver": "player",
+    "purpose": "Choose a numbered voice-line alias for this player’s character index. A shared speech lock prevents overlapping player lines.",
+    "parameters": [
+      {
+        "name": "snd",
+        "detail": "Base voice-line key."
+      },
+      {
+        "name": "variation_count",
+        "detail": "Number of variants, numbered from zero."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "player thread maps\\_zombiemode_utility::do_player_vo(\"vox_start\", 5);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1570",
+    "source": "raw/maps/_zombiemode.gsc:1807"
+  },
+  {
+    "name": "fake_physicslaunch",
+    "module": "maps\\_zombiemode_utility",
+    "category": "Movement",
+    "receiver": "entity",
+    "purpose": "Move an entity along a gravity arc to a different position. Use a nonzero distance and positive speed.",
+    "parameters": [
+      {
+        "name": "target_pos",
+        "detail": "World position where the arc ends."
+      },
+      {
+        "name": "power",
+        "detail": "Travel speed used to calculate flight time."
+      }
+    ],
+    "returns": "Flight time in seconds.",
+    "example": "flight_seconds = board maps\\_zombiemode_utility::fake_physicslaunch(destination.origin, 200);",
+    "definition": "raw/maps/_zombiemode_utility.gsc:1032",
+    "source": "raw/maps/_zombiemode_blockers.gsc:807"
+  },
+  {
+    "name": "setLowerMessage",
+    "module": "maps\\mp\\_utility",
+    "category": "HUD",
+    "receiver": "player",
+    "purpose": "Show text in the gametype’s lower-message HUD element after it has been created. This one-argument form clears the timer text.",
+    "parameters": [
+      {
+        "name": "text",
+        "detail": "Text to display."
+      }
+    ],
+    "returns": "No value is returned.",
+    "example": "player maps\\mp\\_utility::setLowerMessage(objective_text);",
+    "definition": "raw/maps/mp/_utility.gsc:615",
+    "source": "raw/maps/mp/_laststand.gsc:212"
+  },
+  {
+    "name": "getstruct",
+    "module": "maps\\mp\\_utility",
+    "category": "Radiant lookups",
+    "receiver": "",
+    "purpose": "Look up one registered multiplayer map struct by key and value. Use a unique match after struct initialisation.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Key value to match."
+      },
+      {
+        "name": "type",
+        "detail": "Map key to search."
+      }
+    ],
+    "returns": "Matching struct or undefined. Duplicate matches raise a script assertion.",
+    "example": "flag_point = maps\\mp\\_utility::getstruct(\"flag_home\", \"targetname\");",
+    "definition": "raw/maps/mp/_utility.gsc:1355",
+    "source": "raw/maps/mp/_elevator.gsc:328"
+  },
+  {
+    "name": "array_combine",
+    "module": "maps\\mp\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Combine values from two arrays. If the first is empty the second is returned directly.",
+    "parameters": [
+      {
+        "name": "array1",
+        "detail": "First array."
+      },
+      {
+        "name": "array2",
+        "detail": "Second array."
+      }
+    ],
+    "returns": "Combined values, including duplicates.",
+    "example": "points = maps\\mp\\_utility::array_combine(team_a_spawns, team_b_spawns);",
+    "definition": "raw/maps/mp/_utility.gsc:1437",
+    "source": "raw/maps/mp/_elevator.gsc:229"
+  },
+  {
+    "name": "array_remove",
+    "module": "maps\\mp\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Filter a value out of a multiplayer array and number the survivors consecutively.",
+    "parameters": [
+      {
+        "name": "ents",
+        "detail": "Input collection."
+      },
+      {
+        "name": "remover",
+        "detail": "Value to remove."
+      }
+    ],
+    "returns": "New numbered array.",
+    "example": "available = maps\\mp\\_utility::array_remove(points, chosen);",
+    "definition": "raw/maps/mp/_utility.gsc:62",
+    "source": "raw/maps/mp/_interactive_objects.gsc:452"
+  },
+  {
+    "name": "spawn_array_struct",
+    "module": "maps\\mp\\_utility",
+    "category": "Collections",
+    "receiver": "",
+    "purpose": "Wrap an empty array in a struct, as the multiplayer gametype helpers do for collections of players.",
+    "parameters": [],
+    "returns": "Struct with a new empty .a array.",
+    "example": "group = maps\\mp\\_utility::spawn_array_struct();\ngroup.a[0] = player;",
+    "definition": "raw/maps/mp/_utility.gsc:153",
+    "source": "raw/maps/mp/_geometry.gsc:629"
+  }
+]

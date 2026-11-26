@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "filename": "move_object",
+  "title": "Move an object",
+  "notes": "Make the object a script_model or script_brushmodel named travel_object. Place a script_origin named travel_end where the object's origin should finish. This starter moves the object as soon as your map calls main(). Change Seconds to adjust the travel time.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "travel_object",
+        "as": "object"
+      }
+    },
+    {
+      "id": "find-2",
+      "type": "find",
+      "values": {
+        "target": "travel_end",
+        "as": "destination"
+      }
+    },
+    {
+      "id": "move-3",
+      "type": "move",
+      "values": {
+        "entity": "object",
+        "to": "destination",
+        "seconds": "1.5"
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "mode": "Single player",
+  "filename": "sp_patrol_order",
+  "title": "Send a guard to a marker",
+  "notes": "Place a dedicated trigger_use named patrol_order and a script_origin named patrol_goal on the AI navigation network. Give a live, friendly actor the unique targetname patrol_guard before the player uses the trigger. The example looks up the actor after use and gives it one movement order.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "patrol_order",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-3",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    },
+    {
+      "id": "find-4",
+      "type": "find",
+      "values": {
+        "target": "patrol_guard",
+        "as": "guard"
+      }
+    },
+    {
+      "id": "find-5",
+      "type": "find",
+      "values": {
+        "target": "patrol_goal",
+        "as": "destination"
+      }
+    },
+    {
+      "id": "aiGoal-6",
+      "type": "aiGoal",
+      "values": {
+        "entity": "guard",
+        "to": "destination"
+      }
+    }
+  ]
+}

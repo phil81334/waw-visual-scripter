@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "mode": "Single player",
+  "filename": "sp_shellshock_zone",
+  "title": "Apply a brief shellshock effect",
+  "notes": "Place a dedicated player-only trigger_multiple named shock_zone across an entrance. The first player through experiences the campaign teargas preset for three seconds. Include the selected shellshock preset in the map build. The generated init() precaches it.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "shock_zone",
+        "as": "zone"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "zone",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-3",
+      "type": "remove",
+      "values": {
+        "entity": "zone"
+      }
+    },
+    {
+      "id": "shellshock-4",
+      "type": "shellshock",
+      "values": {
+        "player": "player",
+        "preset": "teargas",
+        "seconds": "3"
+      }
+    }
+  ]
+}

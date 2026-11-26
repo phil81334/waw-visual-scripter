@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "mode": "Multiplayer",
+  "filename": "mp_team_scores",
+  "title": "Show both team scores",
+  "notes": "In a team-based match, place a dedicated trigger_use named score_console. Its first use reads the current Allies and Axis scores and shows both to everyone. Edit the message to change how the scores appear.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "score_console",
+        "as": "zone"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "zone",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-3",
+      "type": "remove",
+      "values": {
+        "entity": "zone"
+      }
+    },
+    {
+      "id": "teamScore-4",
+      "type": "teamScore",
+      "values": {
+        "team": "allies",
+        "as": "allies_score"
+      }
+    },
+    {
+      "id": "teamScore-5",
+      "type": "teamScore",
+      "values": {
+        "team": "axis",
+        "as": "axis_score"
+      }
+    },
+    {
+      "id": "showMessage-6",
+      "type": "showMessage",
+      "values": {
+        "message": "Allies {allies_score} - Axis {axis_score}"
+      }
+    }
+  ]
+}

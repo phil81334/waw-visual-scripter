@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "filename": "box_weapon_limit",
+  "title": "Limit a mystery-box reward",
+  "notes": "No Radiant entities needed. On a map with the stock mystery box, include zombie_m1carbine as an eligible box weapon. Copies limits how many players may already own it before the box excludes it from future rolls. Existing inventories are unaffected.",
+  "steps": [
+    {
+      "id": "boxLimit-1",
+      "type": "boxLimit",
+      "values": {
+        "weapon": "zombie_m1carbine",
+        "amount": "1"
+      }
+    }
+  ]
+}

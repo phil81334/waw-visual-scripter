@@ -1,0 +1,2530 @@
+{
+  "commandCount": 891,
+  "sources": {
+    "acos": "raw/maps/see2.gsc:2017",
+    "addaieventlistener": "raw/maps/_civilian.gsc:252",
+    "addnodetocurve": "raw/maps/living_battlefield.gsc:252",
+    "addtestclient": "raw/maps/mp/gametypes/_dev.gsc:533",
+    "addvehicletocompass": "raw/maps/_vehicle.gsc:4536",
+    "adsbuttonpressed": "raw/maps/_zombiemode.gsc:2451",
+    "aimatpos": "raw/maps/sniper_ai_spawnfuncs.gsc:432",
+    "allowads": "raw/maps/_zombiemode.gsc:2800",
+    "allowcrouch": "raw/maps/_zombiemode.gsc:2332",
+    "allowedstances": "raw/maps/_zombiemode_spawner.gsc:84",
+    "allowjump": "raw/maps/_zombiemode.gsc:2801",
+    "allowlean": "raw/maps/_zombiemode_bowie.gsc:134",
+    "allowmelee": "raw/maps/_zombiemode_bowie.gsc:138",
+    "allowprone": "raw/maps/_zombiemode.gsc:2333",
+    "allowspectateteam": "raw/maps/_zombiemode.gsc:1152",
+    "allowsprint": "raw/maps/_zombiemode.gsc:2797",
+    "allowstand": "raw/maps/_zombiemode.gsc:2331",
+    "ambientplay": "raw/maps/mp/mp_destructibles.gsc:8",
+    "anglestoforward": "raw/maps/_zombiemode.gsc:2881",
+    "anglestoright": "raw/maps/_zombiemode.gsc:2880",
+    "anglestoup": "raw/maps/_zombiemode_spawner.gsc:1501",
+    "animhasnotetrack": "raw/maps/_anim.gsc:2685",
+    "animscripted": "raw/maps/_zombiemode_spawner.gsc:691",
+    "anyammoforweaponmodes": "raw/maps/mp/gametypes/_weapons.gsc:267",
+    "assert": "raw/maps/_zombiemode.gsc:1276",
+    "assertex": "raw/maps/_zombiemode_utility.gsc:1771",
+    "assertmsg": "raw/maps/_zombiemode_utility.gsc:1183",
+    "atan": "raw/maps/_debug.gsc:1716",
+    "attach": "raw/maps/mak.gsc:1086",
+    "attachpath": "raw/maps/_vehicle_utility.gsc:30",
+    "attackbuttonpressed": "raw/maps/_zombiemode.gsc:2442",
+    "badplace_delete": "raw/maps/_breach.gsc:633",
+    "beginlocationselection": "raw/maps/mp/gametypes/_squad.gsc:207",
+    "buildcurve": "raw/maps/_camsys.gsc:79",
+    "bullettrace": "raw/maps/_zombiemode_devgui.gsc:232",
+    "bullettracepassed": "raw/maps/_zombiemode_tesla.gsc:188",
+    "bullettracer": "raw/maps/see1_code.gsc:1058",
+    "buttonpressed": "raw/maps/_load.gsc:2405",
+    "cameralinktocurve": "raw/maps/_camsys.gsc:224",
+    "cansee": "raw/maps/pel1.gsc:3750",
+    "canuseturret": "raw/maps/_mgturret.gsc:977",
+    "changefontscaleovertime": "raw/maps/_gameskill.gsc:1879",
+    "cinematic": "raw/maps/_briefing.gsc:339",
+    "clearanim": "raw/maps/_zombiemode_cymbal_monkey.gsc:149",
+    "clearenemy": "raw/maps/_zombiemode_dogs.gsc:652",
+    "clearentitytarget": "raw/maps/oki3.gsc:4759",
+    "clearfixednodesafevolume": "raw/maps/_utility.gsc:4805",
+    "cleargoalvolume": "raw/maps/_zombiemode_dogs.gsc:653",
+    "cleargoalyaw": "raw/maps/_vehicle.gsc:1126",
+    "clearlookatent": "raw/maps/_vehicle.gsc:948",
+    "clearperks": "raw/maps/mp/gametypes/_class.gsc:1198",
+    "cleartargetent": "raw/maps/mp/gametypes/_gameobjects.gsc:1830",
+    "cleartargetentity": "raw/maps/mak.gsc:3346",
+    "cleartargetyaw": "raw/maps/_vehicle.gsc:1121",
+    "clearturrettarget": "raw/maps/pel2.gsc:2205",
+    "clientclaimtrigger": "raw/maps/mp/gametypes/ctf.gsc:1016",
+    "clientreleasetrigger": "raw/maps/mp/gametypes/ctf.gsc:1019",
+    "closefile": "raw/maps/_art.gsc:481",
+    "closeingamemenu": "raw/maps/_zombiemode.gsc:3282",
+    "closemenu": "raw/maps/_zombiemode.gsc:3281",
+    "closer": "raw/maps/ber2_util.gsc:453",
+    "connectpaths": "raw/maps/_zombiemode_dogs.gsc:812",
+    "cos": "raw/maps/_zombiemode_utility.gsc:348",
+    "createprintchannel": "raw/maps/_load.gsc:74",
+    "createrope": "raw/maps/mak.gsc:2631",
+    "createthreatbiasgroup": "raw/maps/_utility.gsc:5208",
+    "deactivatereverb": "raw/maps/_ambientpackage.gsc:558",
+    "delete": "raw/maps/_zombiemode_utility.gsc:132",
+    "deleterope": "raw/maps/pel1b.gsc:3365",
+    "depthinwater": "raw/maps/pel1.gsc:1429",
+    "destroy": "raw/maps/_zombiemode_utility.gsc:84",
+    "detach": "raw/maps/_zombiemode_spawner.gsc:1363",
+    "detachall": "raw/maps/_zombiemode.gsc:1141",
+    "devaddpitch": "raw/maps/_painter.gsc:681",
+    "devaddroll": "raw/maps/_createfx.gsc:1595",
+    "devaddyaw": "raw/maps/_painter.gsc:497",
+    "disableinvulnerability": "raw/maps/_utility.gsc:10285",
+    "disableoffhandweapons": "raw/maps/_zombiemode.gsc:2268",
+    "disableturretdismount": "raw/maps/pby_fly.gsc:265",
+    "disableweaponcycling": "raw/maps/_zombiemode.gsc:2267",
+    "disableweapons": "raw/maps/_zombiemode.gsc:2330",
+    "disconnectpaths": "raw/maps/_zombiemode_dogs.gsc:819",
+    "distance": "raw/maps/_zombiemode_utility.gsc:1042",
+    "distancesquared": "raw/maps/_zombiemode_utility.gsc:406",
+    "dospawn": "raw/maps/_zombiemode_utility.gsc:36",
+    "drawcurve": "raw/maps/living_battlefield.gsc:294",
+    "dropitem": "raw/maps/mp/gametypes/_weapons.gsc:291",
+    "earthquake": "raw/maps/_zombiemode_dogs.gsc:318",
+    "enableinvulnerability": "raw/maps/_zombiemode.gsc:2762",
+    "enablelinkto": "raw/maps/_c4.gsc:236",
+    "enableoffhandweapons": "raw/maps/_zombiemode_bowie.gsc:164",
+    "enableweaponcycling": "raw/maps/_zombiemode_bowie.gsc:165",
+    "enableweapons": "raw/maps/_zombiemode.gsc:2342",
+    "endlocationselection": "raw/maps/mp/gametypes/_squad.gsc:290",
+    "fadeovertime": "raw/maps/_zombiemode.gsc:1681",
+    "fgetarg": "raw/maps/mp/gametypes/_gamestats.gsc:321",
+    "fireweapon": "raw/maps/hol1.gsc:794",
+    "forceteleport": "raw/maps/_zombiemode_dogs.gsc:311",
+    "fprintln": "raw/maps/_art.gsc:140",
+    "fragbuttonpressed": "raw/maps/see2.gsc:2456",
+    "freadln": "raw/maps/mp/gametypes/_gamestats.gsc:316",
+    "freecurve": "raw/maps/_camsys.gsc:264",
+    "freezecontrols": "raw/maps/_zombiemode.gsc:2765",
+    "getaiarray": "raw/maps/_zombiemode_utility.gsc:1365",
+    "getaispeciesarray": "raw/maps/_zombiemode_utility.gsc:15",
+    "getallnodes": "raw/maps/_load.gsc:1845",
+    "getallvehiclenodes": "raw/maps/_vehicle.gsc:3140",
+    "getammocount": "raw/maps/_zombiemode.gsc:209",
+    "getanglestolikelyenemypath": "raw/maps/_drone.gsc:886",
+    "getanimlength": "raw/maps/_zombiemode_spawner.gsc:739",
+    "getarraykeys": "raw/maps/_zombiemode.gsc:1591",
+    "getassignedteam": "raw/maps/mp/gametypes/_globallogic.gsc:2375",
+    "getattachmodelname": "raw/maps/_zombiemode_spawner.gsc:1356",
+    "getattachsize": "raw/maps/_zombiemode_spawner.gsc:1353",
+    "getattachtagname": "raw/maps/_spawner.gsc:827",
+    "getcurrentoffhand": "raw/maps/mak.gsc:8176",
+    "getcurrentweapon": "raw/maps/_zombiemode.gsc:200",
+    "getcurrentweaponclipammo": "raw/maps/sniper.gsc:1483",
+    "getcurve": "raw/maps/_camsys.gsc:65",
+    "getcycleoriginoffset": "raw/maps/_drones.gsc:876",
+    "getdebugdvar": "raw/maps/_utility.gsc:678",
+    "getdebugdvarint": "raw/maps/_debug.gsc:738",
+    "getdvar": "raw/maps/_zombiemode_utility.gsc:1597",
+    "getdvarfloat": "raw/maps/_zombiemode.gsc:175",
+    "getdvarint": "raw/maps/_zombiemode_utility.gsc:1040",
+    "getent": "raw/maps/payload_zombiemode_utility.gsc:303",
+    "getentarray": "raw/maps/_zombiemode_utility.gsc:119",
+    "getentitynumber": "raw/maps/_zombiemode.gsc:967",
+    "getentnum": "raw/maps/_utility.gsc:5203",
+    "geteye": "raw/maps/_zombiemode_devgui.gsc:226",
+    "getfractionmaxammo": "raw/maps/_zombiemode.gsc:2119",
+    "getkeybinding": "raw/maps/_gameskill.gsc:2431",
+    "getlightcolor": "raw/maps/_lights.gsc:422",
+    "getlightintensity": "raw/maps/_lights.gsc:39",
+    "getmapsundirection": "raw/maps/_flare.gsc:380",
+    "getmapsunlight": "raw/maps/_flare.gsc:272",
+    "getnegotiationendnode": "raw/maps/mp/animscripts/traverse/jumpdown_96.gsc:6",
+    "getnegotiationstartnode": "raw/maps/mp/animscripts/traverse/shared.gsc:53",
+    "getnode": "raw/maps/_zombiemode_spawner.gsc:366",
+    "getnodearray": "raw/maps/mak.gsc:1153",
+    "getnorthyaw": "raw/maps/_debug.gsc:1681",
+    "getnotetracktimes": "raw/maps/mp/gametypes/_globallogic.gsc:7342",
+    "getnumconnectedplayers": "raw/maps/_load.gsc:4297",
+    "getnumexpectedplayers": "raw/maps/_load.gsc:4298",
+    "getorigin": "raw/maps/_utility.gsc:825",
+    "getpartname": "raw/maps/oki3_util.gsc:2269",
+    "getplayerangles": "raw/maps/_zombiemode_devgui.gsc:224",
+    "getplayers": "raw/maps/_zombiemode_utility.gsc:1824",
+    "getplayerviewheight": "raw/maps/_utility.gsc:7828",
+    "getreflectionlocs": "raw/maps/_debug.gsc:926",
+    "getrope": "raw/maps/pel1b.gsc:3305",
+    "getspawnerarray": "raw/maps/_utility.gsc:6289",
+    "getspawnerteamarray": "raw/maps/_load.gsc:4116",
+    "getspeedmph": "raw/maps/_utility.gsc:6813",
+    "getstance": "raw/maps/_zombiemode_bowie.gsc:142",
+    "getstartangles": "raw/maps/_anim.gsc:885",
+    "getstartorigin": "raw/maps/pel1.gsc:5342",
+    "getstat": "raw/maps/_zombiemode.gsc:3185",
+    "getsubstr": "raw/maps/_anim.gsc:1314",
+    "gettagangles": "raw/maps/_zombiemode_dogs.gsc:666",
+    "gettagorigin": "raw/maps/_zombiemode_dogs.gsc:663",
+    "getteamradar": "raw/maps/mp/gametypes/_hardpoints.gsc:125",
+    "getteamscore": "raw/maps/mp/gametypes/twar.gsc:667",
+    "getthreatbiasgroup": "raw/maps/_utility.gsc:5199",
+    "gettime": "raw/maps/_zombiemode_utility.gsc:1560",
+    "gettimescale": "raw/maps/mak.gsc:7734",
+    "getturret": "raw/maps/ber2_util.gsc:1696",
+    "getturretowner": "raw/maps/_zombiemode_weapons.gsc:1906",
+    "getvehiclenode": "raw/maps/_utility.gsc:3951",
+    "getvehiclenodearray": "raw/maps/pel1.gsc:2969",
+    "getvehoccupants": "raw/maps/ber1_tankride.gsc:129",
+    "getvelocity": "raw/maps/_zombiemode.gsc:2819",
+    "getweaponammoclip": "raw/maps/_zombiemode_weapons.gsc:2403",
+    "getweaponammostock": "raw/maps/mak.gsc:6140",
+    "getweaponmodel": "raw/maps/_zombiemode_perks.gsc:99",
+    "getweaponslist": "raw/maps/_zombiemode_powerups.gsc:1134",
+    "getweaponslistprimaries": "raw/maps/_zombiemode_bowie.gsc:190",
+    "givemaxammo": "raw/maps/_zombiemode_perks.gsc:265",
+    "givestartammo": "raw/maps/oki2.gsc:1031",
+    "giveweapon": "raw/maps/_zombiemode.gsc:1717",
+    "hasperk": "raw/maps/_zombiemode_bowie.gsc:80",
+    "hasweapon": "raw/maps/_zombiemode.gsc:2113",
+    "hide": "raw/maps/_zombiemode_dogs.gsc:644",
+    "int": "raw/maps/_zombiemode_utility.gsc:287",
+    "iprintln": "raw/maps/_zombiemode_devgui.gsc:63",
+    "iprintlnbold": "raw/maps/_zombiemode_perks.gsc:524",
+    "isai": "raw/maps/_utility.gsc:1465",
+    "isalive": "raw/maps/_zombiemode_utility.gsc:723",
+    "isarray": "raw/maps/_zombiemode_tesla.gsc:203",
+    "isdefined": "raw/maps/_zombiemode_utility.gsc:30",
+    "isfiring": "raw/maps/sniper.gsc:1451",
+    "isgodmode": "raw/maps/see2.gsc:1086",
+    "isingoal": "raw/maps/_zombiemode_spawner_prototype.gsc:1409",
+    "isknownenemyinradius": "raw/maps/_colors.gsc:905",
+    "isknownenemyinvolume": "raw/maps/_colors.gsc:907",
+    "islookingat": "raw/maps/hol3_defend.gsc:216",
+    "ismantling": "raw/maps/mp/gametypes/_globallogic.gsc:6968",
+    "ismeleeing": "raw/maps/_autosave.gsc:549",
+    "isonground": "raw/maps/_zombiemode.gsc:2941",
+    "isonladder": "raw/maps/mp/gametypes/_globallogic.gsc:6968",
+    "isplayer": "raw/maps/_zombiemode_utility.gsc:728",
+    "isragdoll": "raw/maps/_vehicle_aianim.gsc:289",
+    "issaverecentlyloaded": "raw/maps/_cheat.gsc:68",
+    "issavesuccessful": "raw/maps/mak.gsc:8197",
+    "issentient": "raw/maps/_utility.gsc:1594",
+    "issplitscreen": "raw/maps/_zombiemode.gsc:558",
+    "isstring": "raw/maps/_camsys.gsc:511",
+    "issubstr": "raw/maps/_zombiemode_spawner.gsc:1357",
+    "isthrowinggrenade": "raw/maps/_zombiemode_bowie.gsc:50",
+    "istouching": "raw/maps/_zombiemode_utility.gsc:126",
+    "isturretactive": "raw/maps/_mgturret.gsc:964",
+    "isturretfiring": "raw/maps/_mgturret.gsc:2409",
+    "iswaitingonsound": "raw/maps/_utility.gsc:2263",
+    "isweaponcliponly": "raw/maps/mp/gametypes/_class.gsc:1064",
+    "isweapondetonationtimed": "raw/maps/_load.gsc:1401",
+    "itemweaponsetammo": "raw/maps/_load.gsc:882",
+    "length": "raw/maps/_debug.gsc:1809",
+    "lengthsquared": "raw/maps/_flag.gsc:47",
+    "lerpsundirection": "raw/maps/_sea.gsc:508",
+    "linkto": "raw/maps/_zombiemode_betty.gsc:154",
+    "loadfx": "raw/maps/_zombiemode.gsc:642",
+    "localtoworldcoords": "raw/maps/pel1b.gsc:2226",
+    "logprint": "raw/maps/mp/gametypes/sd.gsc:720",
+    "maketurretunusable": "raw/maps/_zombiemode_weapons.gsc:1866",
+    "maketurretusable": "raw/maps/_zombiemode_weapons.gsc:1893",
+    "makevehicleunusable": "raw/maps/see2.gsc:685",
+    "makevehicleusable": "raw/maps/pel2.gsc:2204",
+    "maymovetopoint": "raw/maps/_stealth_behavior.gsc:327",
+    "meleebuttonpressed": "raw/maps/mp/animscripts/dog_combat.gsc:422",
+    "missionfailed": "raw/maps/_zombiemode.gsc:2731",
+    "movegravity": "raw/maps/_zombiemode_utility.gsc:1052",
+    "moveovertime": "raw/maps/_zombiemode.gsc:1934",
+    "moveto": "raw/maps/_zombiemode_betty.gsc:156",
+    "movez": "raw/maps/nazi_zombie_factory.gsc:1488",
+    "musicplay": "raw/maps/pel1_amb.gsc:223",
+    "musicstop": "raw/maps/living_battlefield_amb.gsc:76",
+    "newclienthudelem": "raw/maps/_zombiemode_utility.gsc:65",
+    "newhudelem": "raw/maps/_zombiemode_utility.gsc:69",
+    "newteamhudelem": "raw/maps/mp/gametypes/_hud_util.gsc:255",
+    "notsolid": "raw/maps/_zombiemode_weapons.gsc:1703",
+    "objective_add": "raw/maps/mak.gsc:8389",
+    "objective_additionalcurrent": "raw/maps/rhi3.gsc:638",
+    "objective_additionalposition": "raw/maps/hol2.gsc:295",
+    "objective_current": "raw/maps/mak.gsc:8390",
+    "objective_delete": "raw/maps/ber2.gsc:210",
+    "objective_icon": "raw/maps/oki3_courtyard.gsc:187",
+    "objective_onentity": "raw/maps/mp/gametypes/_gameobjects.gsc:1895",
+    "objective_position": "raw/maps/mak.gsc:8428",
+    "objective_state": "raw/maps/_utility.gsc:7566",
+    "objective_string": "raw/maps/mak.gsc:8400",
+    "objective_string_nomessage": "raw/maps/oki2.gsc:201",
+    "objective_team": "raw/maps/mp/gametypes/_gameobjects.gsc:258",
+    "openfile": "raw/maps/_art.gsc:394",
+    "openmenu": "raw/maps/_menus.gsc:229",
+    "orientmode": "raw/maps/_zombiemode_spawner.gsc:3196",
+    "physicslaunch": "raw/maps/_utility.gsc:2063",
+    "physicstrace": "raw/maps/_anim.gsc:1720",
+    "playerads": "raw/maps/_utility.gsc:8221",
+    "playerlinkto": "raw/maps/_utility.gsc:7119",
+    "playerlinktocamera": "raw/maps/_camsys.gsc:278",
+    "playerphysicstrace": "raw/maps/_utility.gsc:5331",
+    "playerpositionvalid": "raw/maps/_callbackglobal.gsc:331",
+    "playfx": "raw/maps/_zombiemode_dogs.gsc:313",
+    "playfxontag": "raw/maps/_zombiemode_net.gsc:106",
+    "playlocalsound": "raw/maps/_zombiemode_dogs.gsc:548",
+    "playloopedfx": "raw/maps/hol3_end.gsc:458",
+    "playloopsound": "raw/maps/_zombiemode_dogs.gsc:940",
+    "playrumblelooponentity": "raw/maps/pel1.gsc:1865",
+    "playrumbleonentity": "raw/maps/_utility.gsc:5008",
+    "playrumbleonposition": "raw/maps/_zombiemode_dogs.gsc:319",
+    "playsound": "raw/maps/_zombiemode_utility.gsc:1194",
+    "playsoundatposition": "raw/maps/_zombiemode_utility.gsc:1166",
+    "pointonsegmentnearesttopoint": "raw/maps/_leak.gsc:82",
+    "positionwouldtelefrag": "raw/maps/mp/_dogs.gsc:1077",
+    "precacheheadicon": "raw/maps/_load.gsc:203",
+    "precacheitem": "raw/maps/_zombiemode.gsc:15",
+    "precachelocationselector": "raw/maps/mp/gametypes/_squad.gsc:29",
+    "precachemenu": "raw/maps/_menus.gsc:12",
+    "precachemodel": "raw/maps/_zombiemode.gsc:383",
+    "precacherumble": "raw/maps/_zombiemode_dogs.gsc:15",
+    "precacheshader": "raw/maps/_zombiemode.gsc:374",
+    "precacheshellshock": "raw/maps/_zombiemode.gsc:391",
+    "precachestatusicon": "raw/maps/mp/gametypes/_globallogic.gsc:4123",
+    "precachestring": "raw/maps/_zombiemode_utility.gsc:1115",
+    "precacheturret": "raw/maps/see2.gsc:48",
+    "precachevehicle": "raw/maps/_p51.gsc:33",
+    "print": "raw/maps/mp/gametypes/_missions.gsc:1069",
+    "print3d": "raw/maps/_zombiemode_utility.gsc:1382",
+    "println": "raw/maps/_zombiemode_utility.gsc:860",
+    "radiusdamage": "raw/maps/_utility.gsc:1715",
+    "randomfloat": "raw/maps/_zombiemode.gsc:2863",
+    "randomfloatrange": "raw/maps/_zombiemode_utility.gsc:1831",
+    "randomint": "raw/maps/_zombiemode_utility.gsc:174",
+    "randomintrange": "raw/maps/_zombiemode_utility.gsc:1578",
+    "releaseclaimedtrigger": "raw/maps/mp/gametypes/_gameobjects.gsc:1586",
+    "removevehiclefromcompass": "raw/maps/pby_fly.gsc:7254",
+    "resetspreadoverride": "raw/maps/_load.gsc:3571",
+    "resetsundirection": "raw/maps/_flare.gsc:319",
+    "resetsunlight": "raw/maps/_flare.gsc:325",
+    "reviveplayer": "raw/maps/_zombiemode.gsc:1323",
+    "rotatepitch": "raw/maps/_zombiemode_blockers.gsc:814",
+    "rotateroll": "raw/maps/_zombiemode_weapons.gsc:1147",
+    "rotateto": "raw/maps/_zombiemode_spawner.gsc:3408",
+    "rotatevelocity": "raw/maps/_utility.gsc:2068",
+    "rotateyaw": "raw/maps/pel1.gsc:5474",
+    "sayall": "raw/maps/mp/gametypes/_quickmessages.gsc:260",
+    "sayteam": "raw/maps/mp/gametypes/_quickmessages.gsc:272",
+    "scaleovertime": "raw/maps/mak.gsc:8028",
+    "secondaryoffhandbuttonpressed": "raw/maps/mp/gametypes/_gameobjects.gsc:879",
+    "setactionslot": "raw/maps/_zombiemode_betty.gsc:137",
+    "setanim": "raw/maps/_zombiemode_cymbal_monkey.gsc:74",
+    "setcandamage": "raw/maps/_zombiemode_radio.gsc:28",
+    "setclientdvar": "raw/maps/mak.gsc:1044",
+    "setclientdvars": "raw/maps/_zombiemode.gsc:3225",
+    "setcursorhint": "raw/maps/_zombiemode_betty.gsc:28",
+    "setcurvenotifyent": "raw/maps/_camsys.gsc:225",
+    "setcurvesmooth": "raw/maps/living_battlefield.gsc:471",
+    "setcurvespeed": "raw/maps/living_battlefield.gsc:416",
+    "setdebugangles": "raw/maps/_debug.gsc:1348",
+    "setdebugorigin": "raw/maps/_debug.gsc:1349",
+    "setdvar": "raw/maps/_zombiemode_utility.gsc:1599",
+    "setenginevolume": "raw/maps/_vehicle.gsc:6641",
+    "setentitytarget": "raw/maps/pel1.gsc:4773",
+    "setexpfog": "raw/maps/_art.gsc:317",
+    "setfixednodesafevolume": "raw/maps/_colors.gsc:851",
+    "setgameendtime": "raw/maps/mp/gametypes/sd.gsc:826",
+    "setgoalentity": "raw/maps/_utility.gsc:6835",
+    "setgoalnode": "raw/maps/_zombiemode_spawner.gsc:369",
+    "setgoalpos": "raw/maps/_zombiemode.gsc:3262",
+    "setgoalvolume": "raw/maps/pel1.gsc:7275",
+    "setgoalyaw": "raw/maps/_vehicle.gsc:1122",
+    "sethintstring": "raw/maps/_zombiemode_utility.gsc:1138",
+    "setleftarc": "raw/maps/ber3_util.gsc:1255",
+    "setlightcolor": "raw/maps/_lights.gsc:23",
+    "setlightintensity": "raw/maps/_utility.gsc:8108",
+    "setlookatcurve": "raw/maps/_camsys.gsc:249",
+    "setlookatdirection": "raw/maps/living_battlefield.gsc:429",
+    "setlookatent": "raw/maps/_vehicle.gsc:6105",
+    "setlookatorigin": "raw/maps/_camsys.gsc:243",
+    "setmapcenter": "raw/maps/_load.gsc:3748",
+    "setminimap": "raw/maps/_compass.gsc:77",
+    "setmode": "raw/maps/mak.gsc:2384",
+    "setmodel": "raw/maps/_zombiemode_dogs.gsc:667",
+    "setmovespeedscale": "raw/maps/_zombiemode.gsc:2260",
+    "setoffhandsecondaryclass": "raw/maps/mp/gametypes/_class.gsc:920",
+    "setorigin": "raw/maps/_zombiemode.gsc:2902",
+    "setperk": "raw/maps/_zombiemode.gsc:1258",
+    "setplayerangles": "raw/maps/_zombiemode.gsc:2903",
+    "setplayernamestring": "raw/maps/mp/gametypes/_hud_message.gsc:622",
+    "setprintchannel": "raw/common_scripts/utility.gsc:3",
+    "setreverb": "raw/maps/_ambientpackage.gsc:562",
+    "setrightarc": "raw/maps/ber3_util.gsc:1256",
+    "setruntopos": "raw/maps/_mgturret.gsc:1768",
+    "setshader": "raw/maps/_zombiemode_utility.gsc:1305",
+    "setspawnerteam": "raw/aitype/enemy_dog.gsc:31",
+    "setspawnweapon": "raw/maps/mp/gametypes/_class.gsc:884",
+    "setspeed": "raw/maps/_vehicle_utility.gsc:28",
+    "setspreadoverride": "raw/maps/_load.gsc:3565",
+    "setstance": "raw/maps/_zombiemode_bowie.gsc:144",
+    "setstat": "raw/maps/_zombiemode.gsc:3203",
+    "setsundirection": "raw/maps/pby_fly_fx.gsc:504",
+    "setsunlight": "raw/maps/_utility.gsc:79",
+    "settargetent": "raw/maps/Payload.gsc:211",
+    "settargetentity": "raw/maps/pel2.gsc:5107",
+    "settargetyaw": "raw/maps/_vehicle.gsc:1127",
+    "setteamfortrigger": "raw/maps/mp/gametypes/_gameobjects.gsc:1744",
+    "setteamradar": "raw/maps/mp/gametypes/_hardpoints.gsc:1820",
+    "setteamscore": "raw/maps/mp/gametypes/_globallogic.gsc:2983",
+    "settenthstimer": "raw/maps/Payload.gsc:661",
+    "settenthstimerup": "raw/maps/training.gsc:974",
+    "settext": "raw/maps/_zombiemode_utility.gsc:1334",
+    "setthreatbiasagainstall": "raw/maps/_leapfrog.gsc:29",
+    "setthreatbiasgroup": "raw/maps/_utility.gsc:5213",
+    "settimer": "raw/maps/mp/_utility.gsc:630",
+    "settimescale": "raw/maps/mak.gsc:7743",
+    "setturrettargetent": "raw/maps/hol1.gsc:792",
+    "setturrettargetvec": "raw/maps/pel1.gsc:2919",
+    "setturretteam": "raw/maps/pel1.gsc:6522",
+    "setvalue": "raw/maps/_zombiemode.gsc:1915",
+    "setvehgoalpos": "raw/maps/_vehicle_utility.gsc:122",
+    "setvehicleteam": "raw/maps/_vehicle.gsc:1891",
+    "setvehweapon": "raw/maps/_player_corsair.gsc:491",
+    "setviewmodel": "raw/maps/_loadout.gsc:757",
+    "setvisibletoplayer": "raw/maps/_zombiemode_perks.gsc:227",
+    "setvolfog": "raw/maps/_utility.gsc:9200",
+    "setwaitnode": "raw/maps/_vehicle_utility.gsc:78",
+    "setwaitspeed": "raw/maps/_vehicle_aianim.gsc:538",
+    "setweaponammoclip": "raw/maps/_zombiemode.gsc:1718",
+    "setweaponammostock": "raw/maps/_zombiemode_betty.gsc:138",
+    "shellshock": "raw/maps/_zombiemode_tesla.gsc:529",
+    "show": "raw/maps/_zombiemode_dogs.gsc:332",
+    "sighttracepassed": "raw/maps/_load.gsc:2028",
+    "sin": "raw/maps/_zombiemode_utility.gsc:348",
+    "solid": "raw/maps/_zombiemode_blockers.gsc:282",
+    "soundexists": "raw/maps/_zombiemode_spawner.gsc:2412",
+    "spawn": "raw/maps/_zombiemode_utility.gsc:121",
+    "spawnactor": "raw/maps/mp/_dogs.gsc:285",
+    "spawnfx": "raw/maps/mp/_fx.gsc:365",
+    "spawnstruct": "raw/maps/_zombiemode_spawner.gsc:3372",
+    "spawnturret": "raw/maps/_vehicle.gsc:3586",
+    "spawnvehicle": "raw/maps/fly.gsc:431",
+    "startenginesound": "raw/maps/hol1_rail.gsc:110",
+    "startfiring": "raw/maps/ber1b.gsc:217",
+    "startpath": "raw/maps/mak.gsc:3670",
+    "startragdoll": "raw/maps/mak.gsc:9185",
+    "stopanimscripted": "raw/maps/_zombiemode_spawner.gsc:3472",
+    "stopfireweapon": "raw/maps/pel1b.gsc:2787",
+    "stopfiring": "raw/maps/_mgturret.gsc:350",
+    "stoplocalsound": "raw/maps/_stinger.gsc:32",
+    "stoploopsound": "raw/maps/_zombiemode_dogs.gsc:716",
+    "stoprumble": "raw/maps/_zombiemode.gsc:1125",
+    "stopshellshock": "raw/maps/_zombiemode.gsc:1124",
+    "stopsounds": "raw/maps/_zombiemode_dogs.gsc:771",
+    "stopuseturret": "raw/maps/pel2.gsc:4793",
+    "strtok": "raw/maps/_zombiemode_utility.gsc:1241",
+    "switchtooffhand": "raw/maps/_loadout.gsc:837",
+    "switchtoweapon": "raw/maps/_zombiemode.gsc:2266",
+    "tablelookup": "raw/maps/_zombiemode_utility.gsc:1264",
+    "takeallweapons": "raw/maps/_zombiemode.gsc:2263",
+    "takeweapon": "raw/maps/_zombiemode_bowie.gsc:177",
+    "tan": "raw/maps/pby_fly_zeros.gsc:105",
+    "target_getarray": "raw/maps/_stinger.gsc:155",
+    "target_istarget": "raw/maps/_stinger.gsc:198",
+    "target_set": "raw/maps/_player_corsair.gsc:577",
+    "target_setoffscreenshader": "raw/maps/_player_corsair.gsc:588",
+    "target_setshader": "raw/maps/_player_corsair.gsc:584",
+    "teleport": "raw/maps/_zombiemode_spawner.gsc:740",
+    "threatbiasgroupexists": "raw/maps/_utility.gsc:5664",
+    "tolower": "raw/maps/_zombiemode_weapons.gsc:448",
+    "triggerfx": "raw/maps/_utility_code.gsc:603",
+    "unlink": "raw/maps/_zombiemode_spawner.gsc:3362",
+    "unsetperk": "raw/maps/_zombiemode_perks.gsc:823",
+    "useanimtree": "raw/maps/_zombiemode_cymbal_monkey.gsc:56",
+    "usebuttonpressed": "raw/maps/_zombiemode.gsc:2433",
+    "useby": "raw/maps/_zombiemode_weapons.gsc:1894",
+    "usetriggerrequirelookat": "raw/maps/_zombiemode_bowie.gsc:16",
+    "useturret": "raw/maps/mak.gsc:2360",
+    "vectordot": "raw/maps/_utility.gsc:1134",
+    "vectorfromlinetopoint": "raw/maps/_leak.gsc:90",
+    "vectorlerp": "raw/maps/_lights.gsc:433",
+    "vectornormalize": "raw/maps/_utility.gsc:5448",
+    "vectortoangles": "raw/maps/_zombiemode_dogs.gsc:309",
+    "vehgetmodel": "raw/maps/mp/_vehicles.gsc:1426",
+    "visionsetnaked": "raw/maps/_zombiemode.gsc:2269",
+    "visionsetnight": "raw/maps/_utility.gsc:45",
+    "weaponaltweaponname": "raw/maps/mp/gametypes/_weapons.gsc:377",
+    "weaponclass": "raw/maps/_zombiemode_spawner.gsc:1465",
+    "weaponclipsize": "raw/maps/see2.gsc:3481",
+    "weaponinventorytype": "raw/maps/mp/gametypes/_weapons.gsc:223",
+    "weaponisboltaction": "raw/maps/_gameskill.gsc:705",
+    "weaponisgasweapon": "raw/maps/_zombiemode_spawner.gsc:1478",
+    "weaponlockfinalize": "raw/maps/_stinger.gsc:131",
+    "weaponlockfree": "raw/maps/_stinger.gsc:28",
+    "weaponlocknoclearance": "raw/maps/_stinger.gsc:30",
+    "weaponlocktargettooclose": "raw/maps/_stinger.gsc:29",
+    "weaponmaxammo": "raw/maps/_zombiemode_weapons.gsc:2396",
+    "weaponstartammo": "raw/maps/mp/gametypes/_oldschool.gsc:381",
+    "weapontype": "raw/maps/_zombiemode_weapons.gsc:1995"
+  },
+  "modeSources": {
+    "getent": {
+      "Single player": "raw/maps/ber1.gsc:68",
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:339",
+      "Zombies": "raw/maps/_zombiemode.gsc:364"
+    },
+    "getentarray": {
+      "Single player": "raw/maps/ber1.gsc:236",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:5",
+      "Zombies": "raw/maps/_zombiemode.gsc:30"
+    },
+    "getplayers": {
+      "Single player": "raw/maps/ber1_asylum.gsc:575",
+      "Zombies": "raw/maps/_zombiemode.gsc:339"
+    },
+    "spawn": {
+      "Single player": "raw/maps/ber1_amb.gsc:150",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:14",
+      "Zombies": "raw/maps/_zombiemode.gsc:2792"
+    },
+    "spawnstruct": {
+      "Single player": "raw/maps/ber1_event1.gsc:3681",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:132",
+      "Zombies": "raw/maps/_zombiemode_powerups.gsc:408"
+    },
+    "isdefined": {
+      "Single player": "raw/maps/ber1.gsc:185",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:44",
+      "Zombies": "raw/maps/_zombiemode.gsc:28"
+    },
+    "isalive": {
+      "Single player": "raw/maps/ber1_asylum.gsc:966",
+      "Multiplayer": "raw/maps/mp/_burnplayer.gsc:65",
+      "Zombies": "raw/maps/_zombiemode.gsc:3257"
+    },
+    "isplayer": {
+      "Single player": "raw/maps/ber1_event1.gsc:3460",
+      "Multiplayer": "raw/maps/mp/_burnplayer.gsc:48",
+      "Zombies": "raw/maps/_zombiemode.gsc:2298"
+    },
+    "getarraykeys": {
+      "Single player": "raw/maps/ber3b_event_parliament.gsc:1252",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:1916",
+      "Zombies": "raw/maps/_zombiemode.gsc:1591"
+    },
+    "delete": {
+      "Single player": "raw/maps/ber1.gsc:243",
+      "Multiplayer": "raw/maps/mp/_art.gsc:535",
+      "Zombies": "raw/maps/_zombiemode.gsc:955"
+    },
+    "hide": {
+      "Single player": "raw/maps/ber1_event1.gsc:3489",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:18",
+      "Zombies": "raw/maps/_zombiemode_betty.gsc:17"
+    },
+    "show": {
+      "Single player": "raw/maps/ber1_event1.gsc:3502",
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:290",
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:680"
+    },
+    "setmodel": {
+      "Single player": "raw/maps/ber1_anim.gsc:397",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:15",
+      "Zombies": "raw/maps/_zombiemode_betty.gsc:150"
+    },
+    "linkto": {
+      "Single player": "raw/maps/ber1_event1.gsc:252",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:1558",
+      "Zombies": "raw/maps/_zombiemode_betty.gsc:154"
+    },
+    "unlink": {
+      "Single player": "raw/maps/ber1_anim.gsc:407",
+      "Multiplayer": "raw/maps/mp/animscripts/dog_combat.gsc:179",
+      "Zombies": "raw/maps/_zombiemode_cymbal_monkey.gsc:77"
+    },
+    "getentitynumber": {
+      "Single player": "raw/maps/mak.gsc:1124",
+      "Multiplayer": "raw/maps/mp/_ambientpackage.gsc:42",
+      "Zombies": "raw/maps/_zombiemode.gsc:967"
+    },
+    "gettagorigin": {
+      "Single player": "raw/maps/ber1_anim.gsc:392",
+      "Multiplayer": "raw/maps/mp/_destructible.gsc:125",
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:663"
+    },
+    "gettagangles": {
+      "Single player": "raw/maps/ber1_anim.gsc:393",
+      "Multiplayer": "raw/maps/mp/_gib.gsc:536",
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:666"
+    },
+    "setorigin": {
+      "Single player": "raw/maps/ber1.gsc:69",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:2018",
+      "Zombies": "raw/maps/_zombiemode.gsc:2902"
+    },
+    "moveto": {
+      "Single player": "raw/maps/ber1_event1.gsc:3845",
+      "Multiplayer": "raw/maps/mp/_elevator.gsc:444",
+      "Zombies": "raw/maps/_zombiemode_betty.gsc:156"
+    },
+    "rotateto": {
+      "Single player": "raw/maps/ber2_event2.gsc:855",
+      "Multiplayer": "raw/maps/mp/_shutter.gsc:21",
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:455"
+    },
+    "movez": {
+      "Zombies": "raw/maps/nazi_zombie_factory.gsc:1488"
+    },
+    "rotateyaw": {
+      "Single player": "raw/maps/ber1_event1.gsc:1668",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:109",
+      "Zombies": "raw/maps/nazi_zombie_sumpf_zipline.gsc:124"
+    },
+    "rotatepitch": {
+      "Single player": "raw/maps/ber1_event1.gsc:3886",
+      "Multiplayer": "raw/maps/mp/_elevator.gsc:375",
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:814"
+    },
+    "rotateroll": {
+      "Single player": "raw/maps/pel1.gsc:5098",
+      "Multiplayer": "raw/maps/mp/_shutter.gsc:169",
+      "Zombies": "raw/maps/_zombiemode_weapons.gsc:1147"
+    },
+    "giveweapon": {
+      "Single player": "raw/maps/ber3_util.gsc:72",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:51",
+      "Zombies": "raw/maps/_zombiemode.gsc:1717"
+    },
+    "takeweapon": {
+      "Single player": "raw/maps/ber3b.gsc:977",
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:99",
+      "Zombies": "raw/maps/_zombiemode_bowie.gsc:177"
+    },
+    "hasweapon": {
+      "Single player": "raw/maps/oki2_gunbunkers.gsc:480",
+      "Multiplayer": "raw/maps/mp/_teargrenades.gsc:32",
+      "Zombies": "raw/maps/_zombiemode.gsc:2113"
+    },
+    "switchtoweapon": {
+      "Single player": "raw/maps/ber3_util.gsc:80",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:52",
+      "Zombies": "raw/maps/_zombiemode.gsc:2266"
+    },
+    "getcurrentweapon": {
+      "Single player": "raw/maps/ber3_util.gsc:47",
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:82",
+      "Zombies": "raw/maps/_zombiemode.gsc:200"
+    },
+    "takeallweapons": {
+      "Single player": "raw/maps/ber3_util.gsc:60",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:50",
+      "Zombies": "raw/maps/_zombiemode.gsc:2263"
+    },
+    "getweaponammoclip": {
+      "Single player": "raw/maps/ber3_util.gsc:56",
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:110",
+      "Zombies": "raw/maps/_zombiemode_weapons.gsc:2403"
+    },
+    "setweaponammoclip": {
+      "Single player": "raw/maps/ber3_util.gsc:73",
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:128",
+      "Zombies": "raw/maps/_zombiemode.gsc:1718"
+    },
+    "getweaponammostock": {
+      "Single player": "raw/maps/ber3_util.gsc:57",
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:111"
+    },
+    "setweaponammostock": {
+      "Single player": "raw/maps/ber3_util.gsc:74",
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:129",
+      "Zombies": "raw/maps/_zombiemode_betty.gsc:138"
+    },
+    "givemaxammo": {
+      "Single player": "raw/maps/mak.gsc:2597",
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:124",
+      "Zombies": "raw/maps/_zombiemode_devgui.gsc:147"
+    },
+    "setperk": {
+      "Multiplayer": "raw/maps/mp/gametypes/_class.gsc:1211",
+      "Zombies": "raw/maps/_zombiemode.gsc:1258"
+    },
+    "hasperk": {
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:813",
+      "Zombies": "raw/maps/_zombiemode_asylum.gsc:2952"
+    },
+    "unsetperk": {
+      "Multiplayer": "raw/maps/mp/gametypes/_dev.gsc:134",
+      "Zombies": "raw/maps/_zombiemode_perks.gsc:823"
+    },
+    "getplayerangles": {
+      "Single player": "raw/maps/ber2_event1.gsc:2891",
+      "Multiplayer": "raw/maps/mp/_art.gsc:573",
+      "Zombies": "raw/maps/_zombiemode_devgui.gsc:224"
+    },
+    "setplayerangles": {
+      "Single player": "raw/maps/ber1.gsc:70",
+      "Multiplayer": "raw/maps/mp/gametypes/_dev.gsc:443",
+      "Zombies": "raw/maps/_zombiemode.gsc:2903"
+    },
+    "freezecontrols": {
+      "Single player": "raw/maps/ber1b.gsc:66",
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:743",
+      "Zombies": "raw/maps/_zombiemode.gsc:2765"
+    },
+    "usebuttonpressed": {
+      "Single player": "raw/maps/ber2_event2.gsc:1397",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:152",
+      "Zombies": "raw/maps/_zombiemode.gsc:2433"
+    },
+    "attackbuttonpressed": {
+      "Single player": "raw/maps/ber3b_fireteams.gsc:470",
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:879",
+      "Zombies": "raw/maps/_zombiemode.gsc:2442"
+    },
+    "adsbuttonpressed": {
+      "Single player": "raw/maps/pby_fly.gsc:13469",
+      "Zombies": "raw/maps/_zombiemode.gsc:2451"
+    },
+    "meleebuttonpressed": {
+      "Multiplayer": "raw/maps/mp/animscripts/dog_combat.gsc:422"
+    },
+    "fragbuttonpressed": {
+      "Single player": "raw/maps/pby_fly.gsc:854",
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:879"
+    },
+    "loadfx": {
+      "Single player": "raw/maps/ber1_fx.gsc:16",
+      "Multiplayer": "raw/maps/mp/_burnplayer.gsc:3",
+      "Zombies": "raw/maps/_zombiemode.gsc:642"
+    },
+    "playfx": {
+      "Single player": "raw/maps/ber1_anim.gsc:577",
+      "Multiplayer": "raw/maps/mp/_destructables.gsc:67",
+      "Zombies": "raw/maps/_zombiemode_betty.gsc:158"
+    },
+    "playfxontag": {
+      "Single player": "raw/maps/ber1_anim.gsc:556",
+      "Multiplayer": "raw/maps/mp/_burnplayer.gsc:58",
+      "Zombies": "raw/maps/_zombiemode_betty.gsc:155"
+    },
+    "ambientplay": {
+      "Multiplayer": "raw/maps/mp/mp_destructibles.gsc:8"
+    },
+    "musicplay": {
+      "Single player": "raw/maps/pel1_amb.gsc:223"
+    },
+    "earthquake": {
+      "Single player": "raw/maps/ber1_anim.gsc:569",
+      "Multiplayer": "raw/maps/mp/_fx.gsc:563",
+      "Zombies": "raw/maps/_zombiemode_betty.gsc:159"
+    },
+    "playsound": {
+      "Single player": "raw/maps/ber1_amb.gsc:189",
+      "Multiplayer": "raw/maps/mp/_destructible.gsc:186",
+      "Zombies": "raw/maps/_zombiemode.gsc:1806"
+    },
+    "playloopsound": {
+      "Single player": "raw/maps/ber1_amb.gsc:186",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:173",
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:940"
+    },
+    "stoploopsound": {
+      "Single player": "raw/maps/ber1_util.gsc:94",
+      "Multiplayer": "raw/maps/mp/_helicopter.gsc:743",
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:716"
+    },
+    "iprintln": {
+      "Single player": "raw/maps/hol2_event1.gsc:58",
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:381",
+      "Zombies": "raw/maps/_zombiemode_achievement.gsc:57"
+    },
+    "iprintlnbold": {
+      "Single player": "raw/maps/ber1_melee.gsc:189",
+      "Multiplayer": "raw/maps/mp/_art.gsc:242",
+      "Zombies": "raw/maps/_zombiemode_perks.gsc:524"
+    },
+    "println": {
+      "Single player": "raw/maps/ber1_callbacks.gsc:34",
+      "Multiplayer": "raw/maps/mp/_ambientpackage.gsc:128",
+      "Zombies": "raw/maps/_zombiemode.gsc:1140"
+    },
+    "precacheitem": {
+      "Single player": "raw/maps/ber1.gsc:539",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:25",
+      "Zombies": "raw/maps/_zombiemode.gsc:15"
+    },
+    "precachemodel": {
+      "Single player": "raw/maps/ber1.gsc:513",
+      "Multiplayer": "raw/maps/mp/_art.gsc:35",
+      "Zombies": "raw/maps/_zombiemode.gsc:383"
+    },
+    "precacheshader": {
+      "Single player": "raw/maps/ber1.gsc:533",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:20",
+      "Zombies": "raw/maps/_zombiemode.gsc:374"
+    },
+    "precachestring": {
+      "Single player": "raw/maps/ber3.gsc:86",
+      "Multiplayer": "raw/maps/mp/gametypes/_class.gsc:360",
+      "Zombies": "raw/maps/_zombiemode.gsc:396"
+    },
+    "gettime": {
+      "Single player": "raw/maps/ber1_util.gsc:207",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:17",
+      "Zombies": "raw/maps/_zombiemode.gsc:1119"
+    },
+    "getdvar": {
+      "Single player": "raw/maps/ber1.gsc:479",
+      "Multiplayer": "raw/maps/mp/_art.gsc:9",
+      "Zombies": "raw/maps/_zombiemode.gsc:575"
+    },
+    "getdvarint": {
+      "Single player": "raw/maps/ber1_event1.gsc:3856",
+      "Multiplayer": "raw/maps/mp/_art.gsc:228",
+      "Zombies": "raw/maps/_zombiemode.gsc:155"
+    },
+    "getdvarfloat": {
+      "Single player": "raw/maps/ber3_util.gsc:1395",
+      "Multiplayer": "raw/maps/mp/_art.gsc:250",
+      "Zombies": "raw/maps/_zombiemode.gsc:175"
+    },
+    "setdvar": {
+      "Single player": "raw/maps/ber1.gsc:486",
+      "Multiplayer": "raw/maps/mp/_art.gsc:11",
+      "Zombies": "raw/maps/_zombiemode.gsc:570"
+    },
+    "randomint": {
+      "Single player": "raw/maps/ber1_asylum.gsc:368",
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:57",
+      "Zombies": "raw/maps/_zombiemode.gsc:1538"
+    },
+    "randomintrange": {
+      "Single player": "raw/maps/ber1_asylum.gsc:1295",
+      "Multiplayer": "raw/maps/mp/_gib.gsc:10",
+      "Zombies": "raw/maps/_zombiemode.gsc:1631"
+    },
+    "randomfloat": {
+      "Single player": "raw/maps/ber1_event1.gsc:618",
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:1022",
+      "Zombies": "raw/maps/_zombiemode.gsc:2863"
+    },
+    "randomfloatrange": {
+      "Single player": "raw/maps/ber1_asylum.gsc:499",
+      "Multiplayer": "raw/maps/mp/_explosive_barrels.gsc:158",
+      "Zombies": "raw/maps/_zombiemode.gsc:2830"
+    },
+    "int": {
+      "Single player": "raw/maps/ber1_tankride.gsc:68",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:17",
+      "Zombies": "raw/maps/_zombiemode.gsc:1487"
+    },
+    "sin": {
+      "Multiplayer": "raw/maps/mp/_compass.gsc:18",
+      "Zombies": "raw/maps/_zombiemode_utility.gsc:348"
+    },
+    "cos": {
+      "Multiplayer": "raw/maps/mp/_compass.gsc:18",
+      "Zombies": "raw/maps/_zombiemode_utility.gsc:348"
+    },
+    "distance": {
+      "Single player": "raw/maps/ber1_event1.gsc:3859",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:578",
+      "Zombies": "raw/maps/_zombiemode.gsc:3349"
+    },
+    "distancesquared": {
+      "Single player": "raw/maps/ber1_event1.gsc:1597",
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:1197",
+      "Zombies": "raw/maps/_zombiemode.gsc:1350"
+    },
+    "vectornormalize": {
+      "Single player": "raw/maps/ber2_event1.gsc:2890",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:490"
+    },
+    "vectordot": {
+      "Single player": "raw/maps/ber2_event1.gsc:2894",
+      "Multiplayer": "raw/maps/mp/_compass.gsc:22"
+    },
+    "length": {
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:1327"
+    },
+    "anglestoforward": {
+      "Single player": "raw/maps/ber1_event2.gsc:636",
+      "Multiplayer": "raw/maps/mp/_art.gsc:571",
+      "Zombies": "raw/maps/_zombiemode.gsc:2881"
+    },
+    "anglestoright": {
+      "Single player": "raw/maps/ber3b_event_roof.gsc:1792",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:366",
+      "Zombies": "raw/maps/_zombiemode.gsc:2880"
+    },
+    "anglestoup": {
+      "Single player": "raw/maps/fly.gsc:876",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:168",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:1501"
+    },
+    "vectortoangles": {
+      "Single player": "raw/maps/ber2_event1.gsc:3418",
+      "Multiplayer": "raw/maps/mp/_createfxMenu.gsc:160",
+      "Zombies": "raw/maps/_zombiemode_asylum.gsc:953"
+    },
+    "tolower": {
+      "Single player": "raw/maps/ber1_event1.gsc:3457",
+      "Multiplayer": "raw/maps/mp/_art.gsc:58",
+      "Zombies": "raw/maps/_zombiemode_weapons.gsc:448"
+    },
+    "issubstr": {
+      "Single player": "raw/maps/ber1_event1.gsc:3460",
+      "Multiplayer": "raw/maps/mp/_gib.gsc:116",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:1357"
+    },
+    "strtok": {
+      "Single player": "raw/maps/pby_fly_fx.gsc:474",
+      "Multiplayer": "raw/maps/mp/_destructables.gsc:32",
+      "Zombies": "raw/maps/_zombiemode_utility.gsc:1241"
+    },
+    "sethintstring": {
+      "Single player": "raw/maps/ber3_event_plaza.gsc:672",
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:1987",
+      "Zombies": "raw/maps/_zombiemode_betty.gsc:27"
+    },
+    "setcursorhint": {
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:333",
+      "Zombies": "raw/maps/_zombiemode_betty.gsc:28"
+    },
+    "usetriggerrequirelookat": {
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:121"
+    },
+    "newhudelem": {
+      "Single player": "raw/maps/ber1_tankride.gsc:997",
+      "Multiplayer": "raw/maps/mp/gametypes/_dev.gsc:786",
+      "Zombies": "raw/maps/_zombiemode_powerups.gsc:1089"
+    },
+    "newclienthudelem": {
+      "Single player": "raw/maps/ber3.gsc:246",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:65",
+      "Zombies": "raw/maps/_zombiemode.gsc:2355"
+    },
+    "settext": {
+      "Single player": "raw/maps/ber2_event2.gsc:1338",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:231",
+      "Zombies": "raw/maps/_zombiemode.gsc:1680"
+    },
+    "setvalue": {
+      "Single player": "raw/maps/mak.gsc:8910",
+      "Multiplayer": "raw/maps/mp/gametypes/_dev.gsc:802",
+      "Zombies": "raw/maps/_zombiemode.gsc:1915"
+    },
+    "setshader": {
+      "Single player": "raw/maps/ber1_tankride.gsc:1004",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:73",
+      "Zombies": "raw/maps/_zombiemode.gsc:1755"
+    },
+    "fadeovertime": {
+      "Single player": "raw/maps/ber1_tankride.gsc:1006",
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:785",
+      "Zombies": "raw/maps/_zombiemode.gsc:1681"
+    },
+    "moveovertime": {
+      "Single player": "raw/maps/credits_list.gsc:1663",
+      "Multiplayer": "raw/maps/mp/gametypes/_hud_util.gsc:52",
+      "Zombies": "raw/maps/_zombiemode.gsc:1934"
+    },
+    "scaleovertime": {
+      "Single player": "raw/maps/hol2_airstrike.gsc:428",
+      "Multiplayer": "raw/maps/mp/gametypes/_hud_util.gsc:219"
+    },
+    "settimer": {
+      "Multiplayer": "raw/maps/mp/_utility.gsc:630"
+    },
+    "destroy": {
+      "Single player": "raw/maps/ber1_tankride.gsc:1019",
+      "Multiplayer": "raw/maps/mp/_entityheadicons.gsc:66",
+      "Zombies": "raw/maps/_zombiemode.gsc:1704"
+    },
+    "getaiarray": {
+      "Single player": "raw/maps/ber1.gsc:182",
+      "Zombies": "raw/maps/_zombiemode.gsc:1626"
+    },
+    "getnodearray": {
+      "Single player": "raw/maps/ber1_event1.gsc:1426",
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:96"
+    },
+    "getnode": {
+      "Single player": "raw/maps/ber1_asylum.gsc:614",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:366"
+    },
+    "setgoalpos": {
+      "Single player": "raw/maps/ber1_event1.gsc:2281",
+      "Zombies": "raw/maps/_zombiemode.gsc:3262"
+    },
+    "setgoalnode": {
+      "Single player": "raw/maps/ber1_asylum.gsc:621",
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:288",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:369"
+    },
+    "cansee": {
+      "Single player": "raw/maps/pel1.gsc:3750",
+      "Multiplayer": "raw/maps/mp/animscripts/dog_stop.gsc:116"
+    },
+    "bullettrace": {
+      "Single player": "raw/maps/hol2_airstrike.gsc:146",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:372",
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:793"
+    },
+    "bullettracepassed": {
+      "Single player": "raw/maps/ber2_event1.gsc:3090",
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:1215",
+      "Zombies": "raw/maps/_zombiemode_tesla.gsc:188"
+    },
+    "objective_add": {
+      "Single player": "raw/maps/ber1.gsc:574"
+    },
+    "objective_delete": {
+      "Single player": "raw/maps/ber2.gsc:210"
+    },
+    "objective_position": {
+      "Single player": "raw/maps/ber1.gsc:157",
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:480"
+    },
+    "objective_state": {
+      "Single player": "raw/maps/ber1.gsc:579",
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:1885"
+    },
+    "objective_icon": {
+      "Single player": "raw/maps/oki3_courtyard.gsc:187",
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:1889"
+    },
+    "getnorthyaw": {
+      "Multiplayer": "raw/maps/mp/_compass.gsc:18"
+    },
+    "setexpfog": {
+      "Single player": "raw/maps/hol2_fx.gsc:141",
+      "Multiplayer": "raw/maps/mp/_art.gsc:273"
+    },
+    "spawnfx": {
+      "Multiplayer": "raw/maps/mp/_fx.gsc:365"
+    },
+    "triggerfx": {
+      "Multiplayer": "raw/maps/mp/_fx.gsc:371",
+      "Zombies": "raw/maps/nazi_zombie_sumpf_trap_barrel.gsc:63"
+    },
+    "playloopedfx": {
+      "Single player": "raw/maps/hol3_defend.gsc:1187"
+    },
+    "musicstop": {},
+    "getsubstr": {
+      "Multiplayer": "raw/maps/mp/_load.gsc:671"
+    },
+    "isstring": {
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:1957"
+    },
+    "isarray": {
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:3092"
+    },
+    "allowads": {
+      "Single player": "raw/maps/ber3b_event_roof.gsc:460",
+      "Zombies": "raw/maps/_zombiemode.gsc:2800"
+    },
+    "allowcrouch": {
+      "Single player": "raw/maps/ber3_event_intro.gsc:493",
+      "Zombies": "raw/maps/_zombiemode.gsc:2332"
+    },
+    "allowjump": {
+      "Single player": "raw/maps/ber3_event_intro.gsc:496",
+      "Zombies": "raw/maps/_zombiemode.gsc:2801"
+    },
+    "allowlean": {
+      "Zombies": "raw/maps/_zombiemode_bowie.gsc:134"
+    },
+    "allowmelee": {
+      "Single player": "raw/maps/ber3b_event_roof.gsc:266",
+      "Zombies": "raw/maps/_zombiemode_bowie.gsc:138"
+    },
+    "allowprone": {
+      "Single player": "raw/maps/ber3_event_intro.gsc:494",
+      "Zombies": "raw/maps/_zombiemode.gsc:2333"
+    },
+    "allowsprint": {
+      "Single player": "raw/maps/ber1_callbacks.gsc:92",
+      "Zombies": "raw/maps/_zombiemode.gsc:2797"
+    },
+    "allowstand": {
+      "Single player": "raw/maps/ber3_event_intro.gsc:492",
+      "Zombies": "raw/maps/_zombiemode.gsc:2331"
+    },
+    "enableweapons": {
+      "Single player": "raw/maps/ber1_event1.gsc:281",
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:2237",
+      "Zombies": "raw/maps/_zombiemode.gsc:2342"
+    },
+    "disableweapons": {
+      "Single player": "raw/maps/ber1_callbacks.gsc:94",
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:2229",
+      "Zombies": "raw/maps/_zombiemode.gsc:2330"
+    },
+    "enableweaponcycling": {
+      "Single player": "raw/maps/ber3b_event_roof.gsc:1044",
+      "Zombies": "raw/maps/_zombiemode_bowie.gsc:165"
+    },
+    "disableweaponcycling": {
+      "Single player": "raw/maps/ber3b.gsc:981",
+      "Zombies": "raw/maps/_zombiemode.gsc:2267"
+    },
+    "disableoffhandweapons": {
+      "Single player": "raw/maps/ber3b.gsc:982",
+      "Zombies": "raw/maps/_zombiemode.gsc:2268"
+    },
+    "enableoffhandweapons": {
+      "Single player": "raw/maps/ber3b_event_roof.gsc:1045",
+      "Zombies": "raw/maps/_zombiemode_bowie.gsc:164"
+    },
+    "clearperks": {
+      "Multiplayer": "raw/maps/mp/gametypes/_class.gsc:1198"
+    },
+    "getweaponslist": {
+      "Single player": "raw/maps/ber3_util.gsc:46",
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:74",
+      "Zombies": "raw/maps/_zombiemode_powerups.gsc:1134"
+    },
+    "getweaponslistprimaries": {
+      "Single player": "raw/maps/ber3_util.gsc:84",
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:155",
+      "Zombies": "raw/maps/_zombiemode_bowie.gsc:190"
+    },
+    "getcurrentweaponclipammo": {},
+    "getcurrentoffhand": {
+      "Single player": "raw/maps/mak.gsc:8176"
+    },
+    "getammocount": {
+      "Multiplayer": "raw/maps/mp/_teargrenades.gsc:37",
+      "Zombies": "raw/maps/_zombiemode.gsc:209"
+    },
+    "getfractionmaxammo": {
+      "Zombies": "raw/maps/_zombiemode.gsc:2119"
+    },
+    "anyammoforweaponmodes": {
+      "Multiplayer": "raw/maps/mp/gametypes/_weapons.gsc:267"
+    },
+    "dropitem": {
+      "Multiplayer": "raw/maps/mp/gametypes/_weapons.gsc:291"
+    },
+    "givestartammo": {
+      "Single player": "raw/maps/oki2.gsc:1031",
+      "Multiplayer": "raw/maps/mp/gametypes/_oldschool.gsc:81"
+    },
+    "setspawnweapon": {
+      "Multiplayer": "raw/maps/mp/gametypes/_class.gsc:884"
+    },
+    "switchtooffhand": {
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:141"
+    },
+    "itemweaponsetammo": {
+      "Single player": "raw/maps/pel2_util.gsc:1545",
+      "Multiplayer": "raw/maps/mp/gametypes/_weapons.gsc:299"
+    },
+    "setactionslot": {
+      "Single player": "raw/maps/ber3b_fireteams.gsc:300",
+      "Multiplayer": "raw/maps/mp/gametypes/_class.gsc:893",
+      "Zombies": "raw/maps/_zombiemode_betty.gsc:137"
+    },
+    "weaponclass": {
+      "Single player": "raw/maps/mak.gsc:6136",
+      "Multiplayer": "raw/maps/mp/_gib.gsc:57",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:1465"
+    },
+    "weapontype": {
+      "Single player": "raw/maps/mak.gsc:9099",
+      "Zombies": "raw/maps/_zombiemode_weapons.gsc:1995"
+    },
+    "weaponclipsize": {
+      "Single player": "raw/maps/oki3_dpad_asset.gsc:88",
+      "Multiplayer": "raw/maps/mp/gametypes/_oldschool.gsc:382"
+    },
+    "weaponmaxammo": {
+      "Multiplayer": "raw/maps/mp/gametypes/_weapons.gsc:287",
+      "Zombies": "raw/maps/_zombiemode_weapons.gsc:2396"
+    },
+    "weaponstartammo": {
+      "Multiplayer": "raw/maps/mp/gametypes/_oldschool.gsc:381"
+    },
+    "weaponinventorytype": {
+      "Multiplayer": "raw/maps/mp/gametypes/_oldschool.gsc:309"
+    },
+    "weaponaltweaponname": {
+      "Multiplayer": "raw/maps/mp/gametypes/_oldschool.gsc:395"
+    },
+    "weaponisboltaction": {},
+    "weaponisgasweapon": {
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:1478"
+    },
+    "isweaponcliponly": {
+      "Multiplayer": "raw/maps/mp/gametypes/_class.gsc:1064"
+    },
+    "isweapondetonationtimed": {},
+    "getweaponmodel": {
+      "Single player": "raw/maps/ber1_anim.gsc:366",
+      "Multiplayer": "raw/maps/mp/gametypes/_weapons.gsc:1773",
+      "Zombies": "raw/maps/_zombiemode_perks.gsc:99"
+    },
+    "isfiring": {},
+    "isthrowinggrenade": {
+      "Single player": "raw/maps/ber3b.gsc:844",
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:134",
+      "Zombies": "raw/maps/_zombiemode_bowie.gsc:50"
+    },
+    "ismeleeing": {},
+    "isonground": {
+      "Single player": "raw/maps/ber3b_event_roof.gsc:1638",
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:850",
+      "Zombies": "raw/maps/_zombiemode.gsc:2941"
+    },
+    "isonladder": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:6968"
+    },
+    "ismantling": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:6968"
+    },
+    "secondaryoffhandbuttonpressed": {
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:879"
+    },
+    "geteye": {
+      "Single player": "raw/maps/ber2_event1.gsc:475",
+      "Multiplayer": "raw/maps/mp/_art.gsc:571",
+      "Zombies": "raw/maps/_zombiemode_devgui.gsc:226"
+    },
+    "getplayerviewheight": {
+      "Single player": "raw/maps/mak_anim.gsc:2519"
+    },
+    "playerads": {},
+    "getstance": {
+      "Single player": "raw/maps/hol2.gsc:571",
+      "Multiplayer": "raw/maps/mp/animscripts/dog_combat.gsc:377",
+      "Zombies": "raw/maps/_zombiemode_bowie.gsc:142"
+    },
+    "islookingat": {
+      "Single player": "raw/maps/hol3_defend.gsc:216"
+    },
+    "getnumconnectedplayers": {},
+    "getnumexpectedplayers": {},
+    "issplitscreen": {
+      "Single player": "raw/maps/pel1_fx.gsc:56",
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:20",
+      "Zombies": "raw/maps/_zombiemode.gsc:558"
+    },
+    "setstance": {
+      "Single player": "raw/maps/ber2_event2.gsc:955",
+      "Zombies": "raw/maps/_zombiemode_bowie.gsc:144"
+    },
+    "setmovespeedscale": {
+      "Single player": "raw/maps/ber1_callbacks.gsc:93",
+      "Multiplayer": "raw/maps/mp/gametypes/_class.gsc:1037",
+      "Zombies": "raw/maps/_zombiemode.gsc:2260"
+    },
+    "setviewmodel": {},
+    "getorigin": {
+      "Single player": "raw/maps/ber1_event1.gsc:1843",
+      "Multiplayer": "raw/maps/mp/_explosive_barrels.gsc:109",
+      "Zombies": "raw/maps/nazi_zombie_sumpf_zipline.gsc:487"
+    },
+    "getvelocity": {
+      "Single player": "raw/maps/ber3b_event_roof.gsc:1728",
+      "Multiplayer": "raw/maps/mp/animscripts/dog_move.gsc:244",
+      "Zombies": "raw/maps/_zombiemode.gsc:2819"
+    },
+    "localtoworldcoords": {
+      "Single player": "raw/maps/pel1b.gsc:2226"
+    },
+    "istouching": {
+      "Single player": "raw/maps/ber1_asylum.gsc:579",
+      "Multiplayer": "raw/maps/mp/_ambientpackage.gsc:35",
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:273"
+    },
+    "getattachsize": {
+      "Single player": "raw/maps/ber3_event_steps.gsc:679",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:1353"
+    },
+    "getattachmodelname": {
+      "Single player": "raw/maps/ber3_event_steps.gsc:682",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:1356"
+    },
+    "getattachtagname": {
+      "Single player": "raw/maps/oki3_tree_snipers.gsc:273"
+    },
+    "detach": {
+      "Single player": "raw/maps/ber1_anim.gsc:374",
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:1547",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:1363"
+    },
+    "detachall": {
+      "Multiplayer": "raw/maps/mp/gametypes/_teams.gsc:725",
+      "Zombies": "raw/maps/_zombiemode.gsc:1141"
+    },
+    "enablelinkto": {
+      "Single player": "raw/maps/ber2_event2.gsc:801",
+      "Zombies": "raw/maps/nazi_zombie_sumpf_perks.gsc:52"
+    },
+    "movegravity": {
+      "Single player": "raw/maps/ber1_event1.gsc:3882",
+      "Multiplayer": "raw/maps/mp/_utility.gsc:362",
+      "Zombies": "raw/maps/_zombiemode_utility.gsc:1052"
+    },
+    "rotatevelocity": {
+      "Single player": "raw/maps/mak.gsc:4643",
+      "Multiplayer": "raw/maps/mp/_utility.gsc:360"
+    },
+    "solid": {
+      "Single player": "raw/maps/ber1_event1.gsc:3138",
+      "Multiplayer": "raw/maps/mp/_pipes.gsc:451",
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:282"
+    },
+    "notsolid": {
+      "Single player": "raw/maps/ber1.gsc:239",
+      "Multiplayer": "raw/maps/mp/_load.gsc:256",
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:164"
+    },
+    "connectpaths": {
+      "Single player": "raw/maps/ber1.gsc:240",
+      "Multiplayer": "raw/maps/mp/_vehicles.gsc:2032",
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:158"
+    },
+    "disconnectpaths": {
+      "Single player": "raw/maps/ber1_event1.gsc:3139",
+      "Multiplayer": "raw/maps/mp/_vehicles.gsc:2027",
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:99"
+    },
+    "physicslaunch": {
+      "Single player": "raw/maps/ber1_asylum.gsc:1815",
+      "Multiplayer": "raw/maps/mp/_vehicles.gsc:1860",
+      "Zombies": "raw/maps/nazi_zombie_asylum_fx.gsc:166"
+    },
+    "getlightcolor": {},
+    "getlightintensity": {
+      "Single player": "raw/maps/ber2_util.gsc:2177"
+    },
+    "setlightcolor": {},
+    "setlightintensity": {
+      "Single player": "raw/maps/ber2_event2.gsc:989",
+      "Zombies": "raw/maps/nazi_zombie_asylum.gsc:363"
+    },
+    "getmapsunlight": {
+      "Single player": "raw/maps/pby_fly_fx.gsc:75"
+    },
+    "getmapsundirection": {
+      "Single player": "raw/maps/pby_fly_fx.gsc:59"
+    },
+    "setsunlight": {
+      "Single player": "raw/maps/pby_fly_fx.gsc:63"
+    },
+    "setsundirection": {
+      "Single player": "raw/maps/pby_fly_fx.gsc:504"
+    },
+    "resetsunlight": {
+      "Single player": "raw/maps/pby_fly_fx.gsc:545"
+    },
+    "resetsundirection": {
+      "Single player": "raw/maps/pby_fly_fx.gsc:546"
+    },
+    "setvolfog": {
+      "Single player": "raw/maps/Pel1_geo_lighting.gsc:10",
+      "Multiplayer": "raw/maps/mp/_art.gsc:269"
+    },
+    "soundexists": {
+      "Single player": "raw/maps/pel1.gsc:3101",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:2412"
+    },
+    "playsoundatposition": {
+      "Single player": "raw/maps/ber1_amb.gsc:248",
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:438"
+    },
+    "playlocalsound": {
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:178",
+      "Zombies": "raw/maps/_zombiemode_asylum.gsc:1536"
+    },
+    "stoplocalsound": {},
+    "stopsounds": {
+      "Single player": "raw/maps/mak.gsc:2962",
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:771"
+    },
+    "iswaitingonsound": {},
+    "setreverb": {},
+    "deactivatereverb": {},
+    "playrumbleonentity": {
+      "Single player": "raw/maps/ber2_event1.gsc:903",
+      "Multiplayer": "raw/maps/mp/_flashgrenades.gsc:30"
+    },
+    "playrumblelooponentity": {
+      "Single player": "raw/maps/ber2_event2.gsc:507"
+    },
+    "stoprumble": {
+      "Single player": "raw/maps/ber2_event2.gsc:514",
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:7206",
+      "Zombies": "raw/maps/_zombiemode.gsc:1125"
+    },
+    "playrumbleonposition": {
+      "Single player": "raw/maps/ber1_asylum.gsc:581",
+      "Multiplayer": "raw/maps/mp/gametypes/_hardpoints.gsc:790",
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:319"
+    },
+    "shellshock": {
+      "Single player": "raw/maps/ber1_tankride.gsc:1030",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:94",
+      "Zombies": "raw/maps/_zombiemode_tesla.gsc:529"
+    },
+    "stopshellshock": {
+      "Single player": "raw/maps/mak.gsc:5960",
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:7205",
+      "Zombies": "raw/maps/_zombiemode.gsc:1124"
+    },
+    "visionsetnaked": {
+      "Single player": "raw/maps/ber2_event1.gsc:1280",
+      "Zombies": "raw/maps/_zombiemode.gsc:2269"
+    },
+    "visionsetnight": {},
+    "newteamhudelem": {
+      "Multiplayer": "raw/maps/mp/gametypes/_deathicons.gsc:50"
+    },
+    "changefontscaleovertime": {},
+    "setplayernamestring": {
+      "Multiplayer": "raw/maps/mp/gametypes/_hud_message.gsc:622"
+    },
+    "settargetent": {
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:1828"
+    },
+    "cleartargetent": {
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:1830"
+    },
+    "settenthstimer": {
+      "Single player": "raw/maps/hol3_defend.gsc:726",
+      "Multiplayer": "raw/maps/mp/gametypes/_killcam.gsc:223"
+    },
+    "settenthstimerup": {},
+    "precachemenu": {
+      "Multiplayer": "raw/maps/mp/gametypes/_menus.gsc:18"
+    },
+    "precacherumble": {
+      "Single player": "raw/maps/ber1.gsc:535",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:28",
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:15"
+    },
+    "precacheshellshock": {
+      "Single player": "raw/maps/ber1.gsc:532",
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:19",
+      "Zombies": "raw/maps/_zombiemode.gsc:391"
+    },
+    "precacheheadicon": {
+      "Multiplayer": "raw/maps/mp/gametypes/_friendicons.gsc:32"
+    },
+    "precachestatusicon": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:4123"
+    },
+    "precachelocationselector": {
+      "Multiplayer": "raw/maps/mp/gametypes/_hardpoints.gsc:63"
+    },
+    "precacheturret": {
+      "Single player": "raw/maps/see2.gsc:48"
+    },
+    "precachevehicle": {
+      "Single player": "raw/maps/ber3.gsc:64"
+    },
+    "closemenu": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:1233",
+      "Zombies": "raw/maps/_zombiemode.gsc:3281"
+    },
+    "closeingamemenu": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:1234",
+      "Zombies": "raw/maps/_zombiemode.gsc:3282"
+    },
+    "openmenu": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:1739"
+    },
+    "beginlocationselection": {
+      "Multiplayer": "raw/maps/mp/gametypes/_squad.gsc:207"
+    },
+    "endlocationselection": {
+      "Multiplayer": "raw/maps/mp/gametypes/_hardpoints.gsc:1890"
+    },
+    "getallnodes": {
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:66"
+    },
+    "getallvehiclenodes": {},
+    "getspawnerarray": {
+      "Single player": "raw/maps/ber1_tankride.gsc:60"
+    },
+    "getspawnerteamarray": {},
+    "getaispeciesarray": {
+      "Single player": "raw/maps/see1_code.gsc:111",
+      "Zombies": "raw/maps/_zombiemode_devgui.gsc:307"
+    },
+    "isai": {
+      "Single player": "raw/maps/ber3_event_steps.gsc:279",
+      "Multiplayer": "raw/maps/mp/_burnplayer.gsc:24"
+    },
+    "issentient": {
+      "Single player": "raw/maps/ber1_melee.gsc:71"
+    },
+    "dospawn": {
+      "Single player": "raw/maps/ber2_event1.gsc:1686",
+      "Zombies": "raw/maps/_zombiemode_utility.gsc:36"
+    },
+    "spawnactor": {
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:285"
+    },
+    "setspawnerteam": {},
+    "getnegotiationstartnode": {
+      "Multiplayer": "raw/maps/mp/animscripts/traverse/jumpdown_96.gsc:5"
+    },
+    "getnegotiationendnode": {
+      "Multiplayer": "raw/maps/mp/animscripts/traverse/jumpdown_96.gsc:6"
+    },
+    "setgoalentity": {
+      "Single player": "raw/maps/ber1b.gsc:133"
+    },
+    "setgoalvolume": {
+      "Single player": "raw/maps/pel1.gsc:7275"
+    },
+    "cleargoalvolume": {
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:653"
+    },
+    "setgoalyaw": {
+      "Single player": "raw/maps/see2_tiger.gsc:316",
+      "Multiplayer": "raw/maps/mp/_helicopter.gsc:876"
+    },
+    "cleargoalyaw": {
+      "Multiplayer": "raw/maps/mp/_helicopter.gsc:484"
+    },
+    "settargetyaw": {
+      "Multiplayer": "raw/maps/mp/_helicopter.gsc:732"
+    },
+    "cleartargetyaw": {
+      "Multiplayer": "raw/maps/mp/_helicopter.gsc:483"
+    },
+    "setruntopos": {},
+    "clearenemy": {
+      "Single player": "raw/maps/oki3.gsc:2718",
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:652"
+    },
+    "aimatpos": {},
+    "forceteleport": {
+      "Single player": "raw/maps/pel1b.gsc:1859",
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:287",
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:311"
+    },
+    "allowedstances": {
+      "Single player": "raw/maps/ber1_asylum.gsc:973",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:84"
+    },
+    "setlookatent": {},
+    "clearlookatent": {},
+    "setfixednodesafevolume": {},
+    "clearfixednodesafevolume": {},
+    "orientmode": {
+      "Multiplayer": "raw/maps/mp/animscripts/utility.gsc:34",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:3196"
+    },
+    "startragdoll": {
+      "Single player": "raw/maps/ber1_asylum.gsc:1046",
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:6969",
+      "Zombies": "raw/maps/nazi_zombie_sumpf_trap_pendulum.gsc:381"
+    },
+    "maymovetopoint": {},
+    "isingoal": {
+      "Zombies": "raw/maps/_zombiemode_spawner_prototype.gsc:1409"
+    },
+    "isknownenemyinradius": {},
+    "isknownenemyinvolume": {},
+    "isragdoll": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:7333"
+    },
+    "createthreatbiasgroup": {
+      "Single player": "raw/maps/ber1.gsc:467"
+    },
+    "threatbiasgroupexists": {},
+    "getthreatbiasgroup": {
+      "Single player": "raw/maps/mak.gsc:9026"
+    },
+    "setthreatbiasgroup": {
+      "Single player": "raw/maps/ber1_callbacks.gsc:48"
+    },
+    "setthreatbiasagainstall": {},
+    "getvehiclenode": {
+      "Single player": "raw/maps/ber1.gsc:112"
+    },
+    "getvehiclenodearray": {
+      "Single player": "raw/maps/ber3_event_intro.gsc:851"
+    },
+    "attachpath": {
+      "Single player": "raw/maps/ber1.gsc:113"
+    },
+    "startpath": {
+      "Single player": "raw/maps/ber1_event1.gsc:3501"
+    },
+    "setvehgoalpos": {
+      "Single player": "raw/maps/pby_fly_ev4.gsc:1930"
+    },
+    "setvehicleteam": {
+      "Single player": "raw/maps/pel2_airfield.gsc:2211"
+    },
+    "setvehweapon": {
+      "Multiplayer": "raw/maps/mp/_helicopter.gsc:939"
+    },
+    "startenginesound": {
+      "Single player": "raw/maps/hol1_rail.gsc:110"
+    },
+    "makevehicleusable": {
+      "Single player": "raw/maps/ber1_tankride.gsc:513"
+    },
+    "makevehicleunusable": {
+      "Single player": "raw/maps/hol2_event4.gsc:716"
+    },
+    "setwaitnode": {
+      "Single player": "raw/maps/hol1.gsc:497"
+    },
+    "removevehiclefromcompass": {
+      "Single player": "raw/maps/hol2_event4.gsc:551"
+    },
+    "getvehoccupants": {
+      "Single player": "raw/maps/ber1_tankride.gsc:129",
+      "Multiplayer": "raw/maps/mp/_vehicles.gsc:1156"
+    },
+    "vehgetmodel": {
+      "Multiplayer": "raw/maps/mp/_vehicles.gsc:1426"
+    },
+    "getspeedmph": {
+      "Single player": "raw/maps/ber1_event1.gsc:2790",
+      "Multiplayer": "raw/maps/mp/_vehicles.gsc:1108"
+    },
+    "setleftarc": {
+      "Single player": "raw/maps/ber3_util.gsc:1255"
+    },
+    "setrightarc": {
+      "Single player": "raw/maps/ber3_util.gsc:1256"
+    },
+    "maketurretusable": {
+      "Zombies": "raw/maps/_zombiemode_weapons.gsc:1893"
+    },
+    "maketurretunusable": {
+      "Single player": "raw/maps/pel1.gsc:6529",
+      "Zombies": "raw/maps/_zombiemode_weapons.gsc:1866"
+    },
+    "setturretteam": {
+      "Single player": "raw/maps/hol3_street.gsc:830",
+      "Zombies": "raw/maps/nazi_zombie_asylum.gsc:1497"
+    },
+    "settargetentity": {
+      "Single player": "raw/maps/ber1b.gsc:216"
+    },
+    "cleartargetentity": {
+      "Single player": "raw/maps/mak.gsc:3346"
+    },
+    "setmode": {
+      "Single player": "raw/maps/ber1b.gsc:215",
+      "Zombies": "raw/maps/nazi_zombie_asylum.gsc:1498"
+    },
+    "startfiring": {
+      "Single player": "raw/maps/ber1b.gsc:217"
+    },
+    "stopfiring": {
+      "Single player": "raw/maps/see1_event1.gsc:1282"
+    },
+    "useby": {
+      "Single player": "raw/maps/fly.gsc:251",
+      "Zombies": "raw/maps/_zombiemode_weapons.gsc:1894"
+    },
+    "getturretowner": {
+      "Single player": "raw/maps/hol3_street.gsc:1834",
+      "Zombies": "raw/maps/_zombiemode_weapons.gsc:1906"
+    },
+    "getturret": {
+      "Single player": "raw/maps/ber2_event1.gsc:2317"
+    },
+    "canuseturret": {},
+    "useturret": {
+      "Single player": "raw/maps/ber2_event1.gsc:2319"
+    },
+    "stopuseturret": {
+      "Single player": "raw/maps/ber2_event1.gsc:2332"
+    },
+    "isturretactive": {
+      "Single player": "raw/maps/see1_event1.gsc:1319"
+    },
+    "isturretfiring": {},
+    "objective_current": {
+      "Single player": "raw/maps/ber2.gsc:193"
+    },
+    "objective_additionalcurrent": {
+      "Single player": "raw/maps/ber3b_event_parliament.gsc:264"
+    },
+    "objective_string": {
+      "Single player": "raw/maps/ber1.gsc:156"
+    },
+    "objective_string_nomessage": {
+      "Single player": "raw/maps/ber3b.gsc:722"
+    },
+    "objective_team": {
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:258"
+    },
+    "acos": {
+      "Single player": "raw/maps/see2.gsc:2017",
+      "Multiplayer": "raw/maps/mp/_geometry.gsc:173"
+    },
+    "atan": {
+      "Single player": "raw/maps/see1_code.gsc:983",
+      "Multiplayer": "raw/maps/mp/gametypes/_dev.gsc:384"
+    },
+    "tan": {
+      "Single player": "raw/maps/pby_fly_zeros.gsc:105"
+    },
+    "lengthsquared": {
+      "Multiplayer": "raw/maps/mp/_geometry.gsc:85"
+    },
+    "closer": {
+      "Single player": "raw/maps/ber2_util.gsc:453"
+    },
+    "pointonsegmentnearesttopoint": {
+      "Single player": "raw/maps/see1_code.gsc:976",
+      "Multiplayer": "raw/maps/mp/_pipes.gsc:66"
+    },
+    "vectorlerp": {},
+    "tablelookup": {
+      "Multiplayer": "raw/maps/mp/gametypes/_class.gsc:211",
+      "Zombies": "raw/maps/_zombiemode.gsc:3185"
+    },
+    "gettimescale": {
+      "Single player": "raw/maps/ber2_event2.gsc:894"
+    },
+    "settimescale": {
+      "Single player": "raw/maps/ber2_event2.gsc:1137"
+    },
+    "setclientdvar": {
+      "Single player": "raw/maps/ber1_tankride.gsc:45",
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:161"
+    },
+    "setclientdvars": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:1386",
+      "Zombies": "raw/maps/_zombiemode.gsc:3225"
+    },
+    "getdebugdvar": {},
+    "getdebugdvarint": {},
+    "assert": {
+      "Single player": "raw/maps/ber1_util.gsc:252",
+      "Multiplayer": "raw/maps/mp/_busing.gsc:6",
+      "Zombies": "raw/maps/_zombiemode.gsc:1276"
+    },
+    "assertex": {
+      "Single player": "raw/maps/ber1_asylum.gsc:1775",
+      "Multiplayer": "raw/maps/mp/_art.gsc:230",
+      "Zombies": "raw/maps/_zombiemode_blockers_new.gsc:93"
+    },
+    "assertmsg": {
+      "Single player": "raw/maps/ber1_asylum.gsc:1780",
+      "Multiplayer": "raw/maps/mp/_destructible_types.gsc:120",
+      "Zombies": "raw/maps/_zombiemode.gsc:1447"
+    },
+    "print": {
+      "Multiplayer": "raw/maps/mp/gametypes/_gamestats.gsc:1061"
+    },
+    "print3d": {
+      "Single player": "raw/maps/fly.gsc:756",
+      "Multiplayer": "raw/maps/mp/gametypes/_spawnlogic.gsc:702",
+      "Zombies": "raw/maps/_zombiemode_utility.gsc:1382"
+    },
+    "logprint": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:2459"
+    },
+    "createprintchannel": {},
+    "setprintchannel": {},
+    "openfile": {
+      "Single player": "raw/maps/ber3b_event_roof.gsc:1084",
+      "Multiplayer": "raw/maps/mp/_art.gsc:343"
+    },
+    "closefile": {
+      "Multiplayer": "raw/maps/mp/_art.gsc:398"
+    },
+    "fprintln": {
+      "Single player": "raw/maps/ber3b_event_roof.gsc:1086",
+      "Multiplayer": "raw/maps/mp/_art.gsc:116"
+    },
+    "freadln": {
+      "Multiplayer": "raw/maps/mp/gametypes/_gamestats.gsc:316"
+    },
+    "fgetarg": {
+      "Multiplayer": "raw/maps/mp/gametypes/_gamestats.gsc:321"
+    },
+    "physicstrace": {
+      "Multiplayer": "raw/maps/mp/_explosive_barrels.gsc:175"
+    },
+    "playerphysicstrace": {},
+    "sighttracepassed": {
+      "Single player": "raw/maps/ber2_event1.gsc:475",
+      "Zombies": "raw/maps/nazi_zombie_sumpf_perks.gsc:100"
+    },
+    "playerpositionvalid": {},
+    "positionwouldtelefrag": {
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:1077"
+    },
+    "getteamscore": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:2402"
+    },
+    "setteamscore": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:2983"
+    },
+    "setteamradar": {
+      "Multiplayer": "raw/maps/mp/gametypes/_hardpoints.gsc:1820"
+    },
+    "getteamradar": {
+      "Multiplayer": "raw/maps/mp/gametypes/_hardpoints.gsc:125"
+    },
+    "setgameendtime": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:1341"
+    },
+    "allowspectateteam": {
+      "Multiplayer": "raw/maps/mp/gametypes/_killcam.gsc:130",
+      "Zombies": "raw/maps/_zombiemode.gsc:1152"
+    },
+    "sayall": {
+      "Multiplayer": "raw/maps/mp/gametypes/_quickmessages.gsc:260"
+    },
+    "sayteam": {
+      "Multiplayer": "raw/maps/mp/gametypes/_quickmessages.gsc:272"
+    },
+    "setmapcenter": {
+      "Single player": "raw/maps/pby_fly.gsc:16",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:177"
+    },
+    "setminimap": {
+      "Multiplayer": "raw/maps/mp/_compass.gsc:71"
+    },
+    "getanimlength": {
+      "Single player": "raw/maps/ber1_event1.gsc:235",
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:7347",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:739"
+    },
+    "animhasnotetrack": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:7297"
+    },
+    "getnotetracktimes": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:7342"
+    },
+    "setanim": {
+      "Zombies": "raw/maps/_zombiemode_cymbal_monkey.gsc:74"
+    },
+    "clearanim": {
+      "Single player": "raw/maps/ber2_event1.gsc:5222",
+      "Zombies": "raw/maps/_zombiemode_cymbal_monkey.gsc:149"
+    },
+    "useanimtree": {
+      "Single player": "raw/maps/ber1_anim.gsc:455",
+      "Zombies": "raw/maps/_zombiemode_cymbal_monkey.gsc:56"
+    },
+    "animscripted": {
+      "Single player": "raw/maps/ber3b_event_roof.gsc:1150",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:691"
+    },
+    "stopanimscripted": {
+      "Single player": "raw/maps/ber2_event1.gsc:2000",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:3472"
+    },
+    "getstartorigin": {
+      "Single player": "raw/maps/ber2_event1.gsc:296"
+    },
+    "getstartangles": {
+      "Single player": "raw/maps/ber2_event1.gsc:297"
+    },
+    "getcycleoriginoffset": {},
+    "getpartname": {
+      "Single player": "raw/maps/oki3_util.gsc:2269"
+    },
+    "getcurve": {},
+    "addnodetocurve": {},
+    "buildcurve": {},
+    "setcurvesmooth": {},
+    "setcurvespeed": {},
+    "freecurve": {},
+    "drawcurve": {},
+    "cameralinktocurve": {},
+    "setlookatcurve": {},
+    "setlookatorigin": {},
+    "setlookatdirection": {},
+    "playerlinktocamera": {},
+    "attach": {
+      "Single player": "raw/maps/ber1_anim.gsc:366"
+    },
+    "getentnum": {
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:883"
+    },
+    "clientclaimtrigger": {
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:1505"
+    },
+    "clientreleasetrigger": {
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:1633"
+    },
+    "releaseclaimedtrigger": {
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:1586"
+    },
+    "setteamfortrigger": {
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:1744"
+    },
+    "setvisibletoplayer": {
+      "Single player": "raw/maps/mak_anim.gsc:2315",
+      "Zombies": "raw/maps/_zombiemode_perks.gsc:227"
+    },
+    "setcandamage": {
+      "Single player": "raw/maps/ber1_asylum.gsc:1045",
+      "Multiplayer": "raw/maps/mp/_destructables.gsc:42",
+      "Zombies": "raw/maps/_zombiemode_radio.gsc:28"
+    },
+    "radiusdamage": {
+      "Single player": "raw/maps/ber1_event1.gsc:1247",
+      "Multiplayer": "raw/maps/mp/_destructible.gsc:233",
+      "Zombies": "raw/maps/nazi_zombie_asylum.gsc:1266"
+    },
+    "isgodmode": {
+      "Single player": "raw/maps/see2.gsc:1086"
+    },
+    "enableinvulnerability": {
+      "Single player": "raw/maps/ber1_tankride.gsc:993",
+      "Zombies": "raw/maps/_zombiemode.gsc:2762"
+    },
+    "disableinvulnerability": {
+      "Single player": "raw/maps/hol1.gsc:784"
+    },
+    "reviveplayer": {
+      "Single player": "raw/maps/ber3b_event_roof.gsc:440",
+      "Zombies": "raw/maps/_zombiemode.gsc:1323"
+    },
+    "playerlinkto": {
+      "Single player": "raw/maps/ber1_callbacks.gsc:88"
+    },
+    "objective_onentity": {
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:1895"
+    },
+    "objective_additionalposition": {
+      "Single player": "raw/maps/ber3_event_plaza.gsc:342"
+    },
+    "getreflectionlocs": {
+      "Multiplayer": "raw/maps/mp/_art.gsc:550"
+    },
+    "lerpsundirection": {
+      "Single player": "raw/maps/pby_fly_fx.gsc:62"
+    },
+    "createrope": {
+      "Single player": "raw/maps/mak.gsc:2631"
+    },
+    "getrope": {
+      "Single player": "raw/maps/oki3_fx.gsc:292"
+    },
+    "deleterope": {
+      "Single player": "raw/maps/mak_anim.gsc:778"
+    },
+    "bullettracer": {
+      "Single player": "raw/maps/ber3_event_intro.gsc:1029"
+    },
+    "spawnturret": {},
+    "spawnvehicle": {
+      "Single player": "raw/maps/ber3.gsc:356",
+      "Multiplayer": "raw/maps/mp/_vehicles.gsc:1538"
+    },
+    "setturrettargetent": {
+      "Single player": "raw/maps/ber1b.gsc:253"
+    },
+    "setturrettargetvec": {
+      "Single player": "raw/maps/ber1_event1.gsc:2987",
+      "Multiplayer": "raw/maps/mp/_helicopter.gsc:1165"
+    },
+    "clearturrettarget": {
+      "Single player": "raw/maps/ber1_tankride.gsc:782",
+      "Multiplayer": "raw/maps/mp/_helicopter.gsc:1169"
+    },
+    "fireweapon": {
+      "Single player": "raw/maps/ber1_event1.gsc:2990",
+      "Multiplayer": "raw/maps/mp/_vehicles.gsc:1340"
+    },
+    "stopfireweapon": {
+      "Single player": "raw/maps/hol3_defend.gsc:984"
+    },
+    "setenginevolume": {},
+    "setwaitspeed": {},
+    "setspeed": {
+      "Single player": "raw/maps/pel1.gsc:2988",
+      "Multiplayer": "raw/maps/mp/_helicopter.gsc:485"
+    },
+    "setoffhandsecondaryclass": {
+      "Multiplayer": "raw/maps/mp/gametypes/_class.gsc:920"
+    },
+    "setspreadoverride": {},
+    "resetspreadoverride": {},
+    "target_set": {},
+    "target_getarray": {},
+    "target_istarget": {},
+    "target_setshader": {},
+    "target_setoffscreenshader": {},
+    "setcurvenotifyent": {},
+    "setdebugorigin": {},
+    "setdebugangles": {},
+    "getstat": {
+      "Multiplayer": "raw/maps/mp/gametypes/_class.gsc:476",
+      "Zombies": "raw/maps/_zombiemode.gsc:3185"
+    },
+    "setstat": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:2696",
+      "Zombies": "raw/maps/_zombiemode.gsc:3203"
+    },
+    "setentitytarget": {
+      "Single player": "raw/maps/ber1_asylum.gsc:646"
+    },
+    "clearentitytarget": {
+      "Single player": "raw/maps/ber1_event1.gsc:1316",
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:511"
+    },
+    "teleport": {
+      "Single player": "raw/maps/hol1_util.gsc:220",
+      "Multiplayer": "raw/maps/mp/animscripts/dog_combat.gsc:75",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:740"
+    },
+    "badplace_delete": {},
+    "issavesuccessful": {
+      "Single player": "raw/maps/mak.gsc:8197"
+    },
+    "issaverecentlyloaded": {},
+    "missionfailed": {
+      "Single player": "raw/maps/ber3b.gsc:1078",
+      "Zombies": "raw/maps/_zombiemode.gsc:2731"
+    },
+    "addtestclient": {
+      "Multiplayer": "raw/maps/mp/gametypes/_dev.gsc:533"
+    },
+    "buttonpressed": {
+      "Multiplayer": "raw/maps/mp/_art.gsc:588"
+    },
+    "getkeybinding": {},
+    "getassignedteam": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:2375"
+    },
+    "addvehicletocompass": {},
+    "disableturretdismount": {
+      "Single player": "raw/maps/pby_fly.gsc:265"
+    },
+    "getanglestolikelyenemypath": {},
+    "addaieventlistener": {},
+    "devaddpitch": {
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:1577"
+    },
+    "devaddyaw": {
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:1580"
+    },
+    "devaddroll": {
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:1582"
+    },
+    "depthinwater": {
+      "Single player": "raw/maps/pel1.gsc:1429",
+      "Multiplayer": "raw/maps/mp/gametypes/_missions.gsc:1460"
+    },
+    "weaponlockfinalize": {},
+    "weaponlockfree": {},
+    "weaponlocktargettooclose": {},
+    "weaponlocknoclearance": {},
+    "cinematic": {},
+    "vectorfromlinetopoint": {
+      "Single player": "raw/maps/hol1_stealth.gsc:222",
+      "Multiplayer": "raw/maps/mp/_pipes.gsc:65"
+    },
+    "common_scripts\\utility::flag_init": {
+      "Single player": "raw/maps/ber1.gsc:407",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:42",
+      "Zombies": "raw/maps/_zombiemode.gsc:634"
+    },
+    "common_scripts\\utility::flag": {
+      "Single player": "raw/maps/ber1_event1.gsc:696",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:1966",
+      "Zombies": "raw/maps/_zombiemode.gsc:2219"
+    },
+    "common_scripts\\utility::flag_wait": {
+      "Single player": "raw/maps/ber1.gsc:571",
+      "Zombies": "raw/maps/_zombiemode.gsc:128"
+    },
+    "common_scripts\\utility::flag_set": {
+      "Single player": "raw/maps/ber1.gsc:87",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:1284",
+      "Zombies": "raw/maps/_zombiemode.gsc:3505"
+    },
+    "common_scripts\\utility::flag_clear": {
+      "Single player": "raw/maps/ber2_event2.gsc:1428",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:1269",
+      "Zombies": "raw/maps/_zombiemode.gsc:3519"
+    },
+    "common_scripts\\utility::getstructarray": {
+      "Single player": "raw/maps/ber1_event1.gsc:2023",
+      "Multiplayer": "raw/maps/mp/_elevator.gsc:228",
+      "Zombies": "raw/maps/_zombiemode.gsc:1339"
+    },
+    "common_scripts\\utility::vectorscale": {
+      "Single player": "raw/maps/ber2_event1.gsc:2992",
+      "Multiplayer": "raw/maps/mp/_art.gsc:571",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:3153"
+    },
+    "common_scripts\\utility::trigger_off": {
+      "Single player": "raw/maps/ber3_event_steps.gsc:48",
+      "Zombies": "raw/maps/_zombiemode_blockers_new.gsc:263"
+    },
+    "common_scripts\\utility::trigger_on": {
+      "Single player": "raw/maps/ber3_event_steps.gsc:1359",
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:818"
+    },
+    "maps\\_utility::get_players": {
+      "Single player": "raw/maps/ber1.gsc:65",
+      "Zombies": "raw/maps/_zombiemode.gsc:196"
+    },
+    "maps\\_utility::is_coop": {
+      "Single player": "raw/maps/ber3b.gsc:984",
+      "Zombies": "raw/maps/_zombiemode.gsc:2725"
+    },
+    "maps\\_utility::getclosest": {
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:526"
+    },
+    "maps\\_utility::getstruct": {
+      "Single player": "raw/maps/ber1_anim.gsc:576",
+      "Zombies": "raw/maps/_zombiemode.gsc:3348"
+    },
+    "maps\\_utility::random": {
+      "Single player": "raw/maps/ber2_event1.gsc:3145",
+      "Zombies": "raw/maps/_zombiemode.gsc:274"
+    },
+    "maps\\_utility::array_randomize": {
+      "Single player": "raw/maps/ber1_event1.gsc:2348",
+      "Zombies": "raw/maps/_zombiemode.gsc:3319"
+    },
+    "maps\\_utility::array_remove": {
+      "Single player": "raw/maps/ber2.gsc:325",
+      "Zombies": "raw/maps/_zombiemode.gsc:276"
+    },
+    "maps\\_utility::array_add": {
+      "Single player": "raw/maps/ber2_util.gsc:206",
+      "Zombies": "raw/maps/_zombiemode_cymbal_monkey.gsc:219"
+    },
+    "maps\\_utility::array_remove_index": {
+      "Zombies": "raw/maps/_zombiemode_utility.gsc:632"
+    },
+    "maps\\_utility::array_check_for_dupes": {
+      "Single player": "raw/maps/see2.gsc:952",
+      "Zombies": "raw/maps/_zombiemode_cymbal_monkey.gsc:215"
+    },
+    "maps\\_utility::array_combine": {
+      "Single player": "raw/maps/ber1_event1.gsc:3261",
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:944"
+    },
+    "maps\\_utility::vector_multiply": {
+      "Single player": "raw/maps/ber2_fx.gsc:577",
+      "Zombies": "raw/maps/_zombiemode.gsc:2839"
+    },
+    "maps\\_utility::waittill_notify_or_timeout": {
+      "Single player": "raw/maps/ber1_event1.gsc:2988",
+      "Zombies": "raw/maps/_zombiemode_blockers_new.gsc:962"
+    },
+    "maps\\_utility::set_all_players_visionset": {
+      "Zombies": "raw/maps/_zombiemode.gsc:3247"
+    },
+    "maps\\_zombiemode_utility::create_simple_hud": {
+      "Zombies": "raw/maps/_zombiemode_perks.gsc:873"
+    },
+    "maps\\_zombiemode_utility::destroy_hud": {
+      "Zombies": "raw/maps/_zombiemode.gsc:1910"
+    },
+    "maps\\_zombiemode_utility::get_enemy_count": {
+      "Zombies": "raw/maps/_zombiemode.gsc:1551"
+    },
+    "maps\\_zombiemode_utility::is_player_valid": {
+      "Zombies": "raw/maps/_zombiemode.gsc:1346"
+    },
+    "maps\\_zombiemode_utility::get_closest_valid_player": {
+      "Zombies": "raw/maps/_zombiemode_asylum.gsc:946"
+    },
+    "maps\\_zombiemode_utility::in_revive_trigger": {
+      "Zombies": "raw/maps/_zombiemode_betty.gsc:36"
+    },
+    "maps\\_zombiemode_utility::round_up_to_ten": {
+      "Zombies": "raw/maps/_zombiemode_score.gsc:65"
+    },
+    "maps\\_zombiemode_utility::enemy_is_dog": {
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:325"
+    },
+    "maps\\_zombiemode_utility::all_chunks_intact": {
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:552"
+    },
+    "maps\\_zombiemode_utility::all_chunks_destroyed": {
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:835"
+    },
+    "maps\\_zombiemode_utility::get_random_destroyed_chunk": {
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:677"
+    },
+    "maps\\_zombiemode_utility::check_point_in_playable_area": {
+      "Zombies": "raw/maps/_zombiemode_cymbal_monkey.gsc:88"
+    },
+    "maps\\_zombiemode_utility::disable_trigger": {
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:843"
+    },
+    "maps\\_zombiemode_utility::enable_trigger": {
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:690"
+    },
+    "maps\\_zombiemode_utility::add_zombie_hint": {
+      "Zombies": "raw/maps/_zombiemode.gsc:403"
+    },
+    "maps\\_zombiemode_utility::set_hint_string": {
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:119"
+    },
+    "maps\\_zombiemode_utility::add_sound": {
+      "Zombies": "raw/maps/_zombiemode.gsc:461"
+    },
+    "maps\\_zombiemode_utility::play_sound_at_pos": {
+      "Zombies": "raw/maps/_zombiemode_betty.gsc:49"
+    },
+    "maps\\_zombiemode_utility::play_sound_on_ent": {
+      "Zombies": "raw/maps/_zombiemode.gsc:2507"
+    },
+    "common_scripts\\utility::array_thread": {
+      "Single player": "raw/maps/ber1.gsc:383",
+      "Multiplayer": "raw/maps/mp/_destructible.gsc:45",
+      "Zombies": "raw/maps/_zombiemode.gsc:2066"
+    },
+    "common_scripts\\utility::waittill_any": {
+      "Single player": "raw/maps/ber3b_event_foyer.gsc:237",
+      "Multiplayer": "raw/maps/mp/gametypes/_squad.gsc:94",
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:779"
+    },
+    "common_scripts\\utility::waittill_any_return": {
+      "Zombies": "raw/maps/_zombiemode_tesla.gsc:448"
+    },
+    "common_scripts\\utility::randomvector": {},
+    "common_scripts\\utility::sign": {
+      "Multiplayer": "raw/maps/mp/animscripts/shared.gsc:222"
+    },
+    "common_scripts\\utility::cointoss": {},
+    "common_scripts\\utility::waittill_multiple": {
+      "Single player": "raw/maps/hol1.gsc:1742"
+    },
+    "common_scripts\\utility::waittill_multiple_ents": {
+      "Single player": "raw/maps/rhi2_event_sweep.gsc:496"
+    },
+    "common_scripts\\utility::flag_waitopen": {
+      "Single player": "raw/maps/see2_sound.gsc:139",
+      "Multiplayer": "raw/maps/mp/_createfx.gsc:1283"
+    },
+    "common_scripts\\utility::remove_undefined_from_array": {},
+    "common_scripts\\utility::is_mature": {
+      "Single player": "raw/maps/ber2_event1.gsc:510",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:1494"
+    },
+    "common_scripts\\utility::is_german_build": {
+      "Single player": "raw/maps/ber1.gsc:211",
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:1328"
+    },
+    "maps\\_utility::ent_flag_init": {
+      "Single player": "raw/maps/mak.gsc:648"
+    },
+    "maps\\_utility::ent_flag": {},
+    "maps\\_utility::ent_flag_set": {
+      "Single player": "raw/maps/mak.gsc:4525"
+    },
+    "maps\\_utility::ent_flag_clear": {},
+    "maps\\_utility::ent_flag_wait": {
+      "Single player": "raw/maps/mak.gsc:4789"
+    },
+    "maps\\_utility::player_flag_init": {},
+    "maps\\_utility::player_flag": {},
+    "maps\\_utility::player_flag_set": {
+      "Single player": "raw/maps/mak_anim.gsc:2063"
+    },
+    "maps\\_utility::player_flag_clear": {},
+    "maps\\_utility::player_flag_wait": {},
+    "maps\\_utility::ent_flag_waitopen": {},
+    "maps\\_utility::flag_wait_either": {
+      "Single player": "raw/maps/ber1_tankride.gsc:545"
+    },
+    "maps\\_utility::flag_wait_all": {
+      "Single player": "raw/maps/ber1_tankride.gsc:755"
+    },
+    "maps\\_utility::flag_wait_or_timeout": {
+      "Single player": "raw/maps/ber1_event2.gsc:582"
+    },
+    "maps\\_utility::getfarthest": {
+      "Single player": "raw/maps/mak.gsc:5280"
+    },
+    "maps\\_utility::get_closest_living": {
+      "Single player": "raw/maps/oki3_util.gsc:2182"
+    },
+    "maps\\_utility::get_closest_exclude": {
+      "Single player": "raw/maps/pel2_airfield.gsc:3286"
+    },
+    "maps\\_utility::array_reverse": {},
+    "maps\\_utility::flat_angle": {},
+    "maps\\_utility::flat_origin": {},
+    "maps\\_utility::get_links": {},
+    "maps\\_utility::get_linked_ents": {},
+    "maps\\_utility::array_notify": {},
+    "maps\\_utility::array_insert": {
+      "Zombies": "raw/maps/payload_zombiemode.gsc:1926"
+    },
+    "maps\\_utility::array_removeundefined": {
+      "Single player": "raw/maps/mak.gsc:3446"
+    },
+    "maps\\_utility::groundpos": {
+      "Single player": "raw/maps/ber1_util.gsc:293",
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:530"
+    },
+    "maps\\_utility::playergroundpos": {},
+    "maps\\_utility::is_in_array": {
+      "Single player": "raw/maps/ber1_event1.gsc:392"
+    },
+    "maps\\_utility::get_host": {
+      "Single player": "raw/maps/ber3_event_intro.gsc:286"
+    },
+    "maps\\_utility::any_player_istouching": {
+      "Single player": "raw/maps/hol3.gsc:551"
+    },
+    "maps\\_utility::get_player_touching": {
+      "Single player": "raw/maps/pel2.gsc:4222"
+    },
+    "maps\\_utility::get_closest_player": {
+      "Single player": "raw/maps/ber2_event1.gsc:2114"
+    },
+    "maps\\_utility::get_random_player": {
+      "Single player": "raw/maps/see2_grave.gsc:111"
+    },
+    "maps\\_utility::freezecontrols_all": {
+      "Single player": "raw/maps/mak.gsc:727"
+    },
+    "maps\\_utility::hide_all_player_models": {
+      "Single player": "raw/maps/ber3_event_intro.gsc:344"
+    },
+    "maps\\_utility::show_all_player_models": {
+      "Single player": "raw/maps/mak_anim.gsc:1382"
+    },
+    "maps\\_utility::wait_for_first_player": {
+      "Single player": "raw/maps/ber1_geo.gsc:13"
+    },
+    "maps\\_utility::wait_for_all_players": {
+      "Zombies": "raw/maps/nazi_zombie_factory_teleporter.gsc:25"
+    },
+    "maps\\_utility::findboxcenter": {},
+    "maps\\_utility::expandmins": {},
+    "maps\\_utility::expandmaxs": {},
+    "maps\\_utility::getaiarraytouchingvolume": {
+      "Single player": "raw/maps/ber1_event1.gsc:1428"
+    },
+    "maps\\_utility::wait_network_frame": {
+      "Single player": "raw/maps/ber1_event1.gsc:66",
+      "Zombies": "raw/maps/_zombiemode.gsc:1605"
+    },
+    "maps\\_utility::get_ai_group_count": {
+      "Single player": "raw/maps/ber1_event1.gsc:704"
+    },
+    "maps\\_utility::get_living_ai_array": {
+      "Single player": "raw/maps/see2.gsc:2424"
+    },
+    "maps\\_utility::play_sound_on_entity": {
+      "Single player": "raw/maps/ber3b_event_roof.gsc:1616",
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:472"
+    },
+    "maps\\_utility::play_sound_in_space": {
+      "Single player": "raw/maps/ber2_event1.gsc:835"
+    },
+    "maps\\_utility::stop_loop_sound_on_entity": {},
+    "maps\\_utility::spawn_failed": {
+      "Single player": "raw/maps/ber1_melee.gsc:48",
+      "Zombies": "raw/maps/_zombiemode_utility.gsc:48"
+    },
+    "maps\\_utility::script_delay": {
+      "Single player": "raw/maps/credits.gsc:293",
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:433"
+    },
+    "maps\\_utility::script_wait": {
+      "Single player": "raw/maps/credits.gsc:299"
+    },
+    "maps\\_utility::enable_pain": {
+      "Single player": "raw/maps/ber3_event_steps.gsc:1286"
+    },
+    "maps\\_utility::disable_pain": {
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:651"
+    },
+    "maps\\_utility_code::linetime_proc": {},
+    "maps\\_utility_code::wait_until_done_speaking": {},
+    "maps\\_utility_code::wait_for_trigger": {},
+    "maps\\_utility_code::ent_waits_for_level_notify": {},
+    "maps\\_utility_code::ent_waits_for_trigger": {},
+    "maps\\_utility_code::ent_times_out": {},
+    "maps\\_utility_code::structarray_swap": {},
+    "maps\\_zombiemode_utility::get_destroyed_chunks": {
+      "Zombies": "raw/maps/_zombiemode_utility.gsc:908"
+    },
+    "maps\\_zombiemode_utility::get_non_destroyed_chunks": {
+      "Zombies": "raw/maps/_zombiemode_utility.gsc:880"
+    },
+    "maps\\_zombiemode_utility::get_closest_non_destroyed_chunk": {
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:676"
+    },
+    "maps\\_zombiemode_utility::get_closest_2d": {
+      "Zombies": "raw/maps/_zombiemode_utility.gsc:898"
+    },
+    "maps\\_zombiemode_utility::array_validate": {
+      "Zombies": "raw/maps/_zombiemode_spawner.gsc:1871"
+    },
+    "maps\\_zombiemode_utility::spawn_zombie": {
+      "Zombies": "raw/maps/_zombiemode.gsc:1613"
+    },
+    "maps\\_zombiemode_utility::add_spawner": {
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:958"
+    },
+    "maps\\_zombiemode_utility::add_to_spectate_list": {
+      "Zombies": "raw/maps/_zombiemode.gsc:1025"
+    },
+    "maps\\_zombiemode_utility::remove_from_spectate_list": {
+      "Zombies": "raw/maps/_zombiemode.gsc:1006"
+    },
+    "maps\\_zombiemode_utility::get_zombie_hint": {
+      "Zombies": "raw/maps/_zombiemode_utility.gsc:1138"
+    },
+    "maps\\_zombiemode_utility::set_zombie_var": {
+      "Zombies": "raw/maps/_zombiemode.gsc:511"
+    },
+    "maps\\_zombiemode_utility::play_sound_2d": {
+      "Zombies": "raw/maps/_zombiemode.gsc:1990"
+    },
+    "maps\\_zombiemode_utility::include_weapon": {
+      "Zombies": "raw/maps/nazi_zombie_factory.gsc:454"
+    },
+    "maps\\_zombiemode_utility::include_powerup": {
+      "Zombies": "raw/maps/nazi_zombie_factory.gsc:607"
+    },
+    "maps\\_zombiemode_utility::is_magic_bullet_shield_enabled": {
+      "Zombies": "raw/maps/_zombiemode_dogs.gsc:326"
+    },
+    "maps\\mp\\_utility::getotherteam": {
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:313"
+    },
+    "maps\\mp\\_utility::get_players": {
+      "Multiplayer": "raw/maps/mp/_art.gsc:562"
+    },
+    "maps\\mp\\_utility::printonteam": {
+      "Multiplayer": "raw/maps/mp/gametypes/koth.gsc:513"
+    },
+    "maps\\mp\\_utility::printboldonteam": {
+      "Multiplayer": "raw/maps/mp/gametypes/sab.gsc:649"
+    },
+    "maps\\mp\\_utility::printonteamarg": {
+      "Multiplayer": "raw/maps/mp/gametypes/koth.gsc:512"
+    },
+    "maps\\mp\\_utility::printboldonteamarg": {
+      "Multiplayer": "raw/maps/mp/gametypes/sab.gsc:648"
+    },
+    "maps\\mp\\_utility::get_player_height": {
+      "Multiplayer": "raw/maps/mp/gametypes/_dev.gsc:590"
+    },
+    "maps\\mp\\_utility::get_all_alive_players_s": {
+      "Multiplayer": "raw/maps/mp/_vehicles.gsc:1619"
+    },
+    "maps\\mp\\_utility::dvarintvalue": {
+      "Multiplayer": "raw/maps/mp/gametypes/ctf.gsc:375"
+    },
+    "maps\\mp\\_utility::dvarfloatvalue": {
+      "Multiplayer": "raw/maps/mp/gametypes/ctf.gsc:374"
+    },
+    "maps\\mp\\_utility::getclosest": {
+      "Multiplayer": "raw/maps/mp/_dogs.gsc:873"
+    },
+    "maps\\mp\\_utility::random": {
+      "Multiplayer": "raw/maps/mp/animscripts/dog_combat.gsc:32"
+    },
+    "maps\\mp\\_utility::playsoundonplayers": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:1672"
+    },
+    "maps\\mp\\_utility::vector_scale": {
+      "Multiplayer": "raw/maps/mp/_ac130.gsc:11"
+    },
+    "maps\\mp\\_utility::triggeroff": {
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:2123"
+    },
+    "maps\\mp\\_utility::triggeron": {
+      "Multiplayer": "raw/maps/mp/gametypes/_gameobjects.gsc:2138"
+    },
+    "maps\\mp\\_utility::clearlowermessage": {
+      "Multiplayer": "raw/maps/mp/gametypes/_globallogic.gsc:4099"
+    },
+    "maps\\_utility::trigger_wait": {
+      "Single player": "raw/maps/ber1_asylum.gsc:102"
+    },
+    "maps\\_utility::set_flag_on_trigger": {
+      "Single player": "raw/maps/hol3_street.gsc:658"
+    },
+    "maps\\_utility::set_forcegoal": {},
+    "maps\\_utility::unset_forcegoal": {},
+    "maps\\_utility::battlechatter_off": {
+      "Single player": "raw/maps/ber2_event1.gsc:217"
+    },
+    "maps\\_utility::battlechatter_on": {
+      "Single player": "raw/maps/ber2_event1.gsc:1488"
+    },
+    "maps\\_utility::draw_line_for_time": {},
+    "maps\\_utility::add_to_array": {
+      "Single player": "raw/maps/ber3.gsc:608",
+      "Zombies": "raw/maps/_zombiemode_zone_manager.gsc:103"
+    },
+    "maps\\_utility::get_living_ai": {
+      "Single player": "raw/maps/pel1.gsc:3741"
+    },
+    "maps\\_utility::is_hero": {
+      "Single player": "raw/maps/mak.gsc:3064"
+    },
+    "maps\\_utility::make_hero": {
+      "Single player": "raw/maps/mak.gsc:527"
+    },
+    "maps\\_utility::unmake_hero": {},
+    "maps\\_utility::ignore_triggers": {
+      "Single player": "raw/maps/ber2_event1.gsc:1108",
+      "Zombies": "raw/maps/_zombiemode_bowie.gsc:40"
+    },
+    "maps\\_utility::isspawner": {
+      "Single player": "raw/maps/pel1.gsc:5738"
+    },
+    "maps\\_utility::set_goal_node": {},
+    "maps\\_utility::set_goal_pos": {},
+    "maps\\_utility::getfx": {},
+    "maps\\_utility::getanim": {},
+    "maps\\_utility::clear_run_anim": {
+      "Single player": "raw/maps/ber2_event1.gsc:446"
+    },
+    "maps\\_utility::waittill_either": {
+      "Single player": "raw/maps/ber2_util.gsc:301",
+      "Zombies": "raw/maps/_zombiemode_blockers_new.gsc:277"
+    },
+    "maps\\_utility::array_delete": {
+      "Single player": "raw/maps/rhi3.gsc:966"
+    },
+    "maps\\_utility::enable_trigger_with_noteworthy": {
+      "Single player": "raw/maps/ber2_event1.gsc:4390"
+    },
+    "maps\\_utility::disable_trigger_with_noteworthy": {
+      "Single player": "raw/maps/ber2.gsc:56"
+    },
+    "maps\\_utility::struct_arrayspawn": {},
+    "maps\\_utility::structarray_add": {
+      "Single player": "raw/maps/ber1_event1.gsc:3697"
+    },
+    "maps\\_utility_code::waitspread_insert": {},
+    "maps\\_zombiemode_utility::debug_print": {
+      "Zombies": "raw/maps/_zombiemode.gsc:2971"
+    },
+    "maps\\_zombiemode_utility::do_player_vo": {
+      "Zombies": "raw/maps/_zombiemode.gsc:1807"
+    },
+    "maps\\_zombiemode_utility::fake_physicslaunch": {
+      "Zombies": "raw/maps/_zombiemode_blockers.gsc:807"
+    },
+    "maps\\mp\\_utility::setlowermessage": {
+      "Multiplayer": "raw/maps/mp/_laststand.gsc:212"
+    },
+    "maps\\mp\\_utility::getstruct": {
+      "Multiplayer": "raw/maps/mp/_elevator.gsc:328"
+    },
+    "maps\\mp\\_utility::array_combine": {
+      "Multiplayer": "raw/maps/mp/_elevator.gsc:229"
+    },
+    "maps\\mp\\_utility::array_remove": {
+      "Multiplayer": "raw/maps/mp/_interactive_objects.gsc:452"
+    },
+    "maps\\mp\\_utility::spawn_array_struct": {
+      "Multiplayer": "raw/maps/mp/_geometry.gsc:629"
+    }
+  }
+}

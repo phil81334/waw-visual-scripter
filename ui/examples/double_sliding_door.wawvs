@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "filename": "double_sliding_door",
+  "title": "Double sliding doors",
+  "notes": "Use a dedicated trigger_use brush where the player can reach it. This starter removes that trigger after its first use, so the use prompt disappears. Name it split_use.\nMake separate script_brushmodel panels named split_left and split_right, meeting in the middle when closed. Place a script_origin named split_left_open in the left wall pocket and split_right_open in the right pocket. Give each moving brush its own centred origin brush. Put each destination at the final position of that origin, at exactly the same height as it starts. Leave a pocket deep enough for the whole leaf to clear the opening. Both Move to rows start immediately on the same use.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "split_left",
+        "as": "left_panel"
+      }
+    },
+    {
+      "id": "find-2",
+      "type": "find",
+      "values": {
+        "target": "split_right",
+        "as": "right_panel"
+      }
+    },
+    {
+      "id": "find-3",
+      "type": "find",
+      "values": {
+        "target": "split_left_open",
+        "as": "left_pocket"
+      }
+    },
+    {
+      "id": "find-4",
+      "type": "find",
+      "values": {
+        "target": "split_right_open",
+        "as": "right_pocket"
+      }
+    },
+    {
+      "id": "find-5",
+      "type": "find",
+      "values": {
+        "target": "split_use",
+        "as": "use_trigger"
+      }
+    },
+    {
+      "id": "trigger-6",
+      "type": "trigger",
+      "values": {
+        "entity": "use_trigger",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-7",
+      "type": "remove",
+      "values": {
+        "entity": "use_trigger"
+      }
+    },
+    {
+      "id": "move-8",
+      "type": "move",
+      "values": {
+        "entity": "left_panel",
+        "to": "left_pocket",
+        "seconds": "1.5"
+      }
+    },
+    {
+      "id": "move-9",
+      "type": "move",
+      "values": {
+        "entity": "right_panel",
+        "to": "right_pocket",
+        "seconds": "1.5"
+      }
+    }
+  ]
+}

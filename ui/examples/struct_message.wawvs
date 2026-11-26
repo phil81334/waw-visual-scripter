@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "filename": "struct_message",
+  "title": "Store and read a struct field",
+  "notes": "No Radiant setup is required. Change the Value in Set struct field. When the behaviour runs, all players see the message read back from settings.message.",
+  "steps": [
+    {
+      "id": "settings",
+      "type": "createStruct",
+      "values": {
+        "as": "settings"
+      }
+    },
+    {
+      "id": "write",
+      "type": "setField",
+      "values": {
+        "record": "settings",
+        "member": "message",
+        "format": "Text",
+        "value": "Station online"
+      }
+    },
+    {
+      "id": "read",
+      "type": "readField",
+      "values": {
+        "record": "settings",
+        "member": "message",
+        "as": "greeting"
+      }
+    },
+    {
+      "id": "display",
+      "type": "showValue",
+      "values": {
+        "value": "greeting"
+      }
+    }
+  ]
+}

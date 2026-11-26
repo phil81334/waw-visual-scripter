@@ -1,0 +1,157 @@
+# WaW Visual Scripter
+
+Build behaviours for World at War single player, multiplayer and Zombies. Assemble blocks, see the GSC change as you work, then export one commented script for your map. Made by [phil81334](https://github.com/phil81334) with JavaScript, Rust and Tauri.
+
+WaW Visual Scripter is not affiliated with Treyarch, Activision or any modding community.
+
+![A two-switch behaviour beside its generated GSC in WaW Visual Scripter](images/preview.png)
+
+**Full-size screenshots** · [Behaviours editor](images/preview.png) · [Offline scripting reference](images/reference.png)
+
+## Download and run
+
+1. On Windows x64, download **waw-visual-scripter.exe** under **Assets** on the [latest GitHub release](https://github.com/phil81334/waw-visual-scripter/releases/latest).
+2. Run it from any folder. If Windows needs the web runtime, install the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download-section).
+3. Choose a game mode and open **Starters…**, or open **Reference…** to look up a function offline. The executable includes 41 editable starters and the reference for 458 engine functions and 180 utility functions.
+
+The editor runs independently of the game and Modtools. **Save as…** writes an editable `.wawvs` behaviour. **Export .gsc** writes a script for inclusion in your mod. Follow **Map setup** to connect it to your map, then build and playtest with your normal WaW tools. The editor checks block inputs and variable references. Asset availability, Radiant targetnames and gameplay still need checking in your map.
+
+## Starter behaviours
+
+Choose a mode beside **Starters…** to see its editable examples. Doors, movement, sparks and collection examples appear in all three modes. Expand **Map setup** for the Radiant entities, targetnames and integration calls for the current document.
+
+| Mode | Starter | Stock script to compare (under `raw/maps`) |
+| --- | --- | --- |
+| Single player | [Show a mission objective and complete it on arrival](ui/examples/sp_village_objective.wawvs) | `mak.gsc` creates the objective, and `ber2b.gsc` marks an objective done. |
+| Single player | [Pause allied battle chatter during a scene](ui/examples/sp_quiet_dialogue.wawvs) | `ber2_event2.gsc` turns allied chatter off and on. |
+| Single player | [Apply a brief shellshock effect to a player](ui/examples/sp_shellshock_zone.wawvs) | `ber1b_fx.gsc` precaches the preset used in `ber1b.gsc`. |
+| Multiplayer | [Read and announce both team scores](ui/examples/mp_team_scores.wawvs) | `mp/gametypes/_globallogic.gsc` reads the Allies and Axis scores. |
+| Multiplayer | [Play a sound for one team](ui/examples/mp_team_cue.wawvs) | `mp/gametypes/koth.gsc` sends different cues to opposing teams. |
+| Multiplayer | [Reserve a use trigger for one team](ui/examples/mp_team_switch.wawvs) | `mp/gametypes/_gameobjects.gsc` assigns use triggers to Allies or Axis. |
+
+**New** uses the current mode. Saving a behaviour or restoring a draft remembers its mode. Older documents open as Zombies. Changing modes keeps your blocks and field values so you can adapt them. Replace any mode-specific assets and remove blocks flagged as unavailable before exporting.
+
+**Reference…** opens an offline handbook. Search for a function such as `giveWeapon`, or try a mapper question such as “how do I open a door?” Choose **Starters** to read the setup and generated GSC while keeping your current document open. **Open in Behaviours** loads the example for editing.
+
+Each function entry shows who calls it, its parameters and result, a short GSC example and the file and line where the World at War mod tools use that call form. Variables such as `player`, `marker` and `weapon_id` stand for values supplied by your map. Use assets included in your WaW mod.
+
+Choose **Engine functions** for built-in calls such as `GetPlayers()` or **Utility functions** for helpers defined in the stock GSC scripts. Search by name or paste a qualified name such as `maps\mp\_utility::printOnTeam`. Each utility entry cites its definition and a caller. Where scripts define helpers with the same name, the results show the module path.
+
+The reference opens in the behaviour’s mode. Its mode filter applies to **Engine functions**, **Utility functions** and **Starters**. A function shows a stock call site for the selected mode. A shared starter previews and opens with that mode’s setup. **All modes** also includes helpers whose only indexed callers are shared scripts.
+
+| Starter | What to try |
+| --- | --- |
+| [Single hinged door](ui/examples/hinged_door.wawvs) | Link a brushmodel to a hinge origin. Reverse the yaw angle to swing the other way. |
+| [Double hinged doors](ui/examples/double_hinged_door.wawvs) | Rotate two outside hinges in opposite directions on the same use. |
+| [Single sliding door](ui/examples/sliding_door.wawvs) | Move the destination marker into the left or right pocket to choose the opening direction. |
+| [Double sliding doors](ui/examples/double_sliding_door.wawvs) | Send both panels into their wall pockets together. |
+| [Move an object](ui/examples/move_object.wawvs) | Change the travel time between a mover and its destination. |
+| [Power-on sound](ui/examples/power_chime.wawvs) | Play a sound at a speaker when the Zombies power flag is set. |
+| [Sparks on use](ui/examples/switch_sparks.wawvs) | Precache an effect and play a burst at an emitter when the switch is used. |
+| [Two-switch puzzle](ui/examples/two_switches.wawvs) | Listen for two switches independently and remember each activation using a flag. |
+| [Escalator](ui/examples/escalator.wawvs) | Move an array of brushmodels around a closed path. |
+
+### Player inventory, Zombies and spawning
+
+| Mapper question | Starter |
+| --- | --- |
+| How do I give, switch or remove one gun? | [Give a weapon](ui/examples/give_carbine.wawvs), [switch to an owned sidearm](ui/examples/switch_sidearm.wawvs), [take a weapon](ui/examples/take_carbine.wawvs) |
+| How do I change offhand inventory? | [Give two stick grenades](ui/examples/give_grenades.wawvs), [remove a Molotov](ui/examples/take_equipment.wawvs) |
+| How do I give the starting co-op group a list of weapons? | [Starting weapon list](ui/examples/starting_weapon_list.wawvs) |
+| How do I reward one randomly chosen player and announce who got it? | [Give one random player a weapon](ui/examples/random_player_weapon.wawvs) waits for the starting loadout, gives the weapon and tells everyone the winner’s name and weapon ID. Change the ID in **Give weapon** or the wording in **Show message**. |
+| How do I show everyone the host’s name? | [Show the host’s name](ui/examples/host_name.wawvs) uses the stock co-op host lookup and reads the player's display name. |
+| How do I grant a perk or a team power-up? | [Give Speed Cola](ui/examples/grant_perk.wawvs), [activate Max Ammo](ui/examples/max_ammo.wawvs) |
+| How do I change box eligibility or set up a wall buy? | [Limit a mystery-box reward](ui/examples/box_weapon_limit.wawvs), [start a stock wall purchase](ui/examples/stock_wall_buy.wawvs) |
+| How do I get names from a string-keyed table? | [Pick a registered weapon](ui/examples/registry_reward.wawvs) |
+| How do I spawn an object at a random location or move it using an origin? | [Choose one of five markers](ui/examples/random_prop.wawvs), [spawn a moving anchor](ui/examples/spawn_anchor.wawvs) |
+| How do I attach an effect to a player model? | [Play FX on a tag](ui/examples/player_tag_fx.wawvs) |
+
+**Create weapon list** takes comma-separated IDs. **For each** and **Pick random item** keep track of whether a list holds entities or weapon names. In a Weapon field, choose a suggestion such as `$reward` to use the value produced by an earlier block. Literal weapon IDs and listed weapons that need precaching appear in the generated `init()`.
+
+### Structs and string-keyed arrays
+
+Open either example under **Starters… → Collections**. Both work without Radiant entities or precaching.
+
+- [Store and read a struct field](ui/examples/struct_message.wawvs) creates `settings`, writes `Station online` into its `message` field, reads it back as `greeting` and displays it to the players. Change **Type** to **Number** and **Value** to `42` to see how the generated assignment changes.
+- [Look up messages by room name](ui/examples/room_messages.wawvs) stores two messages under `lobby` and `workshop`. **Get array keys** supplies a list for **For each**. Inside the loop, **Read keyed entry** uses `$room` to look up the current message. Add a third entry above **Get array keys** to include another room.
+
+Each write accepts **Text**, **Number** or **Variable**. Choose **Variable** to reuse a value read by an earlier block. In a **Key** box, enter a literal room name, choose `$room` to use a variable, or type `$$` for a literal leading dollar sign. Writing the same field or key replaces its value. A read of a missing field or key logs a message and ends that sequence.
+
+## Author a behaviour
+
+1. Choose **New** or **Open…** to open a saved `.wawvs` document. Edit the behaviour title and the script filename at the top.
+2. Click a block in the library to insert it. Click an existing row to insert after it, or **+ Add nested step** to insert inside a sequence, condition or loop. Use the arrows to reorder siblings. Undo and redo are beside **Behaviours**.
+3. Use **Find entity** for a unique Radiant targetname or **Find entities** for a group. The **As** field names the result for later rows. Entity, array and path fields suggest names available at that point in the sequence.
+4. Select a row to highlight its generated code. Warnings explain missing values or references. You can save an unfinished document and come back to it.
+5. **Save as…** writes the editable document. **Export .gsc** writes the script. Expand **Map setup** for the integration calls or to edit the Radiant notes included at the top of the export. The editor also remembers the last working draft on this computer.
+
+In the Windows app, **Open…**, **Save as…** and **Export .gsc** use the built-in file picker. Browse from a drive or paste a folder path and press Enter. Double-click a behaviour to open it. The picker remembers the last behaviour folder and GSC export folder separately. Saving over an existing file asks for confirmation.
+
+Drag the top edge of the open **Map setup** panel to make room for notes. With the divider focused, use the up and down arrows to adjust its height. Double-click to restore its default height.
+
+### Connect an exported script to your map
+
+The GSC header and **Map setup** show two stages. Call the generated `init()` once during precaching when the behaviour uses assets that require it. Call its `main()` once after startup. The behaviour starts its own thread.
+
+| Mode | Map script | Pre-cache | Post-startup |
+| --- | --- | --- | --- |
+| Single player | `maps\<mapname>.gsc` | With the mission precaches before `maps\_load::main()`, as in `ber1.gsc`. | After that loader, once any mission entities the behaviour needs exist. |
+| Multiplayer | `maps\mp\<mapname>.gsc` | With the map precaches before `maps\mp\_load::main()`, as in `mp_castle.gsc`. | After that loader in the map's `main()`. |
+| Zombies | `maps\<mapname>.gsc` | In the map's precache callback, named `preCacheMyFX` in the UGX template. | After `maps\_zombiemode::main()` in the map script. |
+
+## Escalator example
+
+[Openable behaviour document](ui/examples/escalator.wawvs)
+
+- Keep the sloping support as ordinary world geometry. Make each moving tread a separate `script_brushmodel` with the same targetname, `escalator_step`. Give each tread its own origin brush centred on that tread so its script origin matches its placement.
+- Place two `script_origin` entities at the centres of the semicircular turns. Name one `escalator_lower` and the other `escalator_upper`. They must have different origins. The vector between them defines the slope.
+- The example uses a turn radius of 24 world units. Arrange tread origins along two parallel runs 48 units apart and around the semicircular ends. Offset the runs perpendicular to the slope. Give the treads the angles you want them to keep. The route passes through their origins.
+- Open **Starters… → Escalator**. **For each → Together** starts one worker per tread. **Follow path** projects each tread’s starting origin onto the route, then moves it around both straight runs and rounded turns. The example speed is 48 world units per second. Treads with coincident origins start together. Placing them close to the intended path avoids a visible correction at startup.
+- Export `escalator.gsc` to the folder shown in **Map setup**, include it in your mod build and use the post-startup call shown for your mode. This example uses no precache assets.
+
+**Wait for flag** uses the installed `common_scripts\utility` functions. For a co-op behaviour that needs every starting player, place **Wait for flag → all_players_connected** before **Get players**. Use **electricity_on** when power is a prerequisite. The escalator depends on neither.
+
+## Maintain the scripting reference
+
+The reference uses original descriptions and examples. Candidate names come from **CODSCRIPT → Script Commands** in the WaW mod tools’ `bin/wordfile.txt`. Before publishing an entry, check its meaning, receiver and arguments against a call in the stock WaW GSC files. File and line references use the stock mod tools through version 1.4. Some functions have additional call forms, and some examples come from multiplayer scripts.
+
+To check or extend coverage, edit `ui/reference/functions.json` and run `python tools/audit_reference.py <WaW-mod-tools-directory>`. The audit checks the receiver and argument count in each example, finds a matching stock call and rebuilds the bundled file-and-line index. To review a new function, add `--inventory candidates.csv`. The CSV includes observed argument counts and sample locations for each name, flags possible script-defined functions and identifies names for which the scan found no direct call. Read the surrounding GSC to establish the meaning of the arguments and how the caller uses the result.
+
+For utility entries, edit `ui/reference/utilities.json` and run the same audit against the stock tools. It checks the declaration, qualified example and cited caller, and rebuilds the per-mode citations. Published line numbers refer to the stock scripts. Modified mod-tool installations can shift them, so use the qualified name to find a definition in a patched copy.
+
+For background, see the [UGX scripting reference](https://www.ugx-mods.com/script/), [Zeroy’s WaW scripting basics](https://wiki.zeroy.com/index.php?title=Call_of_Duty_5:_Scripting_Basics) and [WaW reference index](https://wiki.zeroy.com/index.php?title=Call_of_Duty_5:_Scripting_Reference).
+
+## Run from source
+
+Download the source ZIP from the release, extract it, and open the folder containing `package.json`. For a Windows x64 build, install [Node.js LTS with npm](https://nodejs.org/en/download), [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with **Desktop development with C++**, MSVC and the Windows SDK, the [Rust MSVC toolchain](https://rust-lang.org/tools/install/) and the WebView2 runtime linked above. Open a fresh terminal in the extracted folder.
+
+| Command | Result |
+| --- | --- |
+| `npm ci` | Check the JavaScript lockfile. The frontend uses plain JavaScript. |
+| `npm run dev` | Compile and open the desktop app. Allow time for Cargo to download and compile dependencies on the first build. |
+| `npm run build` | Build the Windows executable and package the versioned EXE, source ZIP and checksums. An existing archived version is preserved. |
+| `py -m http.server 8080 --bind 127.0.0.1 --directory ui` | With Python installed, preview the browser UI at `http://127.0.0.1:8080/`. The browser uses uploads and downloads for files. |
+
+The compiler writes `src-tauri/target/release/waw-visual-scripter.exe` by default. The local distribution copy goes in `release/v0.1.0/`. The source ZIP and checksums go in `.local/release-artifacts/v0.1.0/`.
+
+To run the automated checks:
+
+```powershell
+cargo build --locked --release --manifest-path src-tauri/Cargo.toml
+cargo test --locked --manifest-path src-tauri/Cargo.toml
+node --test
+```
+
+With Playwright available to Node, run `node tools/verify-file-picker.cjs` to check the release executable. The test saves a behaviour, checks overwrite confirmation, then reopens the file in a fresh instance and compares the exported GSC with the original preview. Its files and WebView2 profiles stay under `.local/verification`.
+
+## Project layout
+
+| Directory | Contents |
+| --- | --- |
+| [ui/](ui/) | Behaviours editor, block library, GSC generator and file picker |
+| [ui/examples/](ui/examples/) | Editable starter behaviours |
+| [ui/reference/](ui/reference/) | Offline function entries and stock script citations |
+| [src-tauri/](src-tauri/) | Windows host, file operations and Cargo lockfile |
+| [test/](test/) and [tools/](tools/) | Compiler and reference tests, research tools, packaging and executable verification |
+
+Application code is GPL-3.0-only. [Licence](LICENCE) · [Credits and third-party notices](ATTRIBUTION.md)

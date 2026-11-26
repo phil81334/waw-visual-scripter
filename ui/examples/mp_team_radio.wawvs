@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "mode": "Multiplayer",
+  "filename": "mp_team_radio",
+  "title": "Send a team radio message",
+  "notes": "Use a team-based gametype such as Team Deathmatch. Place a dedicated trigger_use named team_radio_use. The first player to use the radio sends the message to their own team. Edit the message in the final block.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "team_radio_use",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-3",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    },
+    {
+      "id": "teamMessage-4",
+      "type": "teamMessage",
+      "values": {
+        "player": "player",
+        "message": "Route secured"
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "filename": "escalator",
+  "title": "Escalator",
+  "notes": "Give every moving step the targetname escalator_step and make it a script_brushmodel with its own origin brush centred on the step. The sloping support stays a world brush. Place two script_origin entities named escalator_lower and escalator_upper at the centres of the two U-turns. Place the steps around both runs and ends using their origins as guides. Turn radius is measured perpendicular to the slope. Each step starts nearest its own placed origin and keeps its Radiant angles.",
+  "steps": [
+    {
+      "id": "steps",
+      "type": "findAll",
+      "values": {
+        "target": "escalator_step",
+        "as": "steps"
+      }
+    },
+    {
+      "id": "bottom",
+      "type": "find",
+      "values": {
+        "target": "escalator_lower",
+        "as": "lower"
+      }
+    },
+    {
+      "id": "top",
+      "type": "find",
+      "values": {
+        "target": "escalator_upper",
+        "as": "upper"
+      }
+    },
+    {
+      "id": "path",
+      "type": "loopPath",
+      "values": {
+        "from": "lower",
+        "to": "upper",
+        "radius": "24",
+        "as": "route"
+      }
+    },
+    {
+      "id": "loop",
+      "type": "each",
+      "values": {
+        "array": "steps",
+        "item": "step",
+        "mode": "Together"
+      },
+      "steps": [
+        {
+          "id": "follow",
+          "type": "follow",
+          "values": {
+            "entity": "step",
+            "path": "route",
+            "speed": "48"
+          }
+        }
+      ]
+    }
+  ]
+}

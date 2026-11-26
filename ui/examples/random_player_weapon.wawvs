@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "filename": "random_player_weapon",
+  "title": "Give one random player a weapon",
+  "notes": "No Radiant setup is needed. Set the weapon ID in Give weapon and include that weapon in your mod. Once the chosen player's loadout is ready, they receive the reward. Everyone sees the winner's name and the same weapon ID. Edit the wording in Show message. In solo play, the only connected player receives it.",
+  "steps": [
+    {
+      "id": "waitFlag",
+      "type": "waitFlag",
+      "values": {
+        "flag": "all_players_connected"
+      }
+    },
+    {
+      "id": "players",
+      "type": "players",
+      "values": {
+        "as": "players"
+      }
+    },
+    {
+      "id": "pick",
+      "type": "pick",
+      "values": {
+        "array": "players",
+        "as": "winner"
+      }
+    },
+    {
+      "id": "waitLoadout",
+      "type": "waitLoadout",
+      "values": {
+        "player": "winner"
+      }
+    },
+    {
+      "id": "give",
+      "type": "give",
+      "values": {
+        "player": "winner",
+        "weapon": "zombie_m1carbine",
+        "as": "reward"
+      }
+    },
+    {
+      "id": "playerName",
+      "type": "playerName",
+      "values": {
+        "player": "winner",
+        "as": "winner_name"
+      }
+    },
+    {
+      "id": "announcement",
+      "type": "showMessage",
+      "values": {
+        "message": "{winner_name} received {reward}."
+      }
+    }
+  ]
+}

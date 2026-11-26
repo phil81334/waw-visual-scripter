@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "mode": "Multiplayer",
+  "filename": "mp_team_switch",
+  "title": "Reserve a switch for one team",
+  "notes": "Place a dedicated trigger_use named allied_console in a team-based map. Only the selected side can use it. The first activation announces the player's name to everyone. Change Team to axis to reserve the console for the other side.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "allied_console",
+        "as": "button"
+      }
+    },
+    {
+      "id": "teamTrigger-2",
+      "type": "teamTrigger",
+      "values": {
+        "entity": "button",
+        "team": "allies"
+      }
+    },
+    {
+      "id": "trigger-3",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-4",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    },
+    {
+      "id": "playerName-5",
+      "type": "playerName",
+      "values": {
+        "player": "player",
+        "as": "operator_name"
+      }
+    },
+    {
+      "id": "showMessage-6",
+      "type": "showMessage",
+      "values": {
+        "message": "{operator_name} activated the console."
+      }
+    }
+  ]
+}

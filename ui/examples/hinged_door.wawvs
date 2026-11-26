@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "filename": "hinged_door",
+  "title": "Single hinged door",
+  "notes": "Use a dedicated trigger_use brush where the player can reach it. This starter removes that trigger after its first use, so the use prompt disappears. Name it hinge_use.\nMake the closed door a script_brushmodel named hinge_leaf. Place a script_origin named hinge_pivot at the hinge-side corner of the door, directly on the vertical hinge line. Keep the script_origin upright. Its position sets the axis of the swing. The leaf stays where you built it when linked. Reverse the sign of Degrees if the swing goes the wrong way.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "hinge_leaf",
+        "as": "leaf"
+      }
+    },
+    {
+      "id": "find-2",
+      "type": "find",
+      "values": {
+        "target": "hinge_pivot",
+        "as": "hinge"
+      }
+    },
+    {
+      "id": "find-3",
+      "type": "find",
+      "values": {
+        "target": "hinge_use",
+        "as": "use_trigger"
+      }
+    },
+    {
+      "id": "link-4",
+      "type": "link",
+      "values": {
+        "entity": "leaf",
+        "parent": "hinge"
+      }
+    },
+    {
+      "id": "trigger-5",
+      "type": "trigger",
+      "values": {
+        "entity": "use_trigger",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-6",
+      "type": "remove",
+      "values": {
+        "entity": "use_trigger"
+      }
+    },
+    {
+      "id": "yaw-7",
+      "type": "yaw",
+      "values": {
+        "entity": "hinge",
+        "degrees": "90",
+        "seconds": "1"
+      }
+    }
+  ]
+}

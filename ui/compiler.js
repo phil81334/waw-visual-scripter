@@ -1,0 +1,455 @@
+import { accepts, blocks, chatterStates, listItemType, perkIds, referenceKinds, supportsMode, teamNames } from "./blocks.js";
+import { dataReference, emitDataBlock, messageParts, validateDataField, validateMessage } from "./data-blocks.js";
+import { emitGameAction } from "./game-actions.js";
+import { createPath, followPath } from "./path-helpers.js";
+
+const identifier = /^[a-z][a-z0-9_]{0,63}$/i;
+const literal = /^[a-z0-9_./ -]{1,160}$/i;
+const assetId = /^[a-z0-9_]{1,100}$/i;
+const weaponIds = value => value.split(",").map(id => id.trim());
+const variable = name => "map_" + name.toLowerCase();
+const quoted = value => '"' + value + '"';
+const utility = String.raw`common_scripts\utility::`;
+const lookupTypes = {
+  teamScore: "scalar",
+  find: "entity", findAll: "array", players: "array", host: "entity", playerName: "string", trigger: "entity", loopPath: "path",
+  weaponList: "weapon-array", weaponKeys: "weapon-array", spawnModel: "entity", spawnOrigin: "entity",
+  createStruct: "record", createTable: "table", arrayKeys: "key-list", readEntry: "scalar", readField: "scalar",
+};
+
+// Generate the preview, export text and line-to-block mapping in one pass.
+export function compile(doc) {
+  const mode = doc.mode ?? "Zombies";
+  const multiplayer = mode === "Multiplayer";
+  const issues = [];
+  const scopes = new Map();
+  const helpers = [];
+  const effects = new Map();
+  const shellshocks = new Set();
+  const weapons = new Set();
+  const models = new Set();
+  const lines = [];
+  let serial = 0;
+  let usesPath = false;
+  let followsPath = false;
+  const issue = (id, message) => issues.push({ id, message });
+  if (!identifier.test(doc.filename)) issue(null, "Use a script filename starting with a letter, with up to 64 letters, numbers or underscores.");
+  if (!doc.steps.length) issue(null, "Add a block to begin.");
+
+  function emitSteps(steps, scope, out, depth) {
+    for (const [index, step] of steps.entries()) {
+      const { type, values: v, id } = step;
+      const spec = blocks[type];
+      scopes.set(id, new Map(scope));
+      const errorCount = issues.length;
+      if (!supportsMode(type, mode)) {
+        issue(id, spec.label + " is unavailable in " + mode + ". Remove this block or change the behaviour game mode.");
+        continue;
+      }
+      for (const f of spec.fields) {
+        const value = v[f.key];
+        let error;
+        if (f.kind === "optional-name" && !value) continue;
+        if (f.kind === "name" || f.kind === "optional-name") {
+          if (!identifier.test(value)) error = "choose a name starting with a letter";
+          else if (scope.has(value.toLowerCase())) error = "this name is already in use";
+        } else if (referenceKinds.has(f.kind)) {
+          if (!accepts(f.kind, scope.get(value.toLowerCase()))) error = "choose an earlier " + f.kind + " in this sequence";
+        } else if (f.kind === "message") {
+          error = validateMessage(value, scope);
+        } else if (["value-format", "member", "stored-value", "string-key"].includes(f.kind)) {
+          error = validateDataField(f.kind, value, v, scope);
+        } else if (f.kind === "weapon" && value.startsWith("$")) {
+          if (scope.get(value.slice(1).toLowerCase()) !== "weapon-name") error = "choose a weapon name from a previous list operation";
+        } else if (f.kind === "weapon" || f.kind === "asset-id") {
+          if (!assetId.test(value)) error = "enter a WaW asset ID";
+        } else if (f.kind === "weapon-list") {
+          if (!weaponIds(value).every(id => assetId.test(id))) error = "separate weapon IDs with commas";
+        } else if (f.kind === "team") {
+          if (!teamNames.includes(value)) error = "choose a team";
+        } else if (f.kind === "chatter-state") {
+          if (!chatterStates.includes(value)) error = "choose On or Off";
+        } else if (f.kind === "objective-slot") {
+          if (!/^(?:[0-9]|1[0-5])$/.test(value)) error = "choose an objective slot from 0 to 15";
+        } else if (f.kind === "count") {
+          if (!/^(0|[1-9]\d{0,4})$/.test(value)) error = "enter a whole number from 0 to 99999";
+        } else if (f.kind === "perk-id") {
+          if (!perkIds.includes(value)) error = "choose a supported stock perk";
+        } else if (f.kind === "positive") {
+          if (!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value) || !(Number(value) > 0 && Number(value) <= 1000000))
+            error = "use a positive number up to 1000000";
+        } else if (f.kind === "angle") {
+          if (!/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value) || Number(value) === 0 || Math.abs(Number(value)) > 360)
+            error = "use a nonzero angle between -360 and 360 degrees";
+        } else if (f.kind === "mode") {
+          if (!["Together", "In sequence"].includes(value)) error = "choose how the items run";
+        } else if (!literal.test(value) || !value.trim()) error = "enter a valid WaW asset, flag or target name";
+        if (error) issue(id, spec.label + " · " + f.label + " — " + error + ".");
+      }
+      if (errorCount !== issues.length) continue;
+      const line = (s = "", indent = 0) => out.push({ text: s ? "    ".repeat(depth + indent) + s : "", id });
+      const comment = s => line("// " + s);
+      const entity = v.entity && variable(v.entity);
+      const result = v.as && variable(v.as);
+      const flagCall = (fn) => utility + fn + "(" + quoted(v.flag) + ")";
+      if (index) line();
+      switch (type) {
+        case "find":
+          comment("Find the one Radiant entity named " + quoted(v.target) + ". Its script variable is " + result + ".");
+          line(result + " = getEnt(" + quoted(v.target) + ', "targetname");');
+          comment("Stop this sequence if the named entity is missing from the map.");
+          line("if (!isDefined(" + result + "))");
+          line("{");
+          line("println(" + quoted("Missing targetname: " + v.target) + ");", 1);
+          line("return;", 1);
+          line("}");
+          break;
+        case "findAll":
+          comment("Collect every entity with this Radiant targetname into an array (an ordered list).");
+          line(result + " = getEntArray(" + quoted(v.target) + ', "targetname");');
+          break;
+        case "players":
+          comment("Take a snapshot of the players currently in the map. Later joins do not change this array.");
+          line(result + (multiplayer ? " = maps\\mp\\_utility::get_players();" : " = getPlayers();"));
+          break;
+        case "host":
+          comment("Find the co-op host. The stock utility checks each player's entity number for slot zero.");
+          line(result + " = maps\\_utility::get_host();");
+          comment("Stop here if the host is unavailable.");
+          line("if (!isDefined(" + result + "))");
+          line("return;", 1);
+          break;
+        case "playerName": {
+          const player = variable(v.player);
+          const displayName = player + (multiplayer ? ".name" : ".playerName");
+          comment("A trigger can return another kind of entity. Check this is still a connected player.");
+          line("if (!isDefined(" + player + ") || !isPlayer(" + player + ") || !isDefined(" + displayName + "))");
+          line("return;", 1);
+          comment("Copy the player's display name into a text variable for the next steps.");
+          line(result + " = " + displayName + ";");
+          break;
+        }
+        case "teamMessage": {
+          const player = variable(v.player);
+          const team = player + '.pers["team"]';
+          comment("Send the message to members of this player's team in a team-based match.");
+          line("if (!isDefined(" + player + ") || !isPlayer(" + player + ") || !isDefined(" + team + "))");
+          line("return;", 1);
+          line('if (' + team + ' == "allies" || ' + team + ' == "axis")');
+          line("maps\\mp\\_utility::printOnTeam(" + quoted(v.message) + ", " + team + ");", 1);
+          break;
+        }
+        case "missionObjective":
+          comment("Create the objective at the marker. The string key supplies its translated HUD text.");
+          line("objective_add(" + v.slot + ', "active", &' + quoted(v.textKey) + ", " + entity + ".origin);");
+          comment("Make this slot the player's current mission objective.");
+          line("objective_current(" + v.slot + ");");
+          break;
+        case "completeObjective":
+          comment("Mark the objective in this slot as completed in the mission HUD.");
+          line("objective_state(" + v.slot + ', "done");');
+          break;
+        case "battleChatter":
+          comment(v.state === "Off" ? "Pause incidental dialogue for this team." : "Allow this team to use its incidental dialogue again.");
+          line("maps\\_utility::battlechatter_" + v.state.toLowerCase() + "(" + quoted(v.team) + ");");
+          break;
+        case "shellshock": {
+          const player = variable(v.player);
+          shellshocks.add(v.preset);
+          comment("Apply the precached screen and audio effect to this player for the specified number of seconds.");
+          line("if (isDefined(" + player + ") && isPlayer(" + player + "))");
+          line(player + " shellshock(" + quoted(v.preset) + ", " + v.seconds + ");", 1);
+          break;
+        }
+        case "teamScore":
+          comment("Read the match score now. Later score changes do not change this saved value.");
+          line(result + " = getTeamScore(" + quoted(v.team) + ");");
+          break;
+        case "teamSound":
+          comment("The stock helper plays the alias locally for members of the selected team in a network match.");
+          line("maps\\mp\\_utility::playSoundOnPlayers(" + quoted(v.alias) + ", " + quoted(v.team) + ");");
+          break;
+        case "teamTrigger":
+          comment("Set the team allowed to use this trigger before waiting for someone to activate it.");
+          line(entity + " setTeamForTrigger(" + quoted(v.team) + ");");
+          break;
+        case "aiGoal":
+          comment("Only a living AI actor can follow this navigation goal.");
+          line("if (!isAI(" + entity + ") || !isAlive(" + entity + "))");
+          line("return;", 1);
+          line(entity + " setGoalPos(" + variable(v.to) + ".origin);");
+          break;
+        case "trigger":
+          comment("Pause until this entity fires its trigger. The second argument receives whoever activated it.");
+          line(entity + ' waittill("trigger", ' + result + ");");
+          break;
+        case "wait":
+          comment("Pause only this sequence for " + v.seconds + " seconds. Other game scripts keep running.");
+          line("wait " + v.seconds + ";");
+          break;
+        case "move":
+          comment("Start moving towards the destination's origin (its position in the map). Time is in seconds.");
+          line(entity + " moveTo(" + variable(v.to) + ".origin, " + v.seconds + ");");
+          break;
+        case "link":
+          if (v.entity.toLowerCase() === v.parent.toLowerCase()) issue(id, "Choose a different entity as the parent.");
+          comment("Attach the first entity to the second. Its current distance and direction from the parent are preserved.");
+          comment("When the parent turns, this entity swings around the parent's origin.");
+          line(entity + " linkTo(" + variable(v.parent) + ");");
+          break;
+        case "yaw":
+          comment("Start a turn of " + v.degrees + " degrees about this mover's vertical axis over " + v.seconds + " seconds.");
+          comment("Changing the sign reverses the turn. The next line can run while this mover turns.");
+          line(entity + " rotateYaw(" + v.degrees + ", " + v.seconds + ");");
+          break;
+        case "remove":
+          comment("Remove this entity from the running level. A deleted use trigger stops offering a use prompt.");
+          line(entity + " delete();");
+          scope.delete(v.entity.toLowerCase());
+          break;
+        case "movedone":
+          comment("Wait for this mover's completion event before starting the next step.");
+          line(entity + ' waittill("movedone");');
+          break;
+        case "loopPath":
+          usesPath = true;
+          comment("Build the route once from the two turn centres. The radius sets half the gap between its straight runs.");
+          line(result + " = _make_rounded_path(" + variable(v.from) + ".origin, " + variable(v.to) + ".origin, " + v.radius + ");");
+          line("if (!isDefined(" + result + "))");
+          line("return;", 1);
+          break;
+        case "follow":
+          followsPath = true;
+          comment("Start at the closest place on the route and keep travelling at " + v.speed + " world units per second.");
+          comment("Only the origin changes. The brush keeps the angles you gave it in Radiant.");
+          line("_follow_path(" + entity + ", " + variable(v.path) + ", " + v.speed + ");");
+          if (index !== steps.length - 1) issue(id, "Follow path keeps running. Put later work in a separate sequence.");
+          break;
+        case "initFlag":
+          if ((mode === "Zombies" && v.flag === "electricity_on") || (!multiplayer && v.flag === "all_players_connected"))
+            issue(id, "The map initialises this flag. Use Wait for flag to read its state.");
+          comment("Create this level-wide on/off value once. It starts off.");
+          line(flagCall("flag_init") + ";");
+          break;
+        case "setFlag":
+          comment("Mark this flag as set. Sequences waiting on it can now continue.");
+          line(flagCall("flag_set") + ";");
+          break;
+        case "waitFlag":
+          comment("Continue immediately if the flag is already set; otherwise wait until it is set.");
+          line(flagCall("flag_wait") + ";");
+          break;
+        case "sound":
+          comment("Play this sound alias at the entity. The alias must be available in your mod.");
+          line(entity + " playSound(" + quoted(v.alias) + ");");
+          break;
+        case "createStruct":
+        case "createTable":
+        case "setField":
+        case "setEntry":
+        case "readField":
+        case "readEntry":
+        case "arrayKeys":
+        case "showValue":
+        case "showMessage":
+          emitDataBlock(type, v, { line, comment, result, variable, quoted, scope });
+          break;
+        case "weaponList":
+          comment("Build an indexed list of weapon IDs. The first entry is at index 0.");
+          line(result + " = [];");
+          for (const [i, weapon] of weaponIds(v.items).entries()) {
+            weapons.add(weapon);
+            line(result + "[" + i + "] = " + quoted(weapon) + ";");
+          }
+          break;
+        case "weaponKeys":
+          comment("The Zombies registry is indexed by weapon name. GetArrayKeys returns a list of those names.");
+          line(result + " = [];");
+          line("if (isDefined(level.zombie_weapons))");
+          line(result + " = getArrayKeys(level.zombie_weapons);", 1);
+          break;
+        case "pick": {
+          const list = variable(v.array);
+          comment("RandomInt(size) picks from 0 through size - 1. An empty list has no valid index.");
+          line("if (!" + list + ".size)");
+          line("return;", 1);
+          line(result + " = " + list + "[randomInt(" + list + ".size)];");
+          scope.set(v.as.toLowerCase(), listItemType(scope.get(v.array.toLowerCase())));
+          break;
+        }
+        case "spawnOrigin":
+        case "spawnModel":
+          comment("Spawn at the chosen entity's position and copy its Radiant orientation.");
+          line(result + " = spawn(" + quoted(type === "spawnModel" ? "script_model" : "script_origin") + ", " + entity + ".origin);");
+          line(result + ".angles = " + entity + ".angles;");
+          if (type === "spawnModel") {
+            models.add(v.model);
+            line(result + " setModel(" + quoted(v.model) + ");");
+          }
+          break;
+        case "fxTag":
+        case "fx": {
+          if (!effects.has(v.asset)) effects.set(v.asset, "vs_" + doc.filename + "_fx_" + (effects.size + 1));
+          const effect = "level._effect[" + quoted(effects.get(v.asset)) + "]";
+          if (type === "fxTag") {
+            comment("Use the position and orientation of this model tag to place the precached effect.");
+            line("playFXOnTag(" + effect + ", " + entity + ", " + quoted(v.tag) + ");");
+          } else {
+            comment("Play the effect that init() loaded, at this entity's map position.");
+            line("playFX(" + effect + ", " + entity + ".origin);");
+          }
+          break;
+        }
+        case "ifFlag":
+          comment("Run the indented steps only when this level flag is set.");
+          line("if (" + flagCall("flag") + ")");
+          line("{");
+          emitSteps(step.steps, new Map(scope), out, depth + 1);
+          line("}");
+          break;
+        case "worker":
+        case "each": {
+          const each = type === "each";
+          const childScope = new Map(scope);
+          const n = ++serial;
+          let bodyDepth = depth;
+          if (each) {
+            const iterator = "index_" + n;
+            const array = variable(v.array);
+            comment("Visit each item in the array. Index 0 is the first item; .size is the number of items.");
+            comment("After each pass, ++ adds one to the index. An empty list skips the loop entirely.");
+            line("for (" + iterator + " = 0; " + iterator + " < " + array + ".size; " + iterator + "++)");
+            line("{");
+            bodyDepth++;
+            childScope.set(v.item.toLowerCase(), listItemType(scope.get(v.array.toLowerCase())));
+            line(variable(v.item) + " = " + array + "[" + iterator + "];", 1);
+          }
+          if (!each || v.mode === "Together") {
+            const helper = each ? "_run_" + v.item.toLowerCase() + "_" + n : "_sequence_" + n;
+            const referenced = new Set();
+            function collect(nodes) {
+              for (const node of nodes) {
+                for (const f of blocks[node.type].fields) {
+                  if (referenceKinds.has(f.kind)) referenced.add(node.values[f.key].toLowerCase());
+                  const ref = dataReference(f.kind, node.values);
+                  if (ref) referenced.add(ref.toLowerCase());
+                  if (f.kind === "message") {
+                    for (const part of messageParts(node.values[f.key])) {
+                      if (part.name) referenced.add(part.name);
+                    }
+                  }
+                  if (f.kind === "weapon" && node.values[f.key].startsWith("$")) referenced.add(node.values[f.key].slice(1).toLowerCase());
+                }
+                if (node.steps) collect(node.steps);
+              }
+            }
+            collect(step.steps);
+            const args = [...childScope.keys()].filter(k => referenced.has(k)).map(variable).join(", ");
+            const indent = bodyDepth - depth;
+            line(each ? "// Give this item its own worker so the next item can start immediately." : "// Run this sequence alongside the caller. A wait here will not hold up later rows.", indent);
+            line("level thread " + helper + "(" + args + ");", indent);
+            const body = [];
+            helpers.push({ name: helper + "(" + args + ")", body, id });
+            emitSteps(step.steps, childScope, body, 1);
+          } else {
+            if (step.steps.some(s => s.type === "follow")) issue(id, "For each must run Together when each item follows a continuous path.");
+            emitSteps(step.steps, childScope, out, bodyDepth);
+          }
+          if (each) line("}");
+          break;
+        }
+        default: {
+          const namedWeapon = v.weapon?.startsWith("$");
+          const weapon = namedWeapon ? variable(v.weapon.slice(1)) : quoted(v.weapon);
+          if (type === "give" && !namedWeapon) weapons.add(v.weapon);
+          emitGameAction(type, v, { line, comment, variable, quoted, weapon });
+          if (type === "give" && result) scope.set(v.as.toLowerCase(), "weapon-name");
+        }
+      }
+      if (spec.container && !step.steps.length) issue(id, "Add a step inside " + spec.label + ".");
+      if (lookupTypes[type]) scope.set(v.as.toLowerCase(), lookupTypes[type]);
+    }
+  }
+
+  const body = [];
+  emitSteps(doc.steps, new Map(), body, 1);
+  const add = (s = "", id = null) => lines.push({ text: s, id });
+  const folder = multiplayer ? "maps\\mp" : "maps";
+  const mapCall = folder + "\\" + doc.filename + "::";
+  const needsPrecache = effects.size + weapons.size + models.size + shellshocks.size > 0;
+  const loader = multiplayer ? "maps\\mp\\_load" : mode === "Single player" ? "maps\\_load" : "maps\\_zombiemode";
+  const mapScript = folder + "\\<mapname>.gsc";
+  const preLocation = mode === "Zombies"
+    ? "In your map's precache callback (preCacheMyFX in the UGX template)"
+    : "With your map's other precaches, before " + loader + "::main()";
+  const postLocation = mode === "Single player"
+    ? "After " + loader + "::main(), once the mission entities this behaviour uses are ready"
+    : "After the existing " + loader + "::main() call";
+  const setup = (location, fn) => location + ", call " + mapCall + fn + "();";
+  const pre = "Pre-cache (" + mapScript + "). " + (needsPrecache ? setup(preLocation, "init") : "No precache call is needed for this behaviour.");
+  const post = "Post-startup (" + mapScript + "). " + setup(postLocation, "main");
+  // Prefix every user-supplied line so document notes always remain comments.
+  const prose = s => s.split(/[\r\n\u2028\u2029]+/).forEach(l => add("// " + l));
+  prose(doc.title);
+  add("// " + mode + " · Put this file in your mod's " + folder + " folder and include it in the mod build.");
+  add("// Edit " + mapScript + " (replace <mapname> with your map's name).");
+  add("//");
+  add("// Pre-cache");
+  if (needsPrecache) {
+    add("// " + preLocation + ", add:");
+    add("//     " + mapCall + "init();");
+  } else add("// No precache call is needed for this behaviour.");
+  add("//");
+  add("// Post-startup");
+  add("// " + postLocation + ", add:");
+  add("//     " + mapCall + "main();");
+  if (doc.notes.trim()) {
+    add("//");
+    for (const paragraph of doc.notes.trim().split(/\r?\n/)) {
+      let line = "";
+      for (const word of paragraph.split(/\s+/)) {
+        if (line.length + word.length > 86) { prose(line); line = ""; }
+        line += (line ? " " : "") + word;
+      }
+      prose(line);
+    }
+  }
+  add();
+  add("init()");
+  add("{");
+  if (effects.size) {
+    add("    // Load each effect during map precaching. Keep the handles for PlayFX.");
+    for (const [asset, key] of effects) add("    level._effect[" + quoted(key) + "] = loadFX(" + quoted(asset) + ");");
+  }
+  if (shellshocks.size) add("    // Load the shellshock presets before gameplay so they can be applied to a player.");
+  for (const preset of shellshocks) add("    precacheShellShock(" + quoted(preset) + ");");
+  if (weapons.size) add("    // Register these inventory items before they can be given to players.");
+  for (const id of weapons) add("    precacheItem(" + quoted(id) + ");");
+  if (models.size) add("    // Register each xmodel before spawning it during gameplay.");
+  for (const id of models) add("    precacheModel(" + quoted(id) + ");");
+  if (!needsPrecache) add("    // Nothing to precache.");
+  add("}");
+  add();
+  add("main()");
+  add("{");
+  add("    // Start the behaviour on its own thread so the map can continue initialising.");
+  add("    // A thread can wait for time or an event without pausing the script that started it.");
+  add("    level thread _main();");
+  add("}");
+  add();
+  add("_main()");
+  add("{");
+  lines.push(...body);
+  add("}");
+  for (const helper of helpers) {
+    add();
+    add(helper.name, helper.id);
+    add("{", helper.id);
+    lines.push(...helper.body);
+    add("}", helper.id);
+  }
+  for (const source of [usesPath && createPath, followsPath && followPath]) {
+    if (source) { add(); source.split("\n").forEach(l => add(l)); }
+  }
+  return { source: lines.map(l => l.text).join("\n") + "\n", lines, issues, scopes, pre, post };
+}

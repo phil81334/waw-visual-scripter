@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "mode": "Single player",
+  "filename": "sp_radio_report",
+  "title": "Report reaching a checkpoint",
+  "notes": "Place a player-activated trigger_multiple named patrol_checkpoint across the route. Add a script_origin named checkpoint_radio where the radio sound should play. Replace radio_chime with a sound alias included in the map. The message and sound run on the first crossing.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "patrol_checkpoint",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-3",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    },
+    {
+      "id": "find-4",
+      "type": "find",
+      "values": {
+        "target": "checkpoint_radio",
+        "as": "radio"
+      }
+    },
+    {
+      "id": "sound-5",
+      "type": "sound",
+      "values": {
+        "entity": "radio",
+        "alias": "radio_chime"
+      }
+    },
+    {
+      "id": "showMessage-6",
+      "type": "showMessage",
+      "values": {
+        "message": "Checkpoint reached. Continue to the bridge."
+      }
+    }
+  ]
+}

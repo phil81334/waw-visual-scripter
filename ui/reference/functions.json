@@ -1,0 +1,6893 @@
+[
+  {
+    "name": "getEnt",
+    "category": "Entities",
+    "receiver": "",
+    "purpose": "Find the single map entity whose field matches a value. Use a unique targetname when you expect one result.",
+    "parameters": [
+      {
+        "name": "value",
+        "detail": "Text to match, such as a Radiant targetname."
+      },
+      {
+        "name": "field",
+        "detail": "Entity key to search, usually targetname or classname."
+      }
+    ],
+    "returns": "The matching entity, or undefined if no match exists.",
+    "example": "door = getEnt(\"west_door\", \"targetname\");",
+    "arity": 2
+  },
+  {
+    "name": "getEntArray",
+    "category": "Entities",
+    "receiver": "",
+    "purpose": "Collect map entities that share a field value.",
+    "parameters": [
+      {
+        "name": "value",
+        "detail": "Value shared by the entities."
+      },
+      {
+        "name": "field",
+        "detail": "Key to compare on each entity."
+      }
+    ],
+    "returns": "An array. Check .size before indexing it.",
+    "example": "steps = getEntArray(\"tread\", \"targetname\");",
+    "arity": 2
+  },
+  {
+    "name": "getPlayers",
+    "category": "Entities",
+    "receiver": "",
+    "purpose": "Take a snapshot of the players currently in the level.",
+    "parameters": [],
+    "returns": "An array of player entities.",
+    "example": "players = getPlayers();",
+    "arity": 0
+  },
+  {
+    "name": "spawn",
+    "category": "Entities",
+    "receiver": "",
+    "purpose": "Create an entity while the map is running.",
+    "parameters": [
+      {
+        "name": "classname",
+        "detail": "Spawnable entity class."
+      },
+      {
+        "name": "origin",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "The new entity.",
+    "example": "pivot = spawn(\"script_origin\", (0, 0, 64));",
+    "arity": 2
+  },
+  {
+    "name": "spawnStruct",
+    "category": "Entities",
+    "receiver": "",
+    "purpose": "Create an empty script record for related values.",
+    "parameters": [],
+    "returns": "A struct. Add named fields with a dot.",
+    "example": "settings = spawnStruct();\nsettings.speed = 48;",
+    "arity": 0
+  },
+  {
+    "name": "isDefined",
+    "category": "Entities",
+    "receiver": "",
+    "purpose": "Check whether a value exists before reading or using it.",
+    "parameters": [
+      {
+        "name": "value",
+        "detail": "Variable, field or array entry to check."
+      }
+    ],
+    "returns": "True when the value is defined.",
+    "example": "if (isDefined(level.reward))\n    iPrintLn(level.reward);",
+    "arity": 1
+  },
+  {
+    "name": "isAlive",
+    "category": "Entities",
+    "receiver": "",
+    "purpose": "Check whether a character is alive.",
+    "parameters": [
+      {
+        "name": "character",
+        "detail": "The player or AI entity to check."
+      }
+    ],
+    "returns": "True while the character is alive.",
+    "example": "if (isAlive(player))\n    player playSound(chime_alias);",
+    "arity": 1
+  },
+  {
+    "name": "isPlayer",
+    "category": "Entities",
+    "receiver": "",
+    "purpose": "Check whether an entity is a player. Useful after a trigger returns its activator.",
+    "parameters": [
+      {
+        "name": "entity",
+        "detail": "The entity to check."
+      }
+    ],
+    "returns": "True for a player entity.",
+    "example": "if (isPlayer(activator))\n    activator giveWeapon(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "getArrayKeys",
+    "category": "Entities",
+    "receiver": "",
+    "purpose": "Collect the keys in an associative array so you can visit the values by name.",
+    "parameters": [
+      {
+        "name": "array",
+        "detail": "An array with named entries."
+      }
+    ],
+    "returns": "An array of keys.",
+    "example": "names = getArrayKeys(messages);\nfor (i = 0; i < names.size; i++)\n    iPrintLn(messages[names[i]]);",
+    "arity": 1
+  },
+  {
+    "name": "delete",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Remove this entity from the running level.",
+    "parameters": [],
+    "returns": "No value used.",
+    "example": "used_trigger delete();",
+    "arity": 0
+  },
+  {
+    "name": "hide",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Hide the entity's rendered model.",
+    "parameters": [],
+    "returns": "No value used.",
+    "example": "reward_model hide();",
+    "arity": 0
+  },
+  {
+    "name": "show",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Make the entity's model visible again.",
+    "parameters": [],
+    "returns": "No value used.",
+    "example": "reward_model show();",
+    "arity": 0
+  },
+  {
+    "name": "setModel",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Assign an xmodel to an entity such as a script_model.",
+    "parameters": [
+      {
+        "name": "model",
+        "detail": "Name of an xmodel already available to the level."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "prop setModel(model_name);",
+    "arity": 1
+  },
+  {
+    "name": "linkTo",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Attach an entity to a parent. It follows the parent's movement and rotation.",
+    "parameters": [
+      {
+        "name": "parent",
+        "detail": "Entity that will carry this entity."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "door linkTo(hinge);",
+    "arity": 1
+  },
+  {
+    "name": "unlink",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Detach the entity from its current parent.",
+    "parameters": [],
+    "returns": "No value used.",
+    "example": "door unlink();",
+    "arity": 0
+  },
+  {
+    "name": "getEntityNumber",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Read the engine slot of this entity. The stock WaW co-op host utility checks for player slot zero.",
+    "parameters": [],
+    "returns": "An integer entity number.",
+    "example": "slot = player getEntityNumber();",
+    "arity": 0
+  },
+  {
+    "name": "getTagOrigin",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Read the world position of a named tag on the entity's model.",
+    "parameters": [
+      {
+        "name": "tag",
+        "detail": "Tag present on the model."
+      }
+    ],
+    "returns": "A position vector.",
+    "example": "muzzle = turret getTagOrigin(\"tag_flash\");",
+    "arity": 1
+  },
+  {
+    "name": "getTagAngles",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Read the world orientation of a tag on the model.",
+    "parameters": [
+      {
+        "name": "tag",
+        "detail": "Name of the model tag."
+      }
+    ],
+    "returns": "An angles vector.",
+    "example": "angles = turret getTagAngles(\"tag_flash\");",
+    "arity": 1
+  },
+  {
+    "name": "setOrigin",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Place the entity at a world position immediately.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "Destination vector in world units."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "player setOrigin(marker.origin);",
+    "arity": 1
+  },
+  {
+    "name": "moveTo",
+    "category": "Movement",
+    "receiver": "mover",
+    "purpose": "Start moving a script mover to an absolute world position. Wait for movedone if the next step needs it to have arrived.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "Destination (x, y, z) in world units."
+      },
+      {
+        "name": "seconds",
+        "detail": "Travel time in seconds."
+      }
+    ],
+    "returns": "No value used. Movement continues after the call.",
+    "example": "platform moveTo(marker.origin, 2);\nplatform waittill(\"movedone\");",
+    "arity": 2
+  },
+  {
+    "name": "rotateTo",
+    "category": "Movement",
+    "receiver": "mover",
+    "purpose": "Turn a script mover to an absolute orientation.",
+    "parameters": [
+      {
+        "name": "angles",
+        "detail": "Target pitch, yaw and roll in degrees."
+      },
+      {
+        "name": "seconds",
+        "detail": "Time to complete the turn."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "hinge rotateTo((0, 90, 0), 1);",
+    "arity": 2
+  },
+  {
+    "name": "moveZ",
+    "category": "Movement",
+    "receiver": "mover",
+    "purpose": "Start a relative movement along the world Z axis.",
+    "parameters": [
+      {
+        "name": "distance",
+        "detail": "Signed travel distance in world units."
+      },
+      {
+        "name": "seconds",
+        "detail": "Travel time in seconds."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "platform moveZ(64, 2);",
+    "arity": 2
+  },
+  {
+    "name": "rotateYaw",
+    "category": "Movement",
+    "receiver": "mover",
+    "purpose": "Rotate a script mover by a relative yaw angle.",
+    "parameters": [
+      {
+        "name": "degrees",
+        "detail": "Signed angle to turn."
+      },
+      {
+        "name": "seconds",
+        "detail": "Duration in seconds."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "hinge rotateYaw(90, 1);",
+    "arity": 2
+  },
+  {
+    "name": "rotatePitch",
+    "category": "Movement",
+    "receiver": "mover",
+    "purpose": "Rotate a script mover by a relative pitch angle.",
+    "parameters": [
+      {
+        "name": "degrees",
+        "detail": "Signed angle to turn."
+      },
+      {
+        "name": "seconds",
+        "detail": "Duration in seconds."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "hinge rotatePitch(90, 1);",
+    "arity": 2
+  },
+  {
+    "name": "rotateRoll",
+    "category": "Movement",
+    "receiver": "mover",
+    "purpose": "Rotate a script mover by a relative roll angle.",
+    "parameters": [
+      {
+        "name": "degrees",
+        "detail": "Signed angle to turn."
+      },
+      {
+        "name": "seconds",
+        "detail": "Duration in seconds."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "hinge rotateRoll(90, 1);",
+    "arity": 2
+  },
+  {
+    "name": "giveWeapon",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Add an available weapon to this player's inventory.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID. Include the asset in the mod."
+      }
+    ],
+    "returns": "No value used. Use hasWeapon to check ownership.",
+    "example": "player giveWeapon(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "takeWeapon",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Remove the specified weapon from the player's inventory.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "player takeWeapon(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "hasWeapon",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Test whether the player owns a particular weapon.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "if (player hasWeapon(weapon_id))\n    player switchToWeapon(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "switchToWeapon",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Request a switch to a weapon the player already owns.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "ID of the owned weapon."
+      }
+    ],
+    "returns": "No value used in this form.",
+    "example": "player switchToWeapon(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "getCurrentWeapon",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Read the ID of the weapon the player currently holds.",
+    "parameters": [],
+    "returns": "Weapon ID as a string.",
+    "example": "held = player getCurrentWeapon();",
+    "arity": 0
+  },
+  {
+    "name": "takeAllWeapons",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Remove the player's weapons when replacing their loadout.",
+    "parameters": [],
+    "returns": "No value used.",
+    "example": "player takeAllWeapons();",
+    "arity": 0
+  },
+  {
+    "name": "getWeaponAmmoClip",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Read the amount in the weapon's current clip.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "ID of the player's weapon."
+      }
+    ],
+    "returns": "An ammo count.",
+    "example": "rounds = player getWeaponAmmoClip(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "setWeaponAmmoClip",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Set the ammo held in a weapon's clip.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "ID of the owned weapon."
+      },
+      {
+        "name": "count",
+        "detail": "New clip count."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "player setWeaponAmmoClip(weapon_id, 2);",
+    "arity": 2
+  },
+  {
+    "name": "getWeaponAmmoStock",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Read the reserve ammo for a weapon.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "ID of the owned weapon."
+      }
+    ],
+    "returns": "A reserve ammo count.",
+    "example": "reserve = player getWeaponAmmoStock(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "setWeaponAmmoStock",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Set the player's reserve ammo for the weapon.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "ID of the owned weapon."
+      },
+      {
+        "name": "count",
+        "detail": "New reserve ammo count."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "player setWeaponAmmoStock(weapon_id, 30);",
+    "arity": 2
+  },
+  {
+    "name": "giveMaxAmmo",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Fill the player's ammo for one weapon.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "ID of the owned weapon."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "player giveMaxAmmo(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "setPerk",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Grant an engine perk to the player. A Zombies perk machine also handles price, HUD and downed-player cleanup.",
+    "parameters": [
+      {
+        "name": "perk",
+        "detail": "Internal perk ID."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "player setPerk(\"specialty_fastreload\");",
+    "arity": 1
+  },
+  {
+    "name": "hasPerk",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Check whether the player has an engine perk.",
+    "parameters": [
+      {
+        "name": "perk",
+        "detail": "Internal perk ID."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "owns_perk = player hasPerk(\"specialty_fastreload\");",
+    "arity": 1
+  },
+  {
+    "name": "unsetPerk",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Remove one engine perk from the player.",
+    "parameters": [
+      {
+        "name": "perk",
+        "detail": "Internal perk ID to remove."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "player unsetPerk(\"specialty_fastreload\");",
+    "arity": 1
+  },
+  {
+    "name": "getPlayerAngles",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Read the angles the player is looking along.",
+    "parameters": [],
+    "returns": "Pitch, yaw and roll in degrees.",
+    "example": "view_angles = player getPlayerAngles();",
+    "arity": 0
+  },
+  {
+    "name": "setPlayerAngles",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Set the direction the player is looking.",
+    "parameters": [
+      {
+        "name": "angles",
+        "detail": "Pitch, yaw and roll in degrees."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "player setPlayerAngles(marker.angles);",
+    "arity": 1
+  },
+  {
+    "name": "freezeControls",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Enable or disable the player's control lock.",
+    "parameters": [
+      {
+        "name": "locked",
+        "detail": "True to freeze controls, false to restore them."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "player freezeControls(true);\nwait 1;\nplayer freezeControls(false);",
+    "arity": 1
+  },
+  {
+    "name": "useButtonPressed",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Check whether the player is holding the USE input at this moment.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "pressed = player useButtonPressed();",
+    "arity": 0
+  },
+  {
+    "name": "attackButtonPressed",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Check whether the player is holding the ATTACK input at this moment.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "pressed = player attackButtonPressed();",
+    "arity": 0
+  },
+  {
+    "name": "adsButtonPressed",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Check whether the player is holding the ADS input at this moment.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "pressed = player adsButtonPressed();",
+    "arity": 0
+  },
+  {
+    "name": "meleeButtonPressed",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Check whether the player is holding the MELEE input at this moment.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "pressed = player meleeButtonPressed();",
+    "arity": 0
+  },
+  {
+    "name": "fragButtonPressed",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Check whether the player is holding the FRAG input at this moment.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "pressed = player fragButtonPressed();",
+    "arity": 0
+  },
+  {
+    "name": "loadFX",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Load an effect definition during setup so you can play it later.",
+    "parameters": [
+      {
+        "name": "asset",
+        "detail": "Effect path relative to fx, without a file extension."
+      }
+    ],
+    "returns": "An effect handle.",
+    "example": "level.spark = loadFX(\"impacts/large_woodhit\");",
+    "arity": 1
+  },
+  {
+    "name": "playFX",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Play a loaded effect at a world position.",
+    "parameters": [
+      {
+        "name": "effect",
+        "detail": "Handle returned by loadFX."
+      },
+      {
+        "name": "origin",
+        "detail": "World position vector."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "playFX(level.spark, marker.origin);",
+    "arity": 2
+  },
+  {
+    "name": "playFXOnTag",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Play a loaded effect at a model tag.",
+    "parameters": [
+      {
+        "name": "effect",
+        "detail": "Handle returned by loadFX."
+      },
+      {
+        "name": "entity",
+        "detail": "Entity carrying the model."
+      },
+      {
+        "name": "tag",
+        "detail": "Name of a tag on that model."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "playFXOnTag(level.spark, prop, \"tag_origin\");",
+    "arity": 3
+  },
+  {
+    "name": "ambientPlay",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Start the level's ambient sound alias.",
+    "parameters": [
+      {
+        "name": "alias",
+        "detail": "Ambient alias available in the map's sound data."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "ambientPlay(ambient_alias);",
+    "arity": 1
+  },
+  {
+    "name": "musicPlay",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Start a music alias.",
+    "parameters": [
+      {
+        "name": "alias",
+        "detail": "Music alias included in the level."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "musicPlay(music_alias);",
+    "arity": 1
+  },
+  {
+    "name": "earthquake",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Shake the view near a point for a limited time.",
+    "parameters": [
+      {
+        "name": "strength",
+        "detail": "Shake intensity."
+      },
+      {
+        "name": "seconds",
+        "detail": "Duration in seconds."
+      },
+      {
+        "name": "origin",
+        "detail": "Centre of the effect."
+      },
+      {
+        "name": "radius",
+        "detail": "Radius in world units."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "earthquake(0.4, 1, marker.origin, 256);",
+    "arity": 4
+  },
+  {
+    "name": "playSound",
+    "category": "Effects and sound",
+    "receiver": "entity",
+    "purpose": "Play a sound alias at this entity.",
+    "parameters": [
+      {
+        "name": "alias",
+        "detail": "Sound alias included in the level."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "speaker playSound(chime_alias);",
+    "arity": 1
+  },
+  {
+    "name": "playLoopSound",
+    "category": "Effects and sound",
+    "receiver": "entity",
+    "purpose": "Start a looping sound on the entity.",
+    "parameters": [
+      {
+        "name": "alias",
+        "detail": "A looping sound alias."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "motor playLoopSound(motor_alias);",
+    "arity": 1
+  },
+  {
+    "name": "stopLoopSound",
+    "category": "Effects and sound",
+    "receiver": "entity",
+    "purpose": "Stop the looping sound on the entity.",
+    "parameters": [],
+    "returns": "No value used.",
+    "example": "motor stopLoopSound();",
+    "arity": 0
+  },
+  {
+    "name": "iPrintLn",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Display a short message to the players. This global form broadcasts to everyone.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Message text. Join strings and variables with +."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "iPrintLn(player.playerName + \" received \" + weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "iPrintLnBold",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Display a prominent message to the players.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Message text to display."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "iPrintLnBold(\"Power restored\");",
+    "arity": 1
+  },
+  {
+    "name": "println",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Write a line of diagnostic text to the game console.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Text to log."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "println(\"Starting platform sequence\");",
+    "arity": 1
+  },
+  {
+    "name": "precacheItem",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Register an inventory item during the level's precache phase.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon asset ID."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "precacheItem(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "precacheModel",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Register a model before a script uses it.",
+    "parameters": [
+      {
+        "name": "model",
+        "detail": "Internal xmodel name."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "precacheModel(model_name);",
+    "arity": 1
+  },
+  {
+    "name": "precacheShader",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Register a material for later HUD use.",
+    "parameters": [
+      {
+        "name": "material",
+        "detail": "Material name."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "precacheShader(icon_material);",
+    "arity": 1
+  },
+  {
+    "name": "precacheString",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Register a localized string during level setup.",
+    "parameters": [
+      {
+        "name": "text",
+        "detail": "Localized string reference."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "precacheString(&\"MENU_CONTINUE\");",
+    "arity": 1
+  },
+  {
+    "name": "getTime",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Read the current game clock in milliseconds. Subtract two readings to measure elapsed time.",
+    "parameters": [],
+    "returns": "An integer number of milliseconds.",
+    "example": "started = getTime();\nwait 1;\nelapsed = getTime() - started;",
+    "arity": 0
+  },
+  {
+    "name": "getDvar",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Read a console variable as text.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Console variable name."
+      }
+    ],
+    "returns": "A string.",
+    "example": "map_name = getDvar(\"mapname\");",
+    "arity": 1
+  },
+  {
+    "name": "getDvarInt",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Read the numeric integer value of a console variable.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Console variable name."
+      }
+    ],
+    "returns": "An integer.",
+    "example": "debug = getDvarInt(\"developer\");",
+    "arity": 1
+  },
+  {
+    "name": "getDvarFloat",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Read a console variable as a decimal number.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Console variable name."
+      }
+    ],
+    "returns": "A float.",
+    "example": "gravity = getDvarFloat(\"g_gravity\");",
+    "arity": 1
+  },
+  {
+    "name": "setDvar",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Assign a value to a console variable.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Console variable name."
+      },
+      {
+        "name": "value",
+        "detail": "New value."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "setDvar(\"my_map_debug\", 1);",
+    "arity": 2
+  },
+  {
+    "name": "randomInt",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Pick a whole number from zero up to, but excluding, the limit.",
+    "parameters": [
+      {
+        "name": "limit",
+        "detail": "Positive exclusive upper bound."
+      }
+    ],
+    "returns": "An integer from 0 through limit minus 1.",
+    "example": "if (players.size)\n    winner = players[randomInt(players.size)];",
+    "arity": 1
+  },
+  {
+    "name": "randomIntRange",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Pick a random integer within a range.",
+    "parameters": [
+      {
+        "name": "minimum",
+        "detail": "Inclusive lower bound."
+      },
+      {
+        "name": "limit",
+        "detail": "Exclusive upper bound."
+      }
+    ],
+    "returns": "An integer in the supplied range.",
+    "example": "roll = randomIntRange(1, 7);",
+    "arity": 2
+  },
+  {
+    "name": "randomFloat",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Pick a random fractional number starting at zero.",
+    "parameters": [
+      {
+        "name": "limit",
+        "detail": "Exclusive upper bound."
+      }
+    ],
+    "returns": "A float.",
+    "example": "delay = randomFloat(2);",
+    "arity": 1
+  },
+  {
+    "name": "randomFloatRange",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Choose a random fractional value between two bounds.",
+    "parameters": [
+      {
+        "name": "minimum",
+        "detail": "Lower bound."
+      },
+      {
+        "name": "maximum",
+        "detail": "Upper bound."
+      }
+    ],
+    "returns": "A float.",
+    "example": "wait randomFloatRange(0.5, 2);",
+    "arity": 2
+  },
+  {
+    "name": "int",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Convert a numeric value to a whole number, discarding its fractional part.",
+    "parameters": [
+      {
+        "name": "value",
+        "detail": "Number to convert."
+      }
+    ],
+    "returns": "An integer.",
+    "example": "seconds = int(2.75);",
+    "arity": 1
+  },
+  {
+    "name": "sin",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Calculate the sine of an angle in degrees.",
+    "parameters": [
+      {
+        "name": "degrees",
+        "detail": "Angle in degrees."
+      }
+    ],
+    "returns": "A number from -1 to 1.",
+    "example": "offset = sin(45) * radius;",
+    "arity": 1
+  },
+  {
+    "name": "cos",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Calculate the cosine of an angle in degrees.",
+    "parameters": [
+      {
+        "name": "degrees",
+        "detail": "Angle in degrees."
+      }
+    ],
+    "returns": "A number from -1 to 1.",
+    "example": "offset = cos(45) * radius;",
+    "arity": 1
+  },
+  {
+    "name": "distance",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Measure the straight-line distance between two positions.",
+    "parameters": [
+      {
+        "name": "from",
+        "detail": "First position vector."
+      },
+      {
+        "name": "to",
+        "detail": "Second position vector."
+      }
+    ],
+    "returns": "Distance in world units.",
+    "example": "gap = distance(player.origin, marker.origin);",
+    "arity": 2
+  },
+  {
+    "name": "distanceSquared",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Compute squared distance, useful when testing a radius without taking a square root.",
+    "parameters": [
+      {
+        "name": "from",
+        "detail": "First position vector."
+      },
+      {
+        "name": "to",
+        "detail": "Second position vector."
+      }
+    ],
+    "returns": "Distance in world units squared.",
+    "example": "nearby = distanceSquared(player.origin, marker.origin) < 128 * 128;",
+    "arity": 2
+  },
+  {
+    "name": "vectorNormalize",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Convert a nonzero vector to a unit direction.",
+    "parameters": [
+      {
+        "name": "vector",
+        "detail": "Nonzero direction or displacement."
+      }
+    ],
+    "returns": "A direction vector of length one.",
+    "example": "direction = vectorNormalize(goal.origin - mover.origin);",
+    "arity": 1
+  },
+  {
+    "name": "vectorDot",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Calculate the dot product of two vectors.",
+    "parameters": [
+      {
+        "name": "a",
+        "detail": "First vector."
+      },
+      {
+        "name": "b",
+        "detail": "Second vector."
+      }
+    ],
+    "returns": "A number. For unit directions, positive means they point broadly the same way.",
+    "example": "alignment = vectorDot(forward, direction);",
+    "arity": 2
+  },
+  {
+    "name": "length",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Measure the length of a vector.",
+    "parameters": [
+      {
+        "name": "vector",
+        "detail": "Displacement or direction vector."
+      }
+    ],
+    "returns": "A number.",
+    "example": "speed = length(velocity);",
+    "arity": 1
+  },
+  {
+    "name": "anglesToForward",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Get the forward direction for an orientation.",
+    "parameters": [
+      {
+        "name": "angles",
+        "detail": "Pitch, yaw and roll in degrees."
+      }
+    ],
+    "returns": "A direction vector.",
+    "example": "direction = anglesToForward(marker.angles);",
+    "arity": 1
+  },
+  {
+    "name": "anglesToRight",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Get the right direction for an orientation.",
+    "parameters": [
+      {
+        "name": "angles",
+        "detail": "Pitch, yaw and roll in degrees."
+      }
+    ],
+    "returns": "A direction vector.",
+    "example": "direction = anglesToRight(marker.angles);",
+    "arity": 1
+  },
+  {
+    "name": "anglesToUp",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Get the up direction for an orientation.",
+    "parameters": [
+      {
+        "name": "angles",
+        "detail": "Pitch, yaw and roll in degrees."
+      }
+    ],
+    "returns": "A direction vector.",
+    "example": "direction = anglesToUp(marker.angles);",
+    "arity": 1
+  },
+  {
+    "name": "vectorToAngles",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Convert a direction vector into angles.",
+    "parameters": [
+      {
+        "name": "direction",
+        "detail": "A nonzero vector pointing towards the target."
+      }
+    ],
+    "returns": "An angles vector.",
+    "example": "facing = vectorToAngles(target.origin - mover.origin);",
+    "arity": 1
+  },
+  {
+    "name": "toLower",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Convert text to lowercase for comparison.",
+    "parameters": [
+      {
+        "name": "text",
+        "detail": "String to convert."
+      }
+    ],
+    "returns": "A lowercase string.",
+    "example": "key = toLower(player.playerName);",
+    "arity": 1
+  },
+  {
+    "name": "isSubStr",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Check whether one string contains another.",
+    "parameters": [
+      {
+        "name": "text",
+        "detail": "Text to search."
+      },
+      {
+        "name": "part",
+        "detail": "Text to look for."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "is_upgrade = isSubStr(weapon_id, \"_upgraded\");",
+    "arity": 2
+  },
+  {
+    "name": "strTok",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Split text at delimiter characters.",
+    "parameters": [
+      {
+        "name": "text",
+        "detail": "String to split."
+      },
+      {
+        "name": "delimiters",
+        "detail": "Characters that separate the tokens."
+      }
+    ],
+    "returns": "An array of strings.",
+    "example": "rooms = strTok(\"lobby,workshop\", \",\");",
+    "arity": 2
+  },
+  {
+    "name": "setHintString",
+    "category": "Interactions",
+    "receiver": "trigger",
+    "purpose": "Set the use prompt shown when a player faces the trigger.",
+    "parameters": [
+      {
+        "name": "text",
+        "detail": "Hint text or a precached localized string."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "button setHintString(\"Start the lift\");",
+    "arity": 1
+  },
+  {
+    "name": "setCursorHint",
+    "category": "Interactions",
+    "receiver": "trigger",
+    "purpose": "Choose the cursor hint for an interaction.",
+    "parameters": [
+      {
+        "name": "hint",
+        "detail": "Engine hint identifier."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "button setCursorHint(\"HINT_NOICON\");",
+    "arity": 1
+  },
+  {
+    "name": "useTriggerRequireLookAt",
+    "category": "Interactions",
+    "receiver": "trigger",
+    "purpose": "Require the player to look at the use trigger before activating it.",
+    "parameters": [],
+    "returns": "No value used.",
+    "example": "button useTriggerRequireLookAt();",
+    "arity": 0
+  },
+  {
+    "name": "newHudElem",
+    "category": "HUD",
+    "receiver": "",
+    "purpose": "Create a HUD element visible to everyone.",
+    "parameters": [],
+    "returns": "A HUD element to configure and later destroy.",
+    "example": "label = newHudElem();\nlabel setText(\"Generator ready\");",
+    "arity": 0
+  },
+  {
+    "name": "newClientHudElem",
+    "category": "HUD",
+    "receiver": "",
+    "purpose": "Create a HUD element visible to one player.",
+    "parameters": [
+      {
+        "name": "player",
+        "detail": "Player who should see this element."
+      }
+    ],
+    "returns": "A HUD element.",
+    "example": "counter = newClientHudElem(player);\ncounter setValue(3);",
+    "arity": 1
+  },
+  {
+    "name": "setText",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Set the text of a HUD element.",
+    "parameters": [
+      {
+        "name": "text",
+        "detail": "Text or localized string to display."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "label setText(\"Ready\");",
+    "arity": 1
+  },
+  {
+    "name": "setValue",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Display a numeric value in a HUD element.",
+    "parameters": [
+      {
+        "name": "value",
+        "detail": "Number to display."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "counter setValue(3);",
+    "arity": 1
+  },
+  {
+    "name": "setShader",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Draw a material inside the HUD element.",
+    "parameters": [
+      {
+        "name": "material",
+        "detail": "Precached material."
+      },
+      {
+        "name": "width",
+        "detail": "Display width."
+      },
+      {
+        "name": "height",
+        "detail": "Display height."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "icon setShader(icon_material, 24, 24);",
+    "arity": 3
+  },
+  {
+    "name": "fadeOverTime",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Begin interpolating a HUD element's colour or opacity to the value assigned immediately afterwards.",
+    "parameters": [
+      {
+        "name": "seconds",
+        "detail": "Length of the transition."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "label fadeOverTime(1);\nlabel.alpha = 0;",
+    "arity": 1
+  },
+  {
+    "name": "moveOverTime",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Animate the HUD element to the screen coordinates assigned immediately afterwards.",
+    "parameters": [
+      {
+        "name": "seconds",
+        "detail": "Length of the movement."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "icon moveOverTime(0.5);\nicon.x = 80;",
+    "arity": 1
+  },
+  {
+    "name": "scaleOverTime",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Resize a HUD element over a specified duration.",
+    "parameters": [
+      {
+        "name": "seconds",
+        "detail": "Transition length."
+      },
+      {
+        "name": "width",
+        "detail": "Target width."
+      },
+      {
+        "name": "height",
+        "detail": "Target height."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "icon scaleOverTime(0.5, 32, 32);",
+    "arity": 3
+  },
+  {
+    "name": "setTimer",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Display a countdown timer on the HUD element.",
+    "parameters": [
+      {
+        "name": "seconds",
+        "detail": "Starting time in seconds."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "clock setTimer(30);",
+    "arity": 1
+  },
+  {
+    "name": "destroy",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Remove a HUD element when it is no longer needed.",
+    "parameters": [],
+    "returns": "No value used.",
+    "example": "counter destroy();",
+    "arity": 0
+  },
+  {
+    "name": "getAIArray",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Collect AI actors on the requested team.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "Team identifier such as axis or allies."
+      }
+    ],
+    "returns": "An array of actors.",
+    "example": "enemies = getAIArray(\"axis\");",
+    "arity": 1
+  },
+  {
+    "name": "getNodeArray",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Find navigation nodes sharing a field value.",
+    "parameters": [
+      {
+        "name": "value",
+        "detail": "Value to match."
+      },
+      {
+        "name": "field",
+        "detail": "Node key to search."
+      }
+    ],
+    "returns": "An array of navigation nodes.",
+    "example": "nodes = getNodeArray(\"patrol\", \"targetname\");",
+    "arity": 2
+  },
+  {
+    "name": "getNode",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Look up one navigation node by a map key.",
+    "parameters": [
+      {
+        "name": "value",
+        "detail": "Value to match."
+      },
+      {
+        "name": "field",
+        "detail": "Node key to search."
+      }
+    ],
+    "returns": "A node reference, or undefined.",
+    "example": "node = getNode(\"guard_post\", \"targetname\");",
+    "arity": 2
+  },
+  {
+    "name": "setGoalPos",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Give an actor a navigation goal at a position.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "Reachable world position."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "guard setGoalPos(marker.origin);",
+    "arity": 1
+  },
+  {
+    "name": "setGoalNode",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Give an actor a navigation node as its goal.",
+    "parameters": [
+      {
+        "name": "node",
+        "detail": "Navigation node the actor should reach."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "guard setGoalNode(goal_node);",
+    "arity": 1
+  },
+  {
+    "name": "canSee",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Test whether an actor can see an entity.",
+    "parameters": [
+      {
+        "name": "target",
+        "detail": "Entity to test."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "visible = guard canSee(player);",
+    "arity": 1
+  },
+  {
+    "name": "bulletTrace",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Trace a line through the world and inspect what it hits.",
+    "parameters": [
+      {
+        "name": "start",
+        "detail": "Starting world position."
+      },
+      {
+        "name": "end",
+        "detail": "Ending world position."
+      },
+      {
+        "name": "hitCharacters",
+        "detail": "Whether characters participate in the trace."
+      },
+      {
+        "name": "ignore",
+        "detail": "Entity to skip, or undefined."
+      }
+    ],
+    "returns": "A trace result. Its position field is the impact or end position.",
+    "example": "hit = bulletTrace(start, end, true, player);\nposition = hit[\"position\"];",
+    "arity": 4
+  },
+  {
+    "name": "bulletTracePassed",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Test whether a straight trace can reach its endpoint.",
+    "parameters": [
+      {
+        "name": "start",
+        "detail": "Starting world position."
+      },
+      {
+        "name": "end",
+        "detail": "Ending world position."
+      },
+      {
+        "name": "hitCharacters",
+        "detail": "Whether characters participate in the trace."
+      },
+      {
+        "name": "ignore",
+        "detail": "Entity to skip, or undefined."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "clear = bulletTracePassed(start, end, false, player);",
+    "arity": 4
+  },
+  {
+    "name": "objective_add",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Create a numbered mission objective with a state, a display string and a position.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Number identifying the objective in later objective calls."
+      },
+      {
+        "name": "state",
+        "detail": "Initial objective state. The mission example uses active."
+      },
+      {
+        "name": "text",
+        "detail": "Localized objective text to display."
+      },
+      {
+        "name": "position",
+        "detail": "World position of the objective marker as an (x, y, z) vector."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "objective_add(0, \"active\", objective_text, marker.origin);\nobjective_current(0);",
+    "arity": 4
+  },
+  {
+    "name": "objective_delete",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Remove an objective from its numbered slot.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Objective slot to clear."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "objective_delete(0);",
+    "arity": 1
+  },
+  {
+    "name": "objective_position",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Place an existing objective at a world position.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Existing objective slot."
+      },
+      {
+        "name": "position",
+        "detail": "World location."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "objective_position(0, marker.origin);",
+    "arity": 2
+  },
+  {
+    "name": "objective_state",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Change the display state of an existing objective.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Existing objective slot."
+      },
+      {
+        "name": "state",
+        "detail": "New state, such as current or done."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "objective_state(0, \"done\");",
+    "arity": 2
+  },
+  {
+    "name": "objective_icon",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Change the material used as the objective icon.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Existing objective slot."
+      },
+      {
+        "name": "material",
+        "detail": "Objective material."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "objective_icon(0, icon_material);",
+    "arity": 2
+  },
+  {
+    "name": "getNorthYaw",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Read the map's north direction as a yaw angle.",
+    "parameters": [],
+    "returns": "A yaw angle in degrees.",
+    "example": "north = getNorthYaw();",
+    "arity": 0
+  },
+  {
+    "name": "setExpFog",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Configure the level's exponential distance fog.",
+    "parameters": [
+      {
+        "name": "start",
+        "detail": "Distance at which the fog starts."
+      },
+      {
+        "name": "halfway",
+        "detail": "Half-opacity distance in world units."
+      },
+      {
+        "name": "red",
+        "detail": "Red component, 0 to 1."
+      },
+      {
+        "name": "green",
+        "detail": "Green component, 0 to 1."
+      },
+      {
+        "name": "blue",
+        "detail": "Blue component, 0 to 1."
+      },
+      {
+        "name": "seconds",
+        "detail": "Transition duration."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "setExpFog(0, 800, 0.4, 0.42, 0.45, 1);",
+    "arity": 6
+  },
+  {
+    "name": "spawnFX",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Create an effect entity at a position so it can be triggered.",
+    "parameters": [
+      {
+        "name": "effect",
+        "detail": "A handle from loadFX."
+      },
+      {
+        "name": "origin",
+        "detail": "World position."
+      }
+    ],
+    "returns": "An effect entity.",
+    "example": "sparks = spawnFX(level.spark, marker.origin);\ntriggerFX(sparks);",
+    "arity": 2
+  },
+  {
+    "name": "triggerFX",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Start playback on a spawned effect entity.",
+    "parameters": [
+      {
+        "name": "entity",
+        "detail": "Entity returned by spawnFX."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "triggerFX(sparks);",
+    "arity": 1
+  },
+  {
+    "name": "playLoopedFX",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Play a loaded effect repeatedly at a world position.",
+    "parameters": [
+      {
+        "name": "effect",
+        "detail": "Loaded effect handle."
+      },
+      {
+        "name": "interval",
+        "detail": "Seconds between repetitions."
+      },
+      {
+        "name": "origin",
+        "detail": "World position vector."
+      }
+    ],
+    "returns": "No value used in this form.",
+    "example": "playLoopedFX(level.spark, 2, marker.origin);",
+    "arity": 3
+  },
+  {
+    "name": "musicStop",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Stop the current music with a fade.",
+    "parameters": [
+      {
+        "name": "seconds",
+        "detail": "Fade-out time."
+      }
+    ],
+    "returns": "No value used.",
+    "example": "musicStop(1);",
+    "arity": 1
+  },
+  {
+    "name": "getSubStr",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Read part of a string using zero-based positions.",
+    "parameters": [
+      {
+        "name": "text",
+        "detail": "String to read."
+      },
+      {
+        "name": "start",
+        "detail": "Index of the first character."
+      },
+      {
+        "name": "end",
+        "detail": "Exclusive ending index."
+      }
+    ],
+    "returns": "A string.",
+    "example": "prefix = getSubStr(\"lobby_door\", 0, 5);",
+    "arity": 3
+  },
+  {
+    "name": "isString",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Check whether a value holds text.",
+    "parameters": [
+      {
+        "name": "value",
+        "detail": "Value to inspect."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "if (isString(message))\n    iPrintLn(message);",
+    "arity": 1
+  },
+  {
+    "name": "isArray",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Check whether a value is an array.",
+    "parameters": [
+      {
+        "name": "value",
+        "detail": "Defined value to inspect."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "if (isArray(items))\n    count = items.size;",
+    "arity": 1
+  },
+  {
+    "name": "allowAds",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Control whether this player can aim down sights.",
+    "parameters": [
+      {
+        "name": "enabled",
+        "detail": "Use true to allow this action or false to prevent it."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player allowAds(false);",
+    "arity": 1
+  },
+  {
+    "name": "allowCrouch",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Control whether this player can crouch.",
+    "parameters": [
+      {
+        "name": "enabled",
+        "detail": "Use true to allow this action or false to prevent it."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player allowCrouch(true);",
+    "arity": 1
+  },
+  {
+    "name": "allowJump",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Control whether this player can jump.",
+    "parameters": [
+      {
+        "name": "enabled",
+        "detail": "Use true to allow this action or false to prevent it."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player allowJump(false);",
+    "arity": 1
+  },
+  {
+    "name": "allowLean",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Control whether this player can lean.",
+    "parameters": [
+      {
+        "name": "enabled",
+        "detail": "Use true to allow this action or false to prevent it."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player allowLean(false);",
+    "arity": 1
+  },
+  {
+    "name": "allowMelee",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Control whether this player can perform a melee attack.",
+    "parameters": [
+      {
+        "name": "enabled",
+        "detail": "Use true to allow this action or false to prevent it."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player allowMelee(false);",
+    "arity": 1
+  },
+  {
+    "name": "allowProne",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Control whether this player can go prone.",
+    "parameters": [
+      {
+        "name": "enabled",
+        "detail": "Use true to allow this action or false to prevent it."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player allowProne(true);",
+    "arity": 1
+  },
+  {
+    "name": "allowSprint",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Control whether this player can sprint.",
+    "parameters": [
+      {
+        "name": "enabled",
+        "detail": "Use true to allow this action or false to prevent it."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player allowSprint(false);",
+    "arity": 1
+  },
+  {
+    "name": "allowStand",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Control whether this player can stand up.",
+    "parameters": [
+      {
+        "name": "enabled",
+        "detail": "Use true to allow this action or false to prevent it."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player allowStand(false);",
+    "arity": 1
+  },
+  {
+    "name": "enableWeapons",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Restore weapon use after a script disabled it.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player enableWeapons();",
+    "arity": 0
+  },
+  {
+    "name": "disableWeapons",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Temporarily prevent the player from using weapons. Their inventory is retained.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player disableWeapons();",
+    "arity": 0
+  },
+  {
+    "name": "enableWeaponCycling",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Restore the player's ability to cycle between owned weapons.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player enableWeaponCycling();",
+    "arity": 0
+  },
+  {
+    "name": "disableWeaponCycling",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Keep the player from cycling through their inventory.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player disableWeaponCycling();",
+    "arity": 0
+  },
+  {
+    "name": "disableOffhandWeapons",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Block use of offhand equipment during a scripted sequence.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player disableOffhandWeapons();",
+    "arity": 0
+  },
+  {
+    "name": "enableOffhandWeapons",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Allow the player to use their offhand equipment again.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player enableOffhandWeapons();",
+    "arity": 0
+  },
+  {
+    "name": "clearPerks",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Remove the player's engine perks. Zombies perk HUD and script state have their own cleanup.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player clearPerks();",
+    "arity": 0
+  },
+  {
+    "name": "getWeaponsList",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Collect the weapon IDs in the player's inventory.",
+    "parameters": [],
+    "returns": "An array of weapon IDs.",
+    "example": "inventory = player getWeaponsList();",
+    "arity": 0
+  },
+  {
+    "name": "getWeaponsListPrimaries",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Collect the primary weapons this player currently owns.",
+    "parameters": [],
+    "returns": "An array of weapon IDs. Check its size before picking an entry.",
+    "example": "primaries = player getWeaponsListPrimaries();\nif (primaries.size)\n    player switchToWeapon(primaries[0]);",
+    "arity": 0
+  },
+  {
+    "name": "getCurrentWeaponClipAmmo",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Read the rounds in the currently equipped weapon's clip.",
+    "parameters": [],
+    "returns": "Clip ammo count.",
+    "example": "remaining = player getCurrentWeaponClipAmmo();",
+    "arity": 0
+  },
+  {
+    "name": "getCurrentOffhand",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Read the player's current offhand weapon ID.",
+    "parameters": [],
+    "returns": "A weapon ID.",
+    "example": "offhand = player getCurrentOffhand();",
+    "arity": 0
+  },
+  {
+    "name": "getAmmoCount",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Read the player's ammo count for the named inventory item.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "An ammo count.",
+    "example": "count = player getAmmoCount(grenade_id);",
+    "arity": 1
+  },
+  {
+    "name": "getFractionMaxAmmo",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Compare the player's current ammo with the weapon's maximum.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "A fraction. A value below 0.25 indicates less than a quarter of maximum ammo.",
+    "example": "if (player getFractionMaxAmmo(grenade_id) < 0.25)\n    player giveStartAmmo(grenade_id);",
+    "arity": 1
+  },
+  {
+    "name": "anyAmmoForWeaponModes",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Check whether any firing mode of the named weapon has ammo.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "usable = player anyAmmoForWeaponModes(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "dropItem",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Drop an inventory item into the world at the player.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "The dropped item entity when the drop succeeds.",
+    "example": "dropped = player dropItem(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "giveStartAmmo",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Give the player the starting ammo allocation for this weapon.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player giveStartAmmo(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "setSpawnWeapon",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Set which weapon the player should start with after the loadout has supplied it.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player setSpawnWeapon(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "switchToOffhand",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Select an offhand weapon the player already owns.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player switchToOffhand(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "itemWeaponSetAmmo",
+    "category": "Player inventory",
+    "receiver": "item",
+    "purpose": "Set the ammo carried by a dropped weapon pickup.",
+    "parameters": [
+      {
+        "name": "clip",
+        "detail": "Rounds in the dropped weapon's clip."
+      },
+      {
+        "name": "reserve",
+        "detail": "Additional reserve rounds supplied with it."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "dropped itemWeaponSetAmmo(4, 12);",
+    "arity": 2
+  },
+  {
+    "name": "setActionSlot",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Bind a player's action slot to a weapon, as the Zombies mine script does.",
+    "parameters": [
+      {
+        "name": "slot",
+        "detail": "Number of the action slot to update."
+      },
+      {
+        "name": "type",
+        "detail": "Use \"weapon\" for this binding."
+      },
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player setActionSlot(4, \"weapon\", \"mine_bouncing_betty\");",
+    "arity": 3
+  },
+  {
+    "name": "weaponClass",
+    "category": "Player inventory",
+    "receiver": "",
+    "purpose": "Look up the weapon's class for rules that treat pistols, rifles or other classes differently.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "The class name as text.",
+    "example": "is_pistol = weaponClass(weapon_id) == \"pistol\";",
+    "arity": 1
+  },
+  {
+    "name": "weaponType",
+    "category": "Player inventory",
+    "receiver": "",
+    "purpose": "Look up the weapon type from its definition.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "A type name, such as grenade.",
+    "example": "is_grenade = weaponType(weapon_id) == \"grenade\";",
+    "arity": 1
+  },
+  {
+    "name": "weaponClipSize",
+    "category": "Player inventory",
+    "receiver": "",
+    "purpose": "Look up how many rounds fit in the weapon's clip.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "A round count.",
+    "example": "capacity = weaponClipSize(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "weaponMaxAmmo",
+    "category": "Player inventory",
+    "receiver": "",
+    "purpose": "Read the maximum ammo allocation from the weapon definition.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "An ammo count.",
+    "example": "limit = weaponMaxAmmo(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "weaponStartAmmo",
+    "category": "Player inventory",
+    "receiver": "",
+    "purpose": "Read the starting ammo allocation from the weapon definition.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "An ammo count.",
+    "example": "ammo = weaponStartAmmo(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "weaponInventoryType",
+    "category": "Player inventory",
+    "receiver": "",
+    "purpose": "Look up how the item is classified in the inventory.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "An inventory type string.",
+    "example": "kind = weaponInventoryType(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "weaponAltWeaponName",
+    "category": "Player inventory",
+    "receiver": "",
+    "purpose": "Look up the alternate-mode weapon ID associated with a weapon.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "An alternate weapon name when one is configured.",
+    "example": "alternate = weaponAltWeaponName(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "weaponIsBoltAction",
+    "category": "Player inventory",
+    "receiver": "",
+    "purpose": "Test whether a weapon uses a bolt action.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "bolt_action = weaponIsBoltAction(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "weaponIsGasWeapon",
+    "category": "Player inventory",
+    "receiver": "",
+    "purpose": "Test whether the weapon is classified as a gas weapon.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "uses_gas = weaponIsGasWeapon(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "isWeaponClipOnly",
+    "category": "Player inventory",
+    "receiver": "",
+    "purpose": "Check whether the weapon stores its ammunition only in the clip.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "clip_only = isWeaponClipOnly(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "isWeaponDetonationTimed",
+    "category": "Player inventory",
+    "receiver": "",
+    "purpose": "Check whether the weapon definition uses timed detonation.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "has_timer = isWeaponDetonationTimed(weapon_id);",
+    "arity": 1
+  },
+  {
+    "name": "getWeaponModel",
+    "category": "Player inventory",
+    "receiver": "",
+    "purpose": "Look up the world model for a weapon so a script_model can display it.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Internal weapon ID used by the map, such as zombie_m1carbine."
+      }
+    ],
+    "returns": "An xmodel name.",
+    "example": "display setModel(getWeaponModel(weapon_id));",
+    "arity": 1
+  },
+  {
+    "name": "isFiring",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Test whether the player is currently firing.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "firing = player isFiring();",
+    "arity": 0
+  },
+  {
+    "name": "isThrowingGrenade",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Check whether the player is currently throwing a grenade.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "throwing = player isThrowingGrenade();",
+    "arity": 0
+  },
+  {
+    "name": "isMeleeing",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Test whether the player is performing a melee attack.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "swinging = player isMeleeing();",
+    "arity": 0
+  },
+  {
+    "name": "isOnGround",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Check whether the player is standing on the ground.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "grounded = player isOnGround();",
+    "arity": 0
+  },
+  {
+    "name": "isOnLadder",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Test whether the player is on a ladder.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "climbing = player isOnLadder();",
+    "arity": 0
+  },
+  {
+    "name": "isMantling",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Check whether the player is vaulting over an obstacle.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "vaulting = player isMantling();",
+    "arity": 0
+  },
+  {
+    "name": "secondaryOffhandButtonPressed",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Read whether the player's secondary offhand input is held.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "held = player secondaryOffhandButtonPressed();",
+    "arity": 0
+  },
+  {
+    "name": "getEye",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Read the player's eye position for a sight or interaction trace.",
+    "parameters": [],
+    "returns": "A world position vector.",
+    "example": "start = player getEye();",
+    "arity": 0
+  },
+  {
+    "name": "getPlayerViewHeight",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Read the vertical height of the player's view above their origin.",
+    "parameters": [],
+    "returns": "Height in world units.",
+    "example": "height = player getPlayerViewHeight();",
+    "arity": 0
+  },
+  {
+    "name": "playerADS",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Read how far the player has transitioned to aiming down sights.",
+    "parameters": [],
+    "returns": "Aim fraction. The stock utility tests whether it exceeds 0.5.",
+    "example": "aiming = player playerADS() > 0.5;",
+    "arity": 0
+  },
+  {
+    "name": "getStance",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Read the player's current posture.",
+    "parameters": [],
+    "returns": "A stance name such as crouch.",
+    "example": "crouching = player getStance() == \"crouch\";",
+    "arity": 0
+  },
+  {
+    "name": "isLookingAt",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Check whether the player is looking at a particular entity.",
+    "parameters": [
+      {
+        "name": "entity",
+        "detail": "World entity to test against the player's view."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "noticed = player isLookingAt(display);",
+    "arity": 1
+  },
+  {
+    "name": "getNumConnectedPlayers",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Count players already connected to this level.",
+    "parameters": [],
+    "returns": "An integer player count.",
+    "example": "connected = getNumConnectedPlayers();",
+    "arity": 0
+  },
+  {
+    "name": "getNumExpectedPlayers",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Read how many players the session expects. WaW compares this with the connected count before setting all_players_connected.",
+    "parameters": [],
+    "returns": "An integer player count.",
+    "example": "expected = getNumExpectedPlayers();",
+    "arity": 0
+  },
+  {
+    "name": "isSplitScreen",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Check whether the session is running in split-screen mode.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "split_screen = isSplitScreen();",
+    "arity": 0
+  },
+  {
+    "name": "setStance",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Put the player into the specified stance.",
+    "parameters": [
+      {
+        "name": "stance",
+        "detail": "Posture name, such as crouch."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player setStance(\"crouch\");",
+    "arity": 1
+  },
+  {
+    "name": "setMoveSpeedScale",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Scale the player's movement speed.",
+    "parameters": [
+      {
+        "name": "scale",
+        "detail": "Speed multiplier. Stock Zombies uses 0.3 to slow a player."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player setMoveSpeedScale(0.3);",
+    "arity": 1
+  },
+  {
+    "name": "setViewModel",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Change the player's first-person view model.",
+    "parameters": [
+      {
+        "name": "model",
+        "detail": "First-person model name available in the level."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player setViewModel(viewmodel_name);",
+    "arity": 1
+  },
+  {
+    "name": "getOrigin",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Read the entity's current world position.",
+    "parameters": [],
+    "returns": "An (x, y, z) vector.",
+    "example": "position = marker getOrigin();",
+    "arity": 0
+  },
+  {
+    "name": "getVelocity",
+    "category": "Movement",
+    "receiver": "entity",
+    "purpose": "Read current velocity, including its direction.",
+    "parameters": [],
+    "returns": "A velocity vector in world units per second.",
+    "example": "speed = length(player getVelocity());",
+    "arity": 0
+  },
+  {
+    "name": "localToWorldCoords",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Convert an offset in the entity's local coordinate system to a world position. This accounts for the entity's rotation.",
+    "parameters": [
+      {
+        "name": "offset",
+        "detail": "Offset vector measured from the entity's origin in its own axes."
+      }
+    ],
+    "returns": "A world position vector.",
+    "example": "button_pos = machine localToWorldCoords((24, 0, 48));",
+    "arity": 1
+  },
+  {
+    "name": "isTouching",
+    "category": "Interactions",
+    "receiver": "entity",
+    "purpose": "Check for contact with another entity. Zombies scripts use this to test whether a model is inside a volume.",
+    "parameters": [
+      {
+        "name": "other",
+        "detail": "The trigger volume or entity to test against."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "inside = player isTouching(room_volume);",
+    "arity": 1
+  },
+  {
+    "name": "getAttachSize",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Count models currently attached to this entity.",
+    "parameters": [],
+    "returns": "An integer attachment count.",
+    "example": "count = actor getAttachSize();",
+    "arity": 0
+  },
+  {
+    "name": "getAttachModelName",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Look up the model in one attachment slot.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Zero-based attachment index. Keep it below getAttachSize()."
+      }
+    ],
+    "returns": "An xmodel name.",
+    "example": "if (actor getAttachSize())\n    model = actor getAttachModelName(0);",
+    "arity": 1
+  },
+  {
+    "name": "getAttachTagName",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Read the tag carrying an attached model.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Zero-based attachment index. Keep it below getAttachSize()."
+      }
+    ],
+    "returns": "A tag name.",
+    "example": "if (actor getAttachSize())\n    tag = actor getAttachTagName(0);",
+    "arity": 1
+  },
+  {
+    "name": "detach",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Detach one model from its attachment point.",
+    "parameters": [
+      {
+        "name": "model",
+        "detail": "Internal xmodel name of the attachment."
+      },
+      {
+        "name": "tag",
+        "detail": "Name of the tag carrying the attachment. Use the same tag used to attach it."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "actor detach(hat_model, \"\");",
+    "arity": 2
+  },
+  {
+    "name": "detachAll",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Remove all models attached to the entity.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "actor detachAll();",
+    "arity": 0
+  },
+  {
+    "name": "enableLinkTo",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Allow an entity to be linked to another entity before calling linkTo.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "prop enableLinkTo();\nprop linkTo(carrier);",
+    "arity": 0
+  },
+  {
+    "name": "moveGravity",
+    "category": "Movement",
+    "receiver": "mover",
+    "purpose": "Move a script mover under gravity using a starting velocity for a specified duration.",
+    "parameters": [
+      {
+        "name": "velocity",
+        "detail": "Initial velocity vector."
+      },
+      {
+        "name": "seconds",
+        "detail": "Duration in seconds."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "prop moveGravity((80, 0, 120), 2);",
+    "arity": 2
+  },
+  {
+    "name": "rotateVelocity",
+    "category": "Movement",
+    "receiver": "mover",
+    "purpose": "Rotate a script mover at an angular velocity for a specified duration.",
+    "parameters": [
+      {
+        "name": "velocity",
+        "detail": "Pitch, yaw and roll velocities in degrees per second."
+      },
+      {
+        "name": "seconds",
+        "detail": "Duration in seconds."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "prop rotateVelocity((0, 90, 0), 2);",
+    "arity": 2
+  },
+  {
+    "name": "solid",
+    "category": "Movement",
+    "receiver": "brush",
+    "purpose": "Enable collision on a script brush so it can block movement.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "door solid();",
+    "arity": 0
+  },
+  {
+    "name": "notSolid",
+    "category": "Movement",
+    "receiver": "brush",
+    "purpose": "Disable collision on a script brush so characters can pass through it.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "door notSolid();",
+    "arity": 0
+  },
+  {
+    "name": "connectPaths",
+    "category": "Movement",
+    "receiver": "brush",
+    "purpose": "Allow AI navigation paths through this brush, for example after a door opens.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "door connectPaths();",
+    "arity": 0
+  },
+  {
+    "name": "disconnectPaths",
+    "category": "Movement",
+    "receiver": "brush",
+    "purpose": "Disconnect AI navigation paths affected by this brush, for example while a door is closed.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "door disconnectPaths();",
+    "arity": 0
+  },
+  {
+    "name": "physicsLaunch",
+    "category": "Movement",
+    "receiver": "model",
+    "purpose": "Apply a physics impulse to a model at a world position.",
+    "parameters": [
+      {
+        "name": "contact",
+        "detail": "World position at which the impulse is applied."
+      },
+      {
+        "name": "impulse",
+        "detail": "Vector giving the direction and strength of the push."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "prop physicsLaunch(prop.origin, (0, 0, 80));",
+    "arity": 2
+  },
+  {
+    "name": "getLightColor",
+    "category": "Lights and fog",
+    "receiver": "light",
+    "purpose": "Read the current RGB colour of a script-controlled light.",
+    "parameters": [],
+    "returns": "An RGB vector.",
+    "example": "original = light getLightColor();",
+    "arity": 0
+  },
+  {
+    "name": "getLightIntensity",
+    "category": "Lights and fog",
+    "receiver": "light",
+    "purpose": "Read the current brightness of a script-controlled light.",
+    "parameters": [],
+    "returns": "A numeric intensity.",
+    "example": "brightness = light getLightIntensity();",
+    "arity": 0
+  },
+  {
+    "name": "setLightColor",
+    "category": "Lights and fog",
+    "receiver": "light",
+    "purpose": "Change the RGB colour of this light.",
+    "parameters": [
+      {
+        "name": "color",
+        "detail": "Three colour components as one vector."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "light setLightColor((1, 0.3, 0.1));",
+    "arity": 1
+  },
+  {
+    "name": "setLightIntensity",
+    "category": "Lights and fog",
+    "receiver": "light",
+    "purpose": "Change how brightly this light shines.",
+    "parameters": [
+      {
+        "name": "intensity",
+        "detail": "Numeric intensity. Save the old value first to restore it later."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "light setLightIntensity(0.05);",
+    "arity": 1
+  },
+  {
+    "name": "getMapSunLight",
+    "category": "Lights and fog",
+    "receiver": "",
+    "purpose": "Read the map's sunlight colour before applying a temporary override.",
+    "parameters": [],
+    "returns": "An RGB vector.",
+    "example": "original_color = getMapSunLight();",
+    "arity": 0
+  },
+  {
+    "name": "getMapSunDirection",
+    "category": "Lights and fog",
+    "receiver": "",
+    "purpose": "Read the map's sun direction.",
+    "parameters": [],
+    "returns": "A direction vector.",
+    "example": "sun_direction = getMapSunDirection();",
+    "arity": 0
+  },
+  {
+    "name": "setSunLight",
+    "category": "Lights and fog",
+    "receiver": "",
+    "purpose": "Override the map's sunlight colour.",
+    "parameters": [
+      {
+        "name": "red",
+        "detail": "Strength of the red channel."
+      },
+      {
+        "name": "green",
+        "detail": "Strength of the green channel."
+      },
+      {
+        "name": "blue",
+        "detail": "Strength of the blue channel."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setSunLight(1, 0.8, 0.6);",
+    "arity": 3
+  },
+  {
+    "name": "setSunDirection",
+    "category": "Lights and fog",
+    "receiver": "",
+    "purpose": "Point the sun in a chosen direction.",
+    "parameters": [
+      {
+        "name": "direction",
+        "detail": "World direction vector. Use anglesToForward to convert Radiant angles."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setSunDirection(anglesToForward(marker.angles));",
+    "arity": 1
+  },
+  {
+    "name": "resetSunLight",
+    "category": "Lights and fog",
+    "receiver": "",
+    "purpose": "Remove the scripted colour override and restore the map's sunlight.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "resetSunLight();",
+    "arity": 0
+  },
+  {
+    "name": "resetSunDirection",
+    "category": "Lights and fog",
+    "receiver": "",
+    "purpose": "Restore the map's sun direction after a scripted override.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "resetSunDirection();",
+    "arity": 0
+  },
+  {
+    "name": "setVolFog",
+    "category": "Lights and fog",
+    "receiver": "",
+    "purpose": "Set fog that varies with both distance and height.",
+    "parameters": [
+      {
+        "name": "start",
+        "detail": "Distance where the fog begins."
+      },
+      {
+        "name": "halfwayDistance",
+        "detail": "Distance scale for half-density fog."
+      },
+      {
+        "name": "halfwayHeight",
+        "detail": "Vertical scale for the fog falloff."
+      },
+      {
+        "name": "baseHeight",
+        "detail": "Base world height for the fog layer."
+      },
+      {
+        "name": "red",
+        "detail": "Fog red component from 0 to 1."
+      },
+      {
+        "name": "green",
+        "detail": "Fog green component from 0 to 1."
+      },
+      {
+        "name": "blue",
+        "detail": "Fog blue component from 0 to 1."
+      },
+      {
+        "name": "seconds",
+        "detail": "Transition duration. Zero applies the settings immediately."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setVolFog(0, 800, 150, 64, 0.4, 0.45, 0.5, 1);",
+    "arity": 8
+  },
+  {
+    "name": "soundExists",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Check that a sound alias exists before asking an entity to play it.",
+    "parameters": [
+      {
+        "name": "alias",
+        "detail": "Sound alias included in the map."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "if (soundExists(chime_alias))\n    speaker playSound(chime_alias);",
+    "arity": 1
+  },
+  {
+    "name": "playSoundAtPosition",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Play a sound alias at a point without needing a speaker entity.",
+    "parameters": [
+      {
+        "name": "alias",
+        "detail": "Sound alias included in the map."
+      },
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "playSoundAtPosition(chime_alias, marker.origin);",
+    "arity": 2
+  },
+  {
+    "name": "playLocalSound",
+    "category": "Effects and sound",
+    "receiver": "player",
+    "purpose": "Play a sound for this player. Useful for an individual reward or prompt.",
+    "parameters": [
+      {
+        "name": "alias",
+        "detail": "Sound alias included in the map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player playLocalSound(chime_alias);",
+    "arity": 1
+  },
+  {
+    "name": "stopLocalSound",
+    "category": "Effects and sound",
+    "receiver": "player",
+    "purpose": "Stop the specified sound playing locally for this player.",
+    "parameters": [
+      {
+        "name": "alias",
+        "detail": "Sound alias included in the map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player stopLocalSound(chime_alias);",
+    "arity": 1
+  },
+  {
+    "name": "stopSounds",
+    "category": "Effects and sound",
+    "receiver": "entity",
+    "purpose": "Stop sounds playing on the entity. WaW uses this when a sound-emitting dog dies.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "actor stopSounds();",
+    "arity": 0
+  },
+  {
+    "name": "isWaitingOnSound",
+    "category": "Effects and sound",
+    "receiver": "entity",
+    "purpose": "Test whether a sound completion is pending before waiting for the completion notification.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "speaker playSound(chime_alias, \"chime_done\");\nif (speaker isWaitingOnSound())\n    speaker waittill(\"chime_done\");",
+    "arity": 0
+  },
+  {
+    "name": "setReverb",
+    "category": "Effects and sound",
+    "receiver": "player",
+    "purpose": "Apply an environmental reverb to one player, for example as they enter a room.",
+    "parameters": [
+      {
+        "name": "priority",
+        "detail": "Reverb slot, such as snd_enveffectsprio_level."
+      },
+      {
+        "name": "roomType",
+        "detail": "Reverb room preset."
+      },
+      {
+        "name": "dry",
+        "detail": "Amount of unprocessed sound."
+      },
+      {
+        "name": "wet",
+        "detail": "Amount of reverberated sound."
+      },
+      {
+        "name": "fade",
+        "detail": "Transition time in seconds."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player setReverb(\"snd_enveffectsprio_level\", room_type, 1, 0.5, 2);",
+    "arity": 5
+  },
+  {
+    "name": "deactivateReverb",
+    "category": "Effects and sound",
+    "receiver": "player",
+    "purpose": "Fade out a reverb previously applied to the player.",
+    "parameters": [
+      {
+        "name": "priority",
+        "detail": "Reverb slot to remove."
+      },
+      {
+        "name": "seconds",
+        "detail": "Duration in seconds."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player deactivateReverb(\"snd_enveffectsprio_level\", 2);",
+    "arity": 2
+  },
+  {
+    "name": "playRumbleOnEntity",
+    "category": "Effects and sound",
+    "receiver": "entity",
+    "purpose": "Play a controller rumble at an entity.",
+    "parameters": [
+      {
+        "name": "rumble",
+        "detail": "Name of the precached rumble definition."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player playRumbleOnEntity(\"damage_heavy\");",
+    "arity": 1
+  },
+  {
+    "name": "playRumbleLoopOnEntity",
+    "category": "Effects and sound",
+    "receiver": "entity",
+    "purpose": "Start a repeating controller rumble at the entity.",
+    "parameters": [
+      {
+        "name": "rumble",
+        "detail": "Name of the precached rumble definition."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player playRumbleLoopOnEntity(\"damage_heavy\");",
+    "arity": 1
+  },
+  {
+    "name": "stopRumble",
+    "category": "Effects and sound",
+    "receiver": "entity",
+    "purpose": "Stop the named controller rumble on the entity.",
+    "parameters": [
+      {
+        "name": "rumble",
+        "detail": "Name of the precached rumble definition."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player stopRumble(\"damage_heavy\");",
+    "arity": 1
+  },
+  {
+    "name": "playRumbleOnPosition",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Play a positional rumble effect centred at a world position.",
+    "parameters": [
+      {
+        "name": "rumble",
+        "detail": "Precached rumble definition."
+      },
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "playRumbleOnPosition(\"explosion_generic\", marker.origin);",
+    "arity": 2
+  },
+  {
+    "name": "shellShock",
+    "category": "Effects and sound",
+    "receiver": "player",
+    "purpose": "Apply a named shellshock effect to the player for a limited time.",
+    "parameters": [
+      {
+        "name": "preset",
+        "detail": "Precached shellshock definition."
+      },
+      {
+        "name": "seconds",
+        "detail": "Duration in seconds."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player shellShock(\"electrocution\", 1);",
+    "arity": 2
+  },
+  {
+    "name": "stopShellShock",
+    "category": "Effects and sound",
+    "receiver": "player",
+    "purpose": "End the player's active shellshock effect.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player stopShellShock();",
+    "arity": 0
+  },
+  {
+    "name": "visionSetNaked",
+    "category": "Vision",
+    "receiver": "player",
+    "purpose": "Blend the player's normal vision to another vision preset.",
+    "parameters": [
+      {
+        "name": "preset",
+        "detail": "Name of a vision file included in the map, without its extension."
+      },
+      {
+        "name": "seconds",
+        "detail": "Duration in seconds."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player visionSetNaked(\"zombie_turned\", 1);",
+    "arity": 2
+  },
+  {
+    "name": "visionSetNight",
+    "category": "Vision",
+    "receiver": "",
+    "purpose": "Choose the vision preset for night vision.",
+    "parameters": [
+      {
+        "name": "preset",
+        "detail": "Name of a night-vision preset."
+      },
+      {
+        "name": "seconds",
+        "detail": "Duration in seconds."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "visionSetNight(night_preset, 1);",
+    "arity": 2
+  },
+  {
+    "name": "newTeamHudElem",
+    "category": "HUD",
+    "receiver": "",
+    "purpose": "Create a HUD element visible to members of one multiplayer team.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "Team identifier used by this game mode."
+      }
+    ],
+    "returns": "A HUD element.",
+    "example": "counter = newTeamHudElem(\"allies\");\ncounter setValue(0);",
+    "arity": 1
+  },
+  {
+    "name": "changeFontScaleOverTime",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Animate the HUD font size to the fontScale assigned immediately after this call.",
+    "parameters": [
+      {
+        "name": "seconds",
+        "detail": "Duration in seconds."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "label changeFontScaleOverTime(0.5);\nlabel.fontScale = 2;",
+    "arity": 1
+  },
+  {
+    "name": "setPlayerNameString",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Display a player's name in this HUD element.",
+    "parameters": [
+      {
+        "name": "player",
+        "detail": "The player whose name the element should show."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "label setPlayerNameString(winner);",
+    "arity": 1
+  },
+  {
+    "name": "setTargetEnt",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Make a world-space HUD marker follow an entity.",
+    "parameters": [
+      {
+        "name": "target",
+        "detail": "Entity to follow."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "marker setTargetEnt(payload);",
+    "arity": 1
+  },
+  {
+    "name": "clearTargetEnt",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Remove a HUD marker's link to its target entity.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "marker clearTargetEnt();",
+    "arity": 0
+  },
+  {
+    "name": "setTenthsTimer",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Display a countdown including tenths of a second.",
+    "parameters": [
+      {
+        "name": "seconds",
+        "detail": "Starting time in seconds."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "clock setTenthsTimer(30);",
+    "arity": 1
+  },
+  {
+    "name": "setTenthsTimerUp",
+    "category": "HUD",
+    "receiver": "hud",
+    "purpose": "Display elapsed time counting up in tenths of a second.",
+    "parameters": [
+      {
+        "name": "seconds",
+        "detail": "Starting time in seconds."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "clock setTenthsTimerUp(0);",
+    "arity": 1
+  },
+  {
+    "name": "precacheMenu",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Register a menu during level setup before opening it for a player.",
+    "parameters": [
+      {
+        "name": "menu_name",
+        "detail": "Asset identifier included with this map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "precacheMenu(menu_name);",
+    "arity": 1
+  },
+  {
+    "name": "precacheRumble",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Register a rumble definition during level setup.",
+    "parameters": [
+      {
+        "name": "rumble_name",
+        "detail": "Asset identifier included with this map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "precacheRumble(rumble_name);",
+    "arity": 1
+  },
+  {
+    "name": "precacheShellShock",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Register a shellshock preset during level setup.",
+    "parameters": [
+      {
+        "name": "preset",
+        "detail": "Asset identifier included with this map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "precacheShellShock(preset);",
+    "arity": 1
+  },
+  {
+    "name": "precacheHeadIcon",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Register a material used as a player head icon.",
+    "parameters": [
+      {
+        "name": "icon_material",
+        "detail": "Asset identifier included with this map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "precacheHeadIcon(icon_material);",
+    "arity": 1
+  },
+  {
+    "name": "precacheStatusIcon",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Register a material used as a multiplayer status icon.",
+    "parameters": [
+      {
+        "name": "icon_material",
+        "detail": "Asset identifier included with this map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "precacheStatusIcon(icon_material);",
+    "arity": 1
+  },
+  {
+    "name": "precacheLocationSelector",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Register a map location-selection material during level setup.",
+    "parameters": [
+      {
+        "name": "selector_material",
+        "detail": "Asset identifier included with this map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "precacheLocationSelector(selector_material);",
+    "arity": 1
+  },
+  {
+    "name": "precacheTurret",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Register a turret weapon definition during level setup.",
+    "parameters": [
+      {
+        "name": "turret_weapon",
+        "detail": "Asset identifier included with this map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "precacheTurret(turret_weapon);",
+    "arity": 1
+  },
+  {
+    "name": "precacheVehicle",
+    "category": "Messages and setup",
+    "receiver": "",
+    "purpose": "Register a vehicle type during level setup.",
+    "parameters": [
+      {
+        "name": "vehicle_type",
+        "detail": "Asset identifier included with this map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "precacheVehicle(vehicle_type);",
+    "arity": 1
+  },
+  {
+    "name": "closeMenu",
+    "category": "Menus",
+    "receiver": "player",
+    "purpose": "Close the open scripted menu for this player.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player closeMenu();",
+    "arity": 0
+  },
+  {
+    "name": "closeInGameMenu",
+    "category": "Menus",
+    "receiver": "player",
+    "purpose": "Close the player's in-game menu.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player closeInGameMenu();",
+    "arity": 0
+  },
+  {
+    "name": "openMenu",
+    "category": "Menus",
+    "receiver": "player",
+    "purpose": "Open a precached scripted menu for this player.",
+    "parameters": [
+      {
+        "name": "menu",
+        "detail": "Name of the menu registered during setup."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player openMenu(menu_name);",
+    "arity": 1
+  },
+  {
+    "name": "beginLocationSelection",
+    "category": "Menus",
+    "receiver": "player",
+    "purpose": "Open the multiplayer map location selector for this player.",
+    "parameters": [
+      {
+        "name": "material",
+        "detail": "Precached selector material."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player beginLocationSelection(\"map_squad_command\");",
+    "arity": 1
+  },
+  {
+    "name": "endLocationSelection",
+    "category": "Menus",
+    "receiver": "player",
+    "purpose": "Close the player's location selector once the choice has finished or been cancelled.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player endLocationSelection();",
+    "arity": 0
+  },
+  {
+    "name": "getAllNodes",
+    "category": "Navigation",
+    "receiver": "",
+    "purpose": "Collect the map's navigation nodes for inspection or setup.",
+    "parameters": [],
+    "returns": "An array of navigation nodes.",
+    "example": "nodes = getAllNodes();",
+    "arity": 0
+  },
+  {
+    "name": "getAllVehicleNodes",
+    "category": "Navigation",
+    "receiver": "",
+    "purpose": "Collect all vehicle path nodes in this map.",
+    "parameters": [],
+    "returns": "An array of vehicle nodes.",
+    "example": "route_nodes = getAllVehicleNodes();",
+    "arity": 0
+  },
+  {
+    "name": "getSpawnerArray",
+    "category": "Navigation",
+    "receiver": "",
+    "purpose": "Collect AI spawners placed in the map.",
+    "parameters": [],
+    "returns": "An array of spawner entities.",
+    "example": "spawners = getSpawnerArray();",
+    "arity": 0
+  },
+  {
+    "name": "getSpawnerTeamArray",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Collect map spawners assigned to a particular team.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "Team identifier used by this game mode."
+      }
+    ],
+    "returns": "An array of spawner entities.",
+    "example": "spawners = getSpawnerTeamArray(\"axis\");",
+    "arity": 1
+  },
+  {
+    "name": "getAISpeciesArray",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Collect AI actors by team and species.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "Team identifier used by this game mode."
+      },
+      {
+        "name": "species",
+        "detail": "Species filter. Stock Zombies uses all to include every species."
+      }
+    ],
+    "returns": "An array of actors.",
+    "example": "enemies = getAISpeciesArray(\"axis\", \"all\");",
+    "arity": 2
+  },
+  {
+    "name": "isAI",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Check whether an entity is an AI actor before running actor-specific behaviour.",
+    "parameters": [
+      {
+        "name": "target",
+        "detail": "Entity to target."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "if (isAI(activator))\n    activator setGoalPos(marker.origin);",
+    "arity": 1
+  },
+  {
+    "name": "isSentient",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Check whether an entity has the engine's sentient character state.",
+    "parameters": [
+      {
+        "name": "target",
+        "detail": "Entity to target."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "character = isSentient(target);",
+    "arity": 1
+  },
+  {
+    "name": "doSpawn",
+    "category": "AI",
+    "receiver": "spawner",
+    "purpose": "Request one spawn from this map spawner.",
+    "parameters": [],
+    "returns": "The spawned actor when successful.",
+    "example": "actor = spawner doSpawn();\nif (isDefined(actor))\n    actor setGoalPos(marker.origin);",
+    "arity": 0
+  },
+  {
+    "name": "spawnActor",
+    "category": "AI",
+    "receiver": "spawner",
+    "purpose": "Spawn an actor from this actor spawner. WaW's dog manager uses the returned actor to set its goal.",
+    "parameters": [],
+    "returns": "The spawned actor when successful.",
+    "example": "actor = spawner spawnActor();\nif (isDefined(actor))\n    actor setGoalPos(marker.origin);",
+    "arity": 0
+  },
+  {
+    "name": "setSpawnerTeam",
+    "category": "AI",
+    "receiver": "spawner",
+    "purpose": "Assign a team to this actor spawner.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "Team identifier used by this game mode."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "spawner setSpawnerTeam(\"axis\");",
+    "arity": 1
+  },
+  {
+    "name": "getNegotiationStartNode",
+    "category": "Navigation",
+    "receiver": "actor",
+    "purpose": "Read the starting node of the actor's current traversal.",
+    "parameters": [],
+    "returns": "The start node when one is active.",
+    "example": "node = actor getNegotiationStartNode();",
+    "arity": 0
+  },
+  {
+    "name": "getNegotiationEndNode",
+    "category": "Navigation",
+    "receiver": "actor",
+    "purpose": "Read the destination node of the actor's current traversal.",
+    "parameters": [],
+    "returns": "The end node when one is active.",
+    "example": "node = actor getNegotiationEndNode();",
+    "arity": 0
+  },
+  {
+    "name": "setGoalEntity",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Make an entity the actor's navigation goal.",
+    "parameters": [
+      {
+        "name": "target",
+        "detail": "Entity to target."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "guard setGoalEntity(escort_target);",
+    "arity": 1
+  },
+  {
+    "name": "setGoalVolume",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Assign a map volume to the actor's goal.",
+    "parameters": [
+      {
+        "name": "volume",
+        "detail": "Map volume entity."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "guard setGoalVolume(patrol_area);",
+    "arity": 1
+  },
+  {
+    "name": "clearGoalVolume",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Clear the actor's assigned goal volume.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "guard clearGoalVolume();",
+    "arity": 0
+  },
+  {
+    "name": "setGoalYaw",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Specify the yaw the actor should face at its goal.",
+    "parameters": [
+      {
+        "name": "degrees",
+        "detail": "Yaw angle in degrees."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "guard setGoalYaw(marker.angles[1]);",
+    "arity": 1
+  },
+  {
+    "name": "clearGoalYaw",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Release the assigned facing direction at the actor's goal.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "guard clearGoalYaw();",
+    "arity": 0
+  },
+  {
+    "name": "setTargetYaw",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Set the actor's target facing angle.",
+    "parameters": [
+      {
+        "name": "degrees",
+        "detail": "Yaw angle in degrees."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "guard setTargetYaw(marker.angles[1]);",
+    "arity": 1
+  },
+  {
+    "name": "clearTargetYaw",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Remove the actor's explicit target yaw.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "guard clearTargetYaw();",
+    "arity": 0
+  },
+  {
+    "name": "setRunToPos",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Have the actor run to a position inside its current goal radius.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "guard setRunToPos(marker.origin);\nguard waittill(\"runto_arrived\");",
+    "arity": 1
+  },
+  {
+    "name": "clearEnemy",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Clear the actor's current enemy selection.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "guard clearEnemy();",
+    "arity": 0
+  },
+  {
+    "name": "aimAtPos",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Direct the actor's aim towards a world position.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "guard aimAtPos(marker.origin);",
+    "arity": 1
+  },
+  {
+    "name": "forceTeleport",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Relocate an actor immediately and give it a new orientation.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      },
+      {
+        "name": "angles",
+        "detail": "Destination pitch, yaw and roll."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "guard forceTeleport(marker.origin, marker.angles);",
+    "arity": 2
+  },
+  {
+    "name": "allowedStances",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Restrict the actor to the supplied stance. The Zombies spawner uses this for standing and crawling actors.",
+    "parameters": [
+      {
+        "name": "stance",
+        "detail": "Stance to permit, such as stand or prone."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "zombie allowedStances(\"prone\");",
+    "arity": 1
+  },
+  {
+    "name": "setLookAtEnt",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Choose an entity for the actor to look at.",
+    "parameters": [
+      {
+        "name": "target",
+        "detail": "Entity to target."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "guard setLookAtEnt(speaker);",
+    "arity": 1
+  },
+  {
+    "name": "clearLookAtEnt",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Release the entity the actor was told to look at.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "guard clearLookAtEnt();",
+    "arity": 0
+  },
+  {
+    "name": "setFixedNodeSafeVolume",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Assign the volume used by the actor's fixed-node safety checks.",
+    "parameters": [
+      {
+        "name": "volume",
+        "detail": "Map volume entity."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "guard setFixedNodeSafeVolume(room_volume);",
+    "arity": 1
+  },
+  {
+    "name": "clearFixedNodeSafeVolume",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Remove the fixed-node safety volume assigned to the actor.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "guard clearFixedNodeSafeVolume();",
+    "arity": 0
+  },
+  {
+    "name": "orientMode",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Choose how the actor faces while moving.",
+    "parameters": [
+      {
+        "name": "mode",
+        "detail": "Orientation mode. The face motion mode turns the actor towards its travel direction."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "guard orientMode(\"face motion\");",
+    "arity": 1
+  },
+  {
+    "name": "startRagdoll",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Start ragdoll physics on the character during its death sequence.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "body startRagdoll();",
+    "arity": 0
+  },
+  {
+    "name": "mayMoveToPoint",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Check whether the actor may move to a world position.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "reachable = guard mayMoveToPoint(marker.origin);",
+    "arity": 1
+  },
+  {
+    "name": "isInGoal",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Check whether a position lies within the actor's current goal.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "at_goal = guard isInGoal(marker.origin);",
+    "arity": 1
+  },
+  {
+    "name": "isKnownEnemyInRadius",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Check whether the actor knows of an enemy within a radius of a world position.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      },
+      {
+        "name": "radius",
+        "detail": "Search radius in world units."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "unsafe = guard isKnownEnemyInRadius(post.origin, 128);",
+    "arity": 2
+  },
+  {
+    "name": "isKnownEnemyInVolume",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Check the actor's known enemies against a map volume.",
+    "parameters": [
+      {
+        "name": "volume",
+        "detail": "Map volume entity."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "occupied = guard isKnownEnemyInVolume(room_volume);",
+    "arity": 1
+  },
+  {
+    "name": "isRagdoll",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Test whether the character has entered ragdoll physics.",
+    "parameters": [],
+    "returns": "A truth value.",
+    "example": "active = body isRagdoll();",
+    "arity": 0
+  },
+  {
+    "name": "createThreatBiasGroup",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Create a named group for AI targeting preferences.",
+    "parameters": [
+      {
+        "name": "group",
+        "detail": "Named threat-bias group."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "createThreatBiasGroup(\"escort\");",
+    "arity": 1
+  },
+  {
+    "name": "threatBiasGroupExists",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Check whether a threat-bias group has already been created.",
+    "parameters": [
+      {
+        "name": "group",
+        "detail": "Named threat-bias group."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "if (!threatBiasGroupExists(\"escort\"))\n    createThreatBiasGroup(\"escort\");",
+    "arity": 1
+  },
+  {
+    "name": "getThreatBiasGroup",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Read the current AI threat-bias group before changing it.",
+    "parameters": [],
+    "returns": "The group name.",
+    "example": "old_group = guard getThreatBiasGroup();",
+    "arity": 0
+  },
+  {
+    "name": "setThreatBiasGroup",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Assign an actor to a previously created threat-bias group.",
+    "parameters": [
+      {
+        "name": "group",
+        "detail": "Named threat-bias group."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "guard setThreatBiasGroup(\"escort\");",
+    "arity": 1
+  },
+  {
+    "name": "setThreatBiasAgainstAll",
+    "category": "AI",
+    "receiver": "",
+    "purpose": "Set one group's threat bias against the other groups.",
+    "parameters": [
+      {
+        "name": "group",
+        "detail": "Named threat-bias group."
+      },
+      {
+        "name": "bias",
+        "detail": "Signed adjustment. Stock scripts use a negative value to lower priority."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setThreatBiasAgainstAll(\"escort\", -200);",
+    "arity": 2
+  },
+  {
+    "name": "getVehicleNode",
+    "category": "Vehicles",
+    "receiver": "",
+    "purpose": "Find a single vehicle node by a map key.",
+    "parameters": [
+      {
+        "name": "value",
+        "detail": "Text to match."
+      },
+      {
+        "name": "field",
+        "detail": "Radiant key to search."
+      }
+    ],
+    "returns": "A vehicle node, or undefined if none matches.",
+    "example": "node = getVehicleNode(\"truck_start\", \"targetname\");",
+    "arity": 2
+  },
+  {
+    "name": "getVehicleNodeArray",
+    "category": "Vehicles",
+    "receiver": "",
+    "purpose": "Collect vehicle nodes that share a map key value.",
+    "parameters": [
+      {
+        "name": "value",
+        "detail": "Text to match."
+      },
+      {
+        "name": "field",
+        "detail": "Radiant key to search."
+      }
+    ],
+    "returns": "An array of vehicle nodes.",
+    "example": "stops = getVehicleNodeArray(\"convoy_stop\", \"script_noteworthy\");",
+    "arity": 2
+  },
+  {
+    "name": "attachPath",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Attach the vehicle to a path starting at the supplied vehicle node.",
+    "parameters": [
+      {
+        "name": "startNode",
+        "detail": "First vehicle path node."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "truck attachPath(start_node);",
+    "arity": 1
+  },
+  {
+    "name": "startPath",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Start travelling along the attached vehicle path.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "truck startPath();\ntruck waittill(\"reached_end_node\");",
+    "arity": 0
+  },
+  {
+    "name": "setVehGoalPos",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Give the vehicle a world position to drive towards.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "truck setVehGoalPos(marker.origin);\ntruck waittill(\"goal\");",
+    "arity": 1
+  },
+  {
+    "name": "setVehicleTeam",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Assign the vehicle to a team.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "Team identifier used by this game mode."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "truck setVehicleTeam(\"allies\");",
+    "arity": 1
+  },
+  {
+    "name": "setVehWeapon",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Select the weapon used by the vehicle.",
+    "parameters": [
+      {
+        "name": "weapon",
+        "detail": "Vehicle weapon definition supported by this vehicle."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "tank setVehWeapon(turret_weapon);",
+    "arity": 1
+  },
+  {
+    "name": "startEngineSound",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Start the vehicle's configured engine sound.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "truck startEngineSound();",
+    "arity": 0
+  },
+  {
+    "name": "makeVehicleUsable",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Allow the player to interact with the vehicle.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "truck makeVehicleUsable();",
+    "arity": 0
+  },
+  {
+    "name": "makeVehicleUnusable",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Disable player use of the vehicle.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "truck makeVehicleUnusable();",
+    "arity": 0
+  },
+  {
+    "name": "setWaitNode",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Assign a vehicle node at which the vehicle should wait.",
+    "parameters": [
+      {
+        "name": "node",
+        "detail": "Vehicle route node."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "truck setWaitNode(stop_node);",
+    "arity": 1
+  },
+  {
+    "name": "removeVehicleFromCompass",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Remove the vehicle's marker from the compass.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "truck removeVehicleFromCompass();",
+    "arity": 0
+  },
+  {
+    "name": "getVehOccupants",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Collect entities riding in this vehicle.",
+    "parameters": [],
+    "returns": "An array of occupants.",
+    "example": "riders = truck getVehOccupants();",
+    "arity": 0
+  },
+  {
+    "name": "vehGetModel",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Read the vehicle's current model name.",
+    "parameters": [],
+    "returns": "An xmodel name.",
+    "example": "model = truck vehGetModel();",
+    "arity": 0
+  },
+  {
+    "name": "getSpeedMPH",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Read the vehicle's current speed in miles per hour.",
+    "parameters": [],
+    "returns": "A speed in MPH.",
+    "example": "speed = truck getSpeedMPH();",
+    "arity": 0
+  },
+  {
+    "name": "setLeftArc",
+    "category": "Turrets",
+    "receiver": "turret",
+    "purpose": "Limit the turret's horizontal sweep to the left.",
+    "parameters": [
+      {
+        "name": "degrees",
+        "detail": "Left rotation limit in degrees."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "turret setLeftArc(60);",
+    "arity": 1
+  },
+  {
+    "name": "setRightArc",
+    "category": "Turrets",
+    "receiver": "turret",
+    "purpose": "Limit the turret's horizontal sweep to the right.",
+    "parameters": [
+      {
+        "name": "degrees",
+        "detail": "Right rotation limit in degrees."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "turret setRightArc(60);",
+    "arity": 1
+  },
+  {
+    "name": "makeTurretUsable",
+    "category": "Turrets",
+    "receiver": "turret",
+    "purpose": "Enable the turret for use.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "turret makeTurretUsable();",
+    "arity": 0
+  },
+  {
+    "name": "makeTurretUnusable",
+    "category": "Turrets",
+    "receiver": "turret",
+    "purpose": "Disable use of the turret.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "turret makeTurretUnusable();",
+    "arity": 0
+  },
+  {
+    "name": "setTurretTeam",
+    "category": "Turrets",
+    "receiver": "turret",
+    "purpose": "Associate the turret with a team.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "Team identifier used by this game mode."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "turret setTurretTeam(\"axis\");",
+    "arity": 1
+  },
+  {
+    "name": "setTargetEntity",
+    "category": "Turrets",
+    "receiver": "turret",
+    "purpose": "Set the entity the turret should aim at.",
+    "parameters": [
+      {
+        "name": "target",
+        "detail": "Entity to target."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "turret setTargetEntity(target);",
+    "arity": 1
+  },
+  {
+    "name": "clearTargetEntity",
+    "category": "Turrets",
+    "receiver": "turret",
+    "purpose": "Clear the turret's assigned target entity.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "turret clearTargetEntity();",
+    "arity": 0
+  },
+  {
+    "name": "setMode",
+    "category": "Turrets",
+    "receiver": "turret",
+    "purpose": "Choose the turret control mode. The stock manual sequence assigns a target and starts firing explicitly.",
+    "parameters": [
+      {
+        "name": "mode",
+        "detail": "Turret control mode, such as manual or auto_ai."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "turret setMode(\"manual\");",
+    "arity": 1
+  },
+  {
+    "name": "startFiring",
+    "category": "Turrets",
+    "receiver": "turret",
+    "purpose": "Start the turret firing at its assigned target.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "turret startFiring();",
+    "arity": 0
+  },
+  {
+    "name": "stopFiring",
+    "category": "Turrets",
+    "receiver": "turret",
+    "purpose": "Stop scripted turret fire.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "turret stopFiring();",
+    "arity": 0
+  },
+  {
+    "name": "useBy",
+    "category": "Turrets",
+    "receiver": "turret",
+    "purpose": "Put a player onto a usable turret.",
+    "parameters": [
+      {
+        "name": "player",
+        "detail": "Player to operate the turret."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "turret makeTurretUsable();\nturret useBy(player);",
+    "arity": 1
+  },
+  {
+    "name": "getTurretOwner",
+    "category": "Turrets",
+    "receiver": "turret",
+    "purpose": "Read the entity operating the turret.",
+    "parameters": [],
+    "returns": "The operator, or undefined when unoccupied.",
+    "example": "operator = turret getTurretOwner();",
+    "arity": 0
+  },
+  {
+    "name": "getTurret",
+    "category": "Turrets",
+    "receiver": "actor",
+    "purpose": "Read the turret currently assigned to this actor.",
+    "parameters": [],
+    "returns": "The turret or undefined.",
+    "example": "turret = guard getTurret();",
+    "arity": 0
+  },
+  {
+    "name": "canUseTurret",
+    "category": "Turrets",
+    "receiver": "actor",
+    "purpose": "Test whether this actor can operate the specified turret.",
+    "parameters": [
+      {
+        "name": "turret",
+        "detail": "Placed turret entity."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "can_mount = guard canUseTurret(turret);",
+    "arity": 1
+  },
+  {
+    "name": "useTurret",
+    "category": "Turrets",
+    "receiver": "actor",
+    "purpose": "Assign an AI actor to operate the turret.",
+    "parameters": [
+      {
+        "name": "turret",
+        "detail": "Placed turret entity."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "guard useTurret(turret);",
+    "arity": 1
+  },
+  {
+    "name": "stopUseTurret",
+    "category": "Turrets",
+    "receiver": "actor",
+    "purpose": "End the AI actor's use of its current turret.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "guard stopUseTurret();",
+    "arity": 0
+  },
+  {
+    "name": "isTurretActive",
+    "category": "Turrets",
+    "receiver": "",
+    "purpose": "Check whether a turret is active.",
+    "parameters": [
+      {
+        "name": "turret",
+        "detail": "Turret entity to inspect."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "active = isTurretActive(turret);",
+    "arity": 1
+  },
+  {
+    "name": "isTurretFiring",
+    "category": "Turrets",
+    "receiver": "",
+    "purpose": "Check whether a turret is firing.",
+    "parameters": [
+      {
+        "name": "turret",
+        "detail": "Turret entity to inspect."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "active = isTurretFiring(turret);",
+    "arity": 1
+  },
+  {
+    "name": "objective_current",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Mark an existing objective as the current one.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Previously created objective slot."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "objective_current(1);",
+    "arity": 1
+  },
+  {
+    "name": "objective_additionalcurrent",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Mark another existing objective as current alongside the main objective.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Previously created objective slot."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "objective_additionalcurrent(2);",
+    "arity": 1
+  },
+  {
+    "name": "objective_string",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Change the objective's displayed text.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Previously created objective slot."
+      },
+      {
+        "name": "text",
+        "detail": "Localized objective string included in the level."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "objective_string(1, objective_text);",
+    "arity": 2
+  },
+  {
+    "name": "objective_string_nomessage",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Update objective text without displaying an objective update message.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Previously created objective slot."
+      },
+      {
+        "name": "text",
+        "detail": "Localized objective string included in the level."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "objective_string_nomessage(1, objective_text);",
+    "arity": 2
+  },
+  {
+    "name": "objective_team",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Assign an objective to a multiplayer team.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Previously created objective slot."
+      },
+      {
+        "name": "team",
+        "detail": "Team identifier used by this game mode."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "objective_team(1, \"allies\");",
+    "arity": 2
+  },
+  {
+    "name": "acos",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Recover an angle from a cosine. Stock scripts compare the angle between two normalized directions to a viewing threshold.",
+    "parameters": [
+      {
+        "name": "cosine",
+        "detail": "Value between -1 and 1."
+      }
+    ],
+    "returns": "Angle in degrees.",
+    "example": "angle = acos(vectorDot(forward, direction));",
+    "arity": 1
+  },
+  {
+    "name": "atan",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Convert a rise-to-run ratio into an angle.",
+    "parameters": [
+      {
+        "name": "ratio",
+        "detail": "Ratio whose inverse tangent is needed."
+      }
+    ],
+    "returns": "Angle in degrees.",
+    "example": "slope = atan(rise / run);",
+    "arity": 1
+  },
+  {
+    "name": "tan",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Convert an angle into the ratio of rise to horizontal run.",
+    "parameters": [
+      {
+        "name": "degrees",
+        "detail": "Angle in degrees."
+      }
+    ],
+    "returns": "A numeric ratio.",
+    "example": "rise = tan(15) * horizontal_distance;",
+    "arity": 1
+  },
+  {
+    "name": "lengthSquared",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Compare vector magnitudes without computing a square root.",
+    "parameters": [
+      {
+        "name": "vector",
+        "detail": "A displacement or velocity vector."
+      }
+    ],
+    "returns": "Squared length.",
+    "example": "moving = lengthSquared(current - previous) > 64;",
+    "arity": 1
+  },
+  {
+    "name": "closer",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Test which of two positions is nearer to a reference position.",
+    "parameters": [
+      {
+        "name": "origin",
+        "detail": "Position to measure from."
+      },
+      {
+        "name": "candidate",
+        "detail": "Position being tested."
+      },
+      {
+        "name": "other",
+        "detail": "Position to compare it with."
+      }
+    ],
+    "returns": "True if the candidate is closer.",
+    "example": "nearer = closer(player.origin, a.origin, b.origin);",
+    "arity": 3
+  },
+  {
+    "name": "pointOnSegmentNearestToPoint",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Find the closest point on a finite line segment to another position.",
+    "parameters": [
+      {
+        "name": "start",
+        "detail": "First end of the segment."
+      },
+      {
+        "name": "end",
+        "detail": "Other end of the segment."
+      },
+      {
+        "name": "point",
+        "detail": "Position to measure from."
+      }
+    ],
+    "returns": "A world position on the segment.",
+    "example": "nearest = pointOnSegmentNearestToPoint(a.origin, b.origin, player.origin);",
+    "arity": 3
+  },
+  {
+    "name": "vectorLerp",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Blend two vectors. The stock lighting script uses this to fade between RGB colours.",
+    "parameters": [
+      {
+        "name": "from",
+        "detail": "Starting vector."
+      },
+      {
+        "name": "to",
+        "detail": "Ending vector."
+      },
+      {
+        "name": "fraction",
+        "detail": "Use 0 for the start, 1 for the end or 0.5 for halfway."
+      }
+    ],
+    "returns": "An interpolated vector.",
+    "example": "halfway = vectorLerp(start_color, end_color, 0.5);",
+    "arity": 3
+  },
+  {
+    "name": "tableLookup",
+    "category": "Math and collections",
+    "receiver": "",
+    "purpose": "Find a row in a packaged CSV by matching one column and read the value from another column.",
+    "parameters": [
+      {
+        "name": "table",
+        "detail": "CSV asset path."
+      },
+      {
+        "name": "searchColumn",
+        "detail": "Zero-based index of the column to match."
+      },
+      {
+        "name": "key",
+        "detail": "Value to find."
+      },
+      {
+        "name": "resultColumn",
+        "detail": "Zero-based index of the column to return."
+      }
+    ],
+    "returns": "Text from the matching row. Convert it before using it as a number.",
+    "example": "setting = tableLookup(\"mp/zombiemode.csv\", 0, setting_name, 1);",
+    "arity": 4
+  },
+  {
+    "name": "getTimeScale",
+    "category": "Settings and time",
+    "receiver": "",
+    "purpose": "Read the current game time multiplier before changing it.",
+    "parameters": [],
+    "returns": "A numeric multiplier.",
+    "example": "original_speed = getTimeScale();",
+    "arity": 0
+  },
+  {
+    "name": "setTimeScale",
+    "category": "Settings and time",
+    "receiver": "",
+    "purpose": "Change the speed at which game time passes.",
+    "parameters": [
+      {
+        "name": "scale",
+        "detail": "Game time multiplier. Use 1 for normal speed."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "old_speed = getTimeScale();\nsetTimeScale(0.5);\nwait 1;\nsetTimeScale(old_speed);",
+    "arity": 1
+  },
+  {
+    "name": "setClientDvar",
+    "category": "Settings and time",
+    "receiver": "player",
+    "purpose": "Set one console variable on this player's client.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Client dvar name."
+      },
+      {
+        "name": "value",
+        "detail": "New value to assign."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player setClientDvar(\"hud_showStance\", \"0\");",
+    "arity": 2
+  },
+  {
+    "name": "setClientDvars",
+    "category": "Settings and time",
+    "receiver": "player",
+    "purpose": "Set multiple client dvars in one call by passing name/value pairs.",
+    "parameters": [
+      {
+        "name": "firstName",
+        "detail": "First client dvar."
+      },
+      {
+        "name": "firstValue",
+        "detail": "Value for the first dvar."
+      },
+      {
+        "name": "secondName",
+        "detail": "Second client dvar."
+      },
+      {
+        "name": "secondValue",
+        "detail": "Value for the second dvar."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player setClientDvars(\"hud_showStance\", \"0\", \"compass\", \"0\");",
+    "arity": 4
+  },
+  {
+    "name": "getDebugDvar",
+    "category": "Developer diagnostics",
+    "receiver": "",
+    "purpose": "Read a development setting as text.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Debug dvar name."
+      }
+    ],
+    "returns": "A string.",
+    "example": "setting = getDebugDvar(\"debug_jump\");",
+    "arity": 1
+  },
+  {
+    "name": "getDebugDvarInt",
+    "category": "Developer diagnostics",
+    "receiver": "",
+    "purpose": "Read a development setting as an integer.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Debug dvar name."
+      }
+    ],
+    "returns": "An integer.",
+    "example": "jump_index = getDebugDvarInt(\"debug_jump\");",
+    "arity": 1
+  },
+  {
+    "name": "assert",
+    "category": "Developer diagnostics",
+    "receiver": "",
+    "purpose": "Report a failed expectation when running development checks.",
+    "parameters": [
+      {
+        "name": "condition",
+        "detail": "Expression the script expects to be true."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "assert(isDefined(marker));",
+    "arity": 1
+  },
+  {
+    "name": "assertEx",
+    "category": "Developer diagnostics",
+    "receiver": "",
+    "purpose": "Check a condition and report a descriptive message on failure.",
+    "parameters": [
+      {
+        "name": "condition",
+        "detail": "Expression the script expects to be true."
+      },
+      {
+        "name": "message",
+        "detail": "Text explaining the problem or value."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "assertEx(isDefined(marker), \"Missing lift destination\");",
+    "arity": 2
+  },
+  {
+    "name": "assertMsg",
+    "category": "Developer diagnostics",
+    "receiver": "",
+    "purpose": "Report a failed development assertion with a custom explanation.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Text explaining the problem or value."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "if (!isDefined(marker))\n    assertMsg(\"Missing lift destination\");",
+    "arity": 1
+  },
+  {
+    "name": "print",
+    "category": "Developer diagnostics",
+    "receiver": "",
+    "purpose": "Write a diagnostic value to the output without requesting a new line.",
+    "parameters": [
+      {
+        "name": "value",
+        "detail": "Text or value to print."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "print(\"Lift state: \");\nprintln(state);",
+    "arity": 1
+  },
+  {
+    "name": "print3d",
+    "category": "Developer diagnostics",
+    "receiver": "",
+    "purpose": "Draw debug text at a world position while inspecting a map.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      },
+      {
+        "name": "text",
+        "detail": "Text or value to display."
+      },
+      {
+        "name": "color",
+        "detail": "RGB vector, such as (1, 1, 1) for white."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "print3d(marker.origin, \"Destination\", (1, 1, 1));",
+    "arity": 3
+  },
+  {
+    "name": "logPrint",
+    "category": "Developer diagnostics",
+    "receiver": "",
+    "purpose": "Write a message to the multiplayer game log. Include a newline to finish a record.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Text explaining the problem or value."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "logPrint(\"Reward granted\\n\");",
+    "arity": 1
+  },
+  {
+    "name": "createPrintChannel",
+    "category": "Developer diagnostics",
+    "receiver": "",
+    "purpose": "Create a named output channel for development messages.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Channel name to create."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "createPrintChannel(\"lift_debug\");",
+    "arity": 1
+  },
+  {
+    "name": "setPrintChannel",
+    "category": "Developer diagnostics",
+    "receiver": "",
+    "purpose": "Select the channel used by subsequent print calls.",
+    "parameters": [
+      {
+        "name": "channel",
+        "detail": "An existing print channel."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setPrintChannel(\"lift_debug\");\nprintln(\"Lift arrived\");\nsetPrintChannel(\"script\");",
+    "arity": 1
+  },
+  {
+    "name": "openFile",
+    "category": "Script files",
+    "receiver": "",
+    "purpose": "Open a script data file for reading or writing.",
+    "parameters": [
+      {
+        "name": "filename",
+        "detail": "Path to the script data file."
+      },
+      {
+        "name": "mode",
+        "detail": "Stock scripts use read or write. Write mode creates or replaces the output."
+      }
+    ],
+    "returns": "A file handle. The stock writer checks for -1 on failure.",
+    "example": "file = openFile(\"lift_debug.csv\", \"write\");\nif (file == -1)\n    return;",
+    "arity": 2
+  },
+  {
+    "name": "closeFile",
+    "category": "Script files",
+    "receiver": "",
+    "purpose": "Close an open file and finish any pending writes.",
+    "parameters": [
+      {
+        "name": "file",
+        "detail": "File handle returned by openFile."
+      }
+    ],
+    "returns": "The stock writer checks for 1 to confirm a successful save.",
+    "example": "saved = closeFile(file);",
+    "arity": 1
+  },
+  {
+    "name": "fPrintln",
+    "category": "Script files",
+    "receiver": "",
+    "purpose": "Write a line of text to a file opened for writing.",
+    "parameters": [
+      {
+        "name": "file",
+        "detail": "File handle returned by openFile."
+      },
+      {
+        "name": "line",
+        "detail": "Text to write on this line."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "fPrintln(file, \"Lift arrived\");",
+    "arity": 2
+  },
+  {
+    "name": "fReadLn",
+    "category": "Script files",
+    "receiver": "",
+    "purpose": "Read the next line of a script data file so its fields can be accessed with fGetArg.",
+    "parameters": [
+      {
+        "name": "file",
+        "detail": "File handle returned by openFile."
+      }
+    ],
+    "returns": "Field count for the line. Stock readers loop while this count is nonzero.",
+    "example": "field_count = fReadLn(file);\nif (field_count)\n    first = fGetArg(file, 0);",
+    "arity": 1
+  },
+  {
+    "name": "fGetArg",
+    "category": "Script files",
+    "receiver": "",
+    "purpose": "Read one field from the line most recently loaded by fReadLn.",
+    "parameters": [
+      {
+        "name": "file",
+        "detail": "File handle returned by openFile."
+      },
+      {
+        "name": "index",
+        "detail": "Zero-based column on the current line."
+      }
+    ],
+    "returns": "Field text.",
+    "example": "if (fReadLn(file) > 1)\n    second = fGetArg(file, 1);",
+    "arity": 2
+  },
+  {
+    "name": "physicsTrace",
+    "category": "Physics and traces",
+    "receiver": "",
+    "purpose": "Trace between two positions and get the resulting position. WaW uses a downward trace to find the surface below an object.",
+    "parameters": [
+      {
+        "name": "start",
+        "detail": "World position at the start of the trace."
+      },
+      {
+        "name": "end",
+        "detail": "World position at the end of the trace."
+      }
+    ],
+    "returns": "A world position.",
+    "example": "floor = physicsTrace(marker.origin, marker.origin - (0, 0, 128));",
+    "arity": 2
+  },
+  {
+    "name": "playerPhysicsTrace",
+    "category": "Physics and traces",
+    "receiver": "",
+    "purpose": "Trace using player collision. The stock player-ground helper traces down from a proposed position.",
+    "parameters": [
+      {
+        "name": "start",
+        "detail": "World position at the start of the trace."
+      },
+      {
+        "name": "end",
+        "detail": "World position at the end of the trace."
+      }
+    ],
+    "returns": "A world position.",
+    "example": "floor = playerPhysicsTrace(marker.origin, marker.origin - (0, 0, 256));",
+    "arity": 2
+  },
+  {
+    "name": "sightTracePassed",
+    "category": "Physics and traces",
+    "receiver": "",
+    "purpose": "Test whether a sight line between two world positions is clear.",
+    "parameters": [
+      {
+        "name": "start",
+        "detail": "World position at the start of the trace."
+      },
+      {
+        "name": "end",
+        "detail": "World position at the end of the trace."
+      },
+      {
+        "name": "hitCharacters",
+        "detail": "Whether characters can block the trace."
+      },
+      {
+        "name": "ignore",
+        "detail": "Entity to ignore, or undefined."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "visible = sightTracePassed(player getEye(), marker.origin, false, player);",
+    "arity": 4
+  },
+  {
+    "name": "playerPositionValid",
+    "category": "Physics and traces",
+    "receiver": "",
+    "purpose": "Check that a proposed position is valid for placing a player.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "valid = playerPositionValid(spawn_point.origin);",
+    "arity": 1
+  },
+  {
+    "name": "positionWouldTelefrag",
+    "category": "Physics and traces",
+    "receiver": "",
+    "purpose": "Check a proposed spawn location for an occupant before placing a player there.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "True when spawning there would cause a telefrag.",
+    "example": "occupied = positionWouldTelefrag(spawn_point.origin);",
+    "arity": 1
+  },
+  {
+    "name": "getTeamScore",
+    "category": "Multiplayer",
+    "receiver": "",
+    "purpose": "Read a multiplayer team's score.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "Team identifier used by this game mode."
+      }
+    ],
+    "returns": "A numeric score.",
+    "example": "score = getTeamScore(\"allies\");",
+    "arity": 1
+  },
+  {
+    "name": "setTeamScore",
+    "category": "Multiplayer",
+    "receiver": "",
+    "purpose": "Set a multiplayer team's score to an absolute value.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "Team identifier used by this game mode."
+      },
+      {
+        "name": "score",
+        "detail": "New score, not the amount to add."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setTeamScore(\"allies\", getTeamScore(\"allies\") + 1);",
+    "arity": 2
+  },
+  {
+    "name": "setTeamRadar",
+    "category": "Multiplayer",
+    "receiver": "",
+    "purpose": "Turn team radar on or off for a multiplayer team.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "Team identifier used by this game mode."
+      },
+      {
+        "name": "enabled",
+        "detail": "True to enable the team's radar."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setTeamRadar(\"allies\", true);",
+    "arity": 2
+  },
+  {
+    "name": "getTeamRadar",
+    "category": "Multiplayer",
+    "receiver": "",
+    "purpose": "Check whether radar is enabled for a multiplayer team.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "Team identifier used by this game mode."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "enabled = getTeamRadar(\"allies\");",
+    "arity": 1
+  },
+  {
+    "name": "setGameEndTime",
+    "category": "Multiplayer",
+    "receiver": "",
+    "purpose": "Set the multiplayer game clock's deadline.",
+    "parameters": [
+      {
+        "name": "endTime",
+        "detail": "Absolute game time in milliseconds, using the same clock as getTime()."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setGameEndTime(getTime() + 30000);",
+    "arity": 1
+  },
+  {
+    "name": "allowSpectateTeam",
+    "category": "Multiplayer",
+    "receiver": "player",
+    "purpose": "Control whether this player may spectate the specified team.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "Team identifier used by this game mode."
+      },
+      {
+        "name": "allowed",
+        "detail": "True to permit spectating that team."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player allowSpectateTeam(\"allies\", true);",
+    "arity": 2
+  },
+  {
+    "name": "sayAll",
+    "category": "Multiplayer",
+    "receiver": "player",
+    "purpose": "Send a chat message from this player to the whole server.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Text explaining the problem or value."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player sayAll(\"Ready\");",
+    "arity": 1
+  },
+  {
+    "name": "sayTeam",
+    "category": "Multiplayer",
+    "receiver": "player",
+    "purpose": "Send a chat message from this player to their team.",
+    "parameters": [
+      {
+        "name": "message",
+        "detail": "Text explaining the problem or value."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player sayTeam(\"Ready\");",
+    "arity": 1
+  },
+  {
+    "name": "setMapCenter",
+    "category": "Multiplayer",
+    "receiver": "",
+    "purpose": "Set the world position used as the map centre.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setMapCenter(center_marker.origin);",
+    "arity": 1
+  },
+  {
+    "name": "setMiniMap",
+    "category": "Multiplayer",
+    "receiver": "",
+    "purpose": "Register the compass map material and its world-space bounds.",
+    "parameters": [
+      {
+        "name": "material",
+        "detail": "Compass map material."
+      },
+      {
+        "name": "northwestX",
+        "detail": "World X at the northwest corner."
+      },
+      {
+        "name": "northwestY",
+        "detail": "World Y at the northwest corner."
+      },
+      {
+        "name": "southeastX",
+        "detail": "World X at the southeast corner."
+      },
+      {
+        "name": "southeastY",
+        "detail": "World Y at the southeast corner."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setMiniMap(material, nw[0], nw[1], se[0], se[1]);",
+    "arity": 5
+  },
+  {
+    "name": "getAnimLength",
+    "category": "Animation",
+    "receiver": "",
+    "purpose": "Read an animation's duration, for example before timing the next action.",
+    "parameters": [
+      {
+        "name": "animation",
+        "detail": "Animation reference from the loaded animtree."
+      }
+    ],
+    "returns": "Duration in seconds.",
+    "example": "duration = getAnimLength(animation);\nwait duration;",
+    "arity": 1
+  },
+  {
+    "name": "animHasNotetrack",
+    "category": "Animation",
+    "receiver": "",
+    "purpose": "Check for a named notetrack marker before using animation timing tied to that marker.",
+    "parameters": [
+      {
+        "name": "animation",
+        "detail": "Animation reference from the loaded animtree."
+      },
+      {
+        "name": "marker",
+        "detail": "Notetrack name authored in the animation."
+      }
+    ],
+    "returns": "A truth value.",
+    "example": "has_dialogue = animHasNotetrack(animation, \"dialog\");",
+    "arity": 2
+  },
+  {
+    "name": "getNotetrackTimes",
+    "category": "Animation",
+    "receiver": "",
+    "purpose": "Look up the positions of the named marker within an animation.",
+    "parameters": [
+      {
+        "name": "animation",
+        "detail": "Animation reference from the loaded animtree."
+      },
+      {
+        "name": "marker",
+        "detail": "Notetrack name."
+      }
+    ],
+    "returns": "An array of fractional animation times when present. The stock caller checks isDefined before indexing.",
+    "example": "times = getNotetrackTimes(animation, \"start_ragdoll\");",
+    "arity": 2
+  },
+  {
+    "name": "setAnim",
+    "category": "Animation",
+    "receiver": "model",
+    "purpose": "Activate a model animation from the current animtree.",
+    "parameters": [
+      {
+        "name": "animation",
+        "detail": "Animation reference from the loaded animtree."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "model setAnim(%o_monkey_bomb);",
+    "arity": 1
+  },
+  {
+    "name": "clearAnim",
+    "category": "Animation",
+    "receiver": "model",
+    "purpose": "Fade the specified animation off the model.",
+    "parameters": [
+      {
+        "name": "animation",
+        "detail": "Animation reference from the loaded animtree."
+      },
+      {
+        "name": "blendTime",
+        "detail": "Time in seconds to reduce its weight."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "model clearAnim(%o_monkey_bomb, 0.2);",
+    "arity": 2
+  },
+  {
+    "name": "useAnimTree",
+    "category": "Animation",
+    "receiver": "model",
+    "purpose": "Assign the script's declared animation tree to the model before playing its animations.",
+    "parameters": [
+      {
+        "name": "tree",
+        "detail": "Animation tree reference, such as #animtree from this script's #using_animtree directive."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "model useAnimTree(#animtree);",
+    "arity": 1
+  },
+  {
+    "name": "animScripted",
+    "category": "Animation",
+    "receiver": "actor",
+    "purpose": "Play a scripted animation aligned to the supplied world transform.",
+    "parameters": [
+      {
+        "name": "notifyName",
+        "detail": "Script identifier for this animation sequence."
+      },
+      {
+        "name": "origin",
+        "detail": "World origin of the scene's animation reference point."
+      },
+      {
+        "name": "angles",
+        "detail": "Orientation of that reference point."
+      },
+      {
+        "name": "animation",
+        "detail": "Animation reference from the loaded animtree."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "actor animScripted(\"taunt\", actor.origin, actor.angles, taunt_anim);",
+    "arity": 4
+  },
+  {
+    "name": "stopAnimScripted",
+    "category": "Animation",
+    "receiver": "actor",
+    "purpose": "Stop the actor's scripted animation sequence.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "actor stopAnimScripted();",
+    "arity": 0
+  },
+  {
+    "name": "getStartOrigin",
+    "category": "Animation",
+    "receiver": "",
+    "purpose": "Find the position that aligns an animation with a scene reference point.",
+    "parameters": [
+      {
+        "name": "origin",
+        "detail": "World origin of the scene's animation reference point."
+      },
+      {
+        "name": "angles",
+        "detail": "Orientation of that reference point."
+      },
+      {
+        "name": "animation",
+        "detail": "Animation reference from the loaded animtree."
+      }
+    ],
+    "returns": "The starting world position.",
+    "example": "start_pos = getStartOrigin(marker.origin, marker.angles, animation);",
+    "arity": 3
+  },
+  {
+    "name": "getStartAngles",
+    "category": "Animation",
+    "receiver": "",
+    "purpose": "Find the orientation that aligns an animation with a scene reference point.",
+    "parameters": [
+      {
+        "name": "origin",
+        "detail": "World origin of the scene's animation reference point."
+      },
+      {
+        "name": "angles",
+        "detail": "Orientation of that reference point."
+      },
+      {
+        "name": "animation",
+        "detail": "Animation reference from the loaded animtree."
+      }
+    ],
+    "returns": "The starting orientation in degrees.",
+    "example": "start_angles = getStartAngles(marker.origin, marker.angles, animation);",
+    "arity": 3
+  },
+  {
+    "name": "getCycleOriginOffset",
+    "category": "Animation",
+    "receiver": "",
+    "purpose": "Find the world-space displacement of an animation cycle given the actor's facing angles.",
+    "parameters": [
+      {
+        "name": "angles",
+        "detail": "Starting orientation."
+      },
+      {
+        "name": "animation",
+        "detail": "Animation reference from the loaded animtree."
+      }
+    ],
+    "returns": "A displacement vector. Add it to the starting origin to estimate the ending position.",
+    "example": "end_pos = actor.origin + getCycleOriginOffset(actor.angles, animation);",
+    "arity": 2
+  },
+  {
+    "name": "getPartName",
+    "category": "Entities",
+    "receiver": "",
+    "purpose": "Look up a model part's name by index for tag or attachment work.",
+    "parameters": [
+      {
+        "name": "model",
+        "detail": "Model asset name."
+      },
+      {
+        "name": "index",
+        "detail": "Zero-based part index."
+      }
+    ],
+    "returns": "A model part name.",
+    "example": "part = getPartName(hat_model, 0);",
+    "arity": 2
+  },
+  {
+    "name": "getCurve",
+    "category": "Cameras and curves",
+    "receiver": "",
+    "purpose": "Allocate a curve before adding camera path points.",
+    "parameters": [],
+    "returns": "A curve ID.",
+    "example": "track = getCurve();",
+    "arity": 0
+  },
+  {
+    "name": "addNodeToCurve",
+    "category": "Cameras and curves",
+    "receiver": "",
+    "purpose": "Append a world position to an allocated curve.",
+    "parameters": [
+      {
+        "name": "curve",
+        "detail": "Curve ID obtained from getCurve()."
+      },
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "addNodeToCurve(track, marker.origin);",
+    "arity": 2
+  },
+  {
+    "name": "buildCurve",
+    "category": "Cameras and curves",
+    "receiver": "",
+    "purpose": "Build the path after adding its points.",
+    "parameters": [
+      {
+        "name": "curve",
+        "detail": "Curve ID obtained from getCurve()."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "buildCurve(track);",
+    "arity": 1
+  },
+  {
+    "name": "setCurveSmooth",
+    "category": "Cameras and curves",
+    "receiver": "",
+    "purpose": "Request a smooth path through the curve's points before building it.",
+    "parameters": [
+      {
+        "name": "curve",
+        "detail": "Curve ID obtained from getCurve()."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setCurveSmooth(track);\nbuildCurve(track);",
+    "arity": 1
+  },
+  {
+    "name": "setCurveSpeed",
+    "category": "Cameras and curves",
+    "receiver": "",
+    "purpose": "Set how fast the curve is traversed.",
+    "parameters": [
+      {
+        "name": "curve",
+        "detail": "Curve ID obtained from getCurve()."
+      },
+      {
+        "name": "speed",
+        "detail": "Travel speed for the path."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setCurveSpeed(track, 96);",
+    "arity": 2
+  },
+  {
+    "name": "freeCurve",
+    "category": "Cameras and curves",
+    "receiver": "",
+    "purpose": "Release a camera curve after the sequence has finished using it.",
+    "parameters": [
+      {
+        "name": "curve",
+        "detail": "Curve ID obtained from getCurve()."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "freeCurve(track);",
+    "arity": 1
+  },
+  {
+    "name": "drawCurve",
+    "category": "Cameras and curves",
+    "receiver": "",
+    "purpose": "Draw an existing curve for a development preview.",
+    "parameters": [
+      {
+        "name": "curve",
+        "detail": "Curve ID obtained from getCurve()."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "drawCurve(track);",
+    "arity": 1
+  },
+  {
+    "name": "cameraLinkToCurve",
+    "category": "Cameras and curves",
+    "receiver": "camera",
+    "purpose": "Attach the scripted camera's position to a built curve.",
+    "parameters": [
+      {
+        "name": "curve",
+        "detail": "Curve ID obtained from getCurve()."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "camera cameraLinkToCurve(track);",
+    "arity": 1
+  },
+  {
+    "name": "setLookAtCurve",
+    "category": "Cameras and curves",
+    "receiver": "camera",
+    "purpose": "Aim the camera along a separate moving target curve.",
+    "parameters": [
+      {
+        "name": "curve",
+        "detail": "Curve ID obtained from getCurve()."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "camera setLookAtCurve(target_track);",
+    "arity": 1
+  },
+  {
+    "name": "setLookAtOrigin",
+    "category": "Cameras and curves",
+    "receiver": "camera",
+    "purpose": "Aim a scripted camera at a particular world position.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "camera setLookAtOrigin(marker.origin);",
+    "arity": 1
+  },
+  {
+    "name": "setLookAtDirection",
+    "category": "Cameras and curves",
+    "receiver": "camera",
+    "purpose": "Aim a scripted camera along a direction vector.",
+    "parameters": [
+      {
+        "name": "direction",
+        "detail": "World-space look direction."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "camera setLookAtDirection((1, 0, 0));",
+    "arity": 1
+  },
+  {
+    "name": "playerLinkToCamera",
+    "category": "Cameras and curves",
+    "receiver": "player",
+    "purpose": "Switch the player's viewpoint to a scripted camera.",
+    "parameters": [
+      {
+        "name": "camera",
+        "detail": "Camera entity used by the scene."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player playerLinkToCamera(camera);",
+    "arity": 1
+  },
+  {
+    "name": "attach",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Attach a model at a tag on this entity. The model follows the tag as the entity animates.",
+    "parameters": [
+      {
+        "name": "model",
+        "detail": "Model asset available to the map."
+      },
+      {
+        "name": "tag",
+        "detail": "Tag name on the receiving model."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "actor attach(\"static_makin_cigarette\", \"tag_inhand\");",
+    "arity": 2
+  },
+  {
+    "name": "getEntNum",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Read the engine’s numeric identifier for this entity, useful in diagnostic output.",
+    "parameters": [],
+    "returns": "Entity number.",
+    "example": "println(\"Mover entity: \" + mover getEntNum());",
+    "arity": 0
+  },
+  {
+    "name": "clientClaimTrigger",
+    "category": "Interactions",
+    "receiver": "player",
+    "purpose": "Claim a trigger for this player. The stock multiplayer carry-object script pairs this with clientReleaseTrigger when the player drops the object.",
+    "parameters": [
+      {
+        "name": "trigger",
+        "detail": "Trigger entity from the map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "carrier clientClaimTrigger(pickup_trigger);",
+    "arity": 1
+  },
+  {
+    "name": "clientReleaseTrigger",
+    "category": "Interactions",
+    "receiver": "player",
+    "purpose": "Release this player's claim on a trigger so the interaction can be used again.",
+    "parameters": [
+      {
+        "name": "trigger",
+        "detail": "Trigger entity from the map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "carrier clientReleaseTrigger(pickup_trigger);",
+    "arity": 1
+  },
+  {
+    "name": "releaseClaimedTrigger",
+    "category": "Interactions",
+    "receiver": "trigger",
+    "purpose": "Clear the current claim from the trigger itself. The multiplayer game-object scripts use this when ending an interaction.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "pickup_trigger releaseClaimedTrigger();",
+    "arity": 0
+  },
+  {
+    "name": "setTeamForTrigger",
+    "category": "Interactions",
+    "receiver": "trigger",
+    "purpose": "Change the team filter on a multiplayer interaction trigger.",
+    "parameters": [
+      {
+        "name": "team",
+        "detail": "Team identifier used by this game mode."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "pickup_trigger setTeamForTrigger(\"allies\");",
+    "arity": 1
+  },
+  {
+    "name": "setVisibleToPlayer",
+    "category": "Interactions",
+    "receiver": "trigger",
+    "purpose": "Set the player who can see this trigger. Pack-a-Punch uses it for the upgraded weapon pickup prompt.",
+    "parameters": [
+      {
+        "name": "player",
+        "detail": "Player who should see the interaction."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "pickup_trigger setVisibleToPlayer(customer);",
+    "arity": 1
+  },
+  {
+    "name": "setCanDamage",
+    "category": "Entities",
+    "receiver": "entity",
+    "purpose": "Enable damage handling on a map entity so its script can listen for damage.",
+    "parameters": [
+      {
+        "name": "enabled",
+        "detail": "Pass true to enable damage handling or false to disable it."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "radio setCanDamage(true);\nradio waittill(\"damage\", amount, attacker);",
+    "arity": 1
+  },
+  {
+    "name": "radiusDamage",
+    "category": "Physics and traces",
+    "receiver": "",
+    "purpose": "Apply game damage around a world position. Use the same inner and outer amounts for uniform damage.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      },
+      {
+        "name": "radius",
+        "detail": "Range from the centre in world units."
+      },
+      {
+        "name": "maxDamage",
+        "detail": "Damage amount at the centre."
+      },
+      {
+        "name": "minDamage",
+        "detail": "Damage amount at the edge of the radius."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "radiusDamage(marker.origin, 128, 40, 10);",
+    "arity": 4
+  },
+  {
+    "name": "isGodMode",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Check whether a player has god mode enabled.",
+    "parameters": [
+      {
+        "name": "player",
+        "detail": "Player entity to check."
+      }
+    ],
+    "returns": "True when the player has god mode enabled.",
+    "example": "if (isGodMode(player))\n    println(\"God mode enabled\");",
+    "arity": 1
+  },
+  {
+    "name": "enableInvulnerability",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Protect the player from damage. The stock co-op warp sequence uses this until the player is back in place.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player enableInvulnerability();",
+    "arity": 0
+  },
+  {
+    "name": "disableInvulnerability",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "End the player's scripted invulnerability after a protected sequence.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player disableInvulnerability();",
+    "arity": 0
+  },
+  {
+    "name": "revivePlayer",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Bring a downed Zombies player out of last stand. The stock revive sequence handles its loadout and script notifications separately.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "downed_player revivePlayer();",
+    "arity": 0
+  },
+  {
+    "name": "playerLinkTo",
+    "category": "Movement",
+    "receiver": "player",
+    "purpose": "Link the player to another entity so the player moves with it.",
+    "parameters": [
+      {
+        "name": "parent",
+        "detail": "Entity that supplies the moving frame of reference."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player playerLinkTo(moving_platform);",
+    "arity": 1
+  },
+  {
+    "name": "objective_onentity",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Make an objective marker follow an entity, such as the player carrying a multiplayer objective.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Number of an existing objective."
+      },
+      {
+        "name": "entity",
+        "detail": "Entity to use as the target."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "objective_onentity(0, carrier);",
+    "arity": 2
+  },
+  {
+    "name": "objective_additionalposition",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Add a second map location to an existing objective, as used for the bridge defuse sites.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Number of an existing objective."
+      },
+      {
+        "name": "markerIndex",
+        "detail": "Identifier of this additional marker within the objective."
+      },
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "objective_additionalposition(0, 2, second_site.origin);",
+    "arity": 3
+  },
+  {
+    "name": "getReflectionLocs",
+    "category": "Lights and fog",
+    "receiver": "",
+    "purpose": "Read the map's reflection probe positions. The stock debug script places a marker at each returned position.",
+    "parameters": [],
+    "returns": "Array of world position vectors.",
+    "example": "probe_positions = getReflectionLocs();\nif (probe_positions.size > 0)\n    println(probe_positions[0]);",
+    "arity": 0
+  },
+  {
+    "name": "lerpSunDirection",
+    "category": "Lights and fog",
+    "receiver": "",
+    "purpose": "Blend the map's sunlight direction between two direction vectors over time.",
+    "parameters": [
+      {
+        "name": "fromDirection",
+        "detail": "Starting direction vector."
+      },
+      {
+        "name": "toDirection",
+        "detail": "Ending direction vector."
+      },
+      {
+        "name": "seconds",
+        "detail": "Duration in seconds."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "lerpSunDirection(anglesToForward(start_angles), anglesToForward(end_angles), 0.2);",
+    "arity": 3
+  },
+  {
+    "name": "createRope",
+    "category": "Physics and traces",
+    "receiver": "",
+    "purpose": "Create a simulated rope between two points. A length greater than the distance between the points leaves slack.",
+    "parameters": [
+      {
+        "name": "start",
+        "detail": "World position of the first end."
+      },
+      {
+        "name": "end",
+        "detail": "World position of the other end."
+      },
+      {
+        "name": "length",
+        "detail": "Rope length in world units."
+      }
+    ],
+    "returns": "Rope handle for later rope calls.",
+    "example": "span = distance(top.origin, bottom.origin);\nrope_id = createRope(top.origin, bottom.origin, span + 10);",
+    "arity": 3
+  },
+  {
+    "name": "getRope",
+    "category": "Physics and traces",
+    "receiver": "",
+    "purpose": "Look up a named map rope for later rope operations.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Name assigned to the rope in the map."
+      }
+    ],
+    "returns": "Handle identifying the rope.",
+    "example": "rope_id = getRope(\"hanging_rope\");",
+    "arity": 1
+  },
+  {
+    "name": "deleteRope",
+    "category": "Physics and traces",
+    "receiver": "",
+    "purpose": "Remove the rope identified by a rope handle.",
+    "parameters": [
+      {
+        "name": "ropeId",
+        "detail": "Rope handle returned by getRope or createRope."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "deleteRope(rope_id);",
+    "arity": 1
+  },
+  {
+    "name": "bulletTracer",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Draw a bullet tracer effect between two world positions.",
+    "parameters": [
+      {
+        "name": "start",
+        "detail": "World position where the tracer begins."
+      },
+      {
+        "name": "end",
+        "detail": "World position where the tracer ends."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "bulletTracer(start_marker.origin, end_marker.origin);",
+    "arity": 2
+  },
+  {
+    "name": "spawnTurret",
+    "category": "Turrets",
+    "receiver": "",
+    "purpose": "Create a turret entity using the given turret weapon definition.",
+    "parameters": [
+      {
+        "name": "classname",
+        "detail": "Turret entity class. Stock calls use misc_turret."
+      },
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      },
+      {
+        "name": "weapon",
+        "detail": "Turret weapon definition available in the map."
+      }
+    ],
+    "returns": "The new turret entity.",
+    "example": "turret = spawnTurret(\"misc_turret\", mount.origin, turret_weapon);",
+    "arity": 3
+  },
+  {
+    "name": "spawnVehicle",
+    "category": "Vehicles",
+    "receiver": "",
+    "purpose": "Spawn a scripted vehicle at a position and orientation.",
+    "parameters": [
+      {
+        "name": "model",
+        "detail": "Vehicle model asset included in the level."
+      },
+      {
+        "name": "targetname",
+        "detail": "Script name assigned to the spawned vehicle."
+      },
+      {
+        "name": "type",
+        "detail": "Vehicle definition for this vehicle."
+      },
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      },
+      {
+        "name": "angles",
+        "detail": "Starting orientation as a (pitch, yaw, roll) vector."
+      }
+    ],
+    "returns": "The new vehicle entity.",
+    "example": "vehicle = spawnVehicle(vehicle_model, \"convoy_lead\", vehicle_type, start.origin, start.angles);",
+    "arity": 5
+  },
+  {
+    "name": "setTurretTargetEnt",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Aim the vehicle's turret at an entity.",
+    "parameters": [
+      {
+        "name": "entity",
+        "detail": "Entity to use as the target."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "tank setTurretTargetEnt(marker);\ntank waittill(\"turret_on_target\");",
+    "arity": 1
+  },
+  {
+    "name": "setTurretTargetVec",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Aim the vehicle's turret at a fixed world position.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "tank setTurretTargetVec(marker.origin);",
+    "arity": 1
+  },
+  {
+    "name": "clearTurretTarget",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Clear the vehicle turret's scripted target.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "tank clearTurretTarget();",
+    "arity": 0
+  },
+  {
+    "name": "fireWeapon",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Fire the vehicle's configured weapon. The tank script waits until the turret is on target before firing.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "tank waittill(\"turret_on_target\");\ntank fireWeapon();",
+    "arity": 0
+  },
+  {
+    "name": "stopFireWeapon",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Stop the vehicle's scripted weapon fire.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "tank stopFireWeapon();",
+    "arity": 0
+  },
+  {
+    "name": "setEngineVolume",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Set the volume of the vehicle engine sound.",
+    "parameters": [
+      {
+        "name": "volume",
+        "detail": "Volume fraction. The stock fade runs from 0 (silent) to 1 (full)."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "jeep setEngineVolume(0.5);",
+    "arity": 1
+  },
+  {
+    "name": "setWaitSpeed",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Set the speed at which the vehicle sends reached_wait_speed. Set the vehicle's speed separately.",
+    "parameters": [
+      {
+        "name": "speed",
+        "detail": "Speed to watch for. Use 0 to wait for a stop."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "jeep setWaitSpeed(0);\njeep setSpeed(0, 4);\njeep waittill(\"reached_wait_speed\");",
+    "arity": 1
+  },
+  {
+    "name": "setSpeed",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Set the vehicle's requested travel speed and how quickly it changes speed.",
+    "parameters": [
+      {
+        "name": "speed",
+        "detail": "Requested travel speed. Zero requests a stop."
+      },
+      {
+        "name": "acceleration",
+        "detail": "Rate used to reach the requested speed."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "jeep setSpeed(0, 4);",
+    "arity": 2
+  },
+  {
+    "name": "setOffhandSecondaryClass",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Choose which class of special grenade occupies the secondary offhand slot in the multiplayer loadout.",
+    "parameters": [
+      {
+        "name": "grenadeClass",
+        "detail": "Secondary grenade class. The stock loadout chooses flash or smoke."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player setOffhandSecondaryClass(\"smoke\");",
+    "arity": 1
+  },
+  {
+    "name": "setSpreadOverride",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Override the player's weapon spread. The stock stun sequence applies this temporarily.",
+    "parameters": [
+      {
+        "name": "spread",
+        "detail": "Weapon spread override value. The stun sequence uses 20."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player setSpreadOverride(20);",
+    "arity": 1
+  },
+  {
+    "name": "resetSpreadOverride",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Return the player's weapon spread to its normal behaviour after setSpreadOverride.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player resetSpreadOverride();",
+    "arity": 0
+  },
+  {
+    "name": "target_set",
+    "category": "HUD",
+    "receiver": "",
+    "purpose": "Register an entity as a HUD target and give its target indicator an offset.",
+    "parameters": [
+      {
+        "name": "entity",
+        "detail": "Entity to use as the target."
+      },
+      {
+        "name": "offset",
+        "detail": "Position offset from the entity. Use (0, 0, 0) at its origin."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "target_set(vehicle, (0, 0, 32));",
+    "arity": 2
+  },
+  {
+    "name": "target_getArray",
+    "category": "HUD",
+    "receiver": "",
+    "purpose": "List the entities registered with the HUD targeting system. The Stinger script iterates this list to choose a target.",
+    "parameters": [],
+    "returns": "Array of target entities.",
+    "example": "targets = target_getArray();\nprintln(targets.size);",
+    "arity": 0
+  },
+  {
+    "name": "target_isTarget",
+    "category": "HUD",
+    "receiver": "",
+    "purpose": "Check whether an entity is registered with the HUD targeting system.",
+    "parameters": [
+      {
+        "name": "entity",
+        "detail": "Entity to use as the target."
+      }
+    ],
+    "returns": "True if the entity is a registered target.",
+    "example": "if (target_isTarget(vehicle))\n    println(\"Target registered\");",
+    "arity": 1
+  },
+  {
+    "name": "target_setShader",
+    "category": "HUD",
+    "receiver": "",
+    "purpose": "Assign the on-screen icon to a registered HUD target.",
+    "parameters": [
+      {
+        "name": "entity",
+        "detail": "Entity to use as the target."
+      },
+      {
+        "name": "shader",
+        "detail": "HUD shader asset for the indicator, precached by the map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "target_setShader(vehicle, target_icon);",
+    "arity": 2
+  },
+  {
+    "name": "target_setOffscreenShader",
+    "category": "HUD",
+    "receiver": "",
+    "purpose": "Assign the icon used when the registered HUD target is off-screen.",
+    "parameters": [
+      {
+        "name": "entity",
+        "detail": "Entity to use as the target."
+      },
+      {
+        "name": "shader",
+        "detail": "HUD shader asset for the indicator, precached by the map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "target_setOffscreenShader(vehicle, direction_icon);",
+    "arity": 2
+  },
+  {
+    "name": "setCurveNotifyEnt",
+    "category": "Cameras and curves",
+    "receiver": "",
+    "purpose": "Select the entity that receives notifications from a camera curve.",
+    "parameters": [
+      {
+        "name": "curve",
+        "detail": "The camera curve handle."
+      },
+      {
+        "name": "recipient",
+        "detail": "Entity that should receive the notifications."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setCurveNotifyEnt(camera_curve, player);",
+    "arity": 2
+  },
+  {
+    "name": "setDebugOrigin",
+    "category": "Developer diagnostics",
+    "receiver": "",
+    "purpose": "Position the debug free-move camera. The stock camera utility first sets cl_freemove to 2.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setDvar(\"cl_freemove\", \"2\");\nsetDebugOrigin(marker.origin);",
+    "arity": 1
+  },
+  {
+    "name": "setDebugAngles",
+    "category": "Developer diagnostics",
+    "receiver": "",
+    "purpose": "Orient the debug free-move camera using a set of map angles.",
+    "parameters": [
+      {
+        "name": "angles",
+        "detail": "Camera orientation as a (pitch, yaw, roll) vector."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "setDvar(\"cl_freemove\", \"2\");\nsetDebugAngles(marker.angles);",
+    "arity": 1
+  },
+  {
+    "name": "getStat",
+    "category": "Multiplayer",
+    "receiver": "player",
+    "purpose": "Read a multiplayer player's stored value for a numbered stat.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Numeric stat index from mp/playerStatsTable.csv."
+      }
+    ],
+    "returns": "Current numeric value of that stat.",
+    "example": "current_value = player getStat(stat_index);",
+    "arity": 1
+  },
+  {
+    "name": "setStat",
+    "category": "Multiplayer",
+    "receiver": "player",
+    "purpose": "Write a value to a numbered multiplayer player stat.",
+    "parameters": [
+      {
+        "name": "index",
+        "detail": "Numeric stat index from mp/playerStatsTable.csv."
+      },
+      {
+        "name": "value",
+        "detail": "New numeric value for the stat."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player setStat(stat_index, new_value);",
+    "arity": 2
+  },
+  {
+    "name": "setEntityTarget",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Set a scripted target entity for an actor. Stock mission sequences use a script origin as an aim target.",
+    "parameters": [
+      {
+        "name": "entity",
+        "detail": "Entity to use as the target."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "actor setEntityTarget(aim_marker);",
+    "arity": 1
+  },
+  {
+    "name": "clearEntityTarget",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Release the target assigned to an actor with setEntityTarget.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "actor clearEntityTarget();",
+    "arity": 0
+  },
+  {
+    "name": "teleport",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Move an actor immediately to a world position. Stock Zombies scripts use the one-argument form to return a zombie to a saved position.",
+    "parameters": [
+      {
+        "name": "position",
+        "detail": "World position as an (x, y, z) vector."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "zombie teleport(return_marker.origin);",
+    "arity": 1
+  },
+  {
+    "name": "badplace_delete",
+    "category": "Navigation",
+    "receiver": "",
+    "purpose": "Remove a named AI avoidance area so actors can use that space again.",
+    "parameters": [
+      {
+        "name": "name",
+        "detail": "Name given to the avoidance area when it was created."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "badplace_delete(\"street_badplace\");",
+    "arity": 1
+  },
+  {
+    "name": "isSaveSuccessful",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Check the outcome of the campaign save operation, as the stock autosave script does after its save attempt.",
+    "parameters": [],
+    "returns": "True if the save succeeded.",
+    "example": "if (!isSaveSuccessful())\n    println(\"Checkpoint save failed\");",
+    "arity": 0
+  },
+  {
+    "name": "isSaveRecentlyLoaded",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Check whether a save game has just been loaded. Mission scripts use this when reapplying settings after a load.",
+    "parameters": [],
+    "returns": "True when a save was recently loaded.",
+    "example": "if (isSaveRecentlyLoaded())\n    println(\"Restored a saved game\");",
+    "arity": 0
+  },
+  {
+    "name": "missionFailed",
+    "category": "World and objectives",
+    "receiver": "",
+    "purpose": "Trigger the campaign mission-failure sequence when a scripted failure condition occurs.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "if (escort_lost)\n    missionFailed();",
+    "arity": 0
+  },
+  {
+    "name": "addTestClient",
+    "category": "Developer diagnostics",
+    "receiver": "",
+    "purpose": "Ask the multiplayer server to create a test client for a local test session.",
+    "parameters": [],
+    "returns": "Test client entity, or undefined if the server could not add one.",
+    "example": "client = addTestClient();\nif (!isDefined(client))\n    println(\"Could not add a test client\");",
+    "arity": 0
+  },
+  {
+    "name": "buttonPressed",
+    "category": "Players",
+    "receiver": "player",
+    "purpose": "Check whether a particular key is pressed. Stock developer controls use this to detect a named PC key.",
+    "parameters": [
+      {
+        "name": "key",
+        "detail": "Key name, for example F10."
+      }
+    ],
+    "returns": "True when the specified key is pressed.",
+    "example": "if (player buttonPressed(\"F10\"))\n    println(\"F10 pressed\");",
+    "arity": 1
+  },
+  {
+    "name": "getKeyBinding",
+    "category": "Players",
+    "receiver": "",
+    "purpose": "Look up how many keys are bound to an input command.",
+    "parameters": [
+      {
+        "name": "command",
+        "detail": "Input command to look up, such as +attack."
+      }
+    ],
+    "returns": "Keyed array. Its count entry gives the number of bindings.",
+    "example": "binding = getKeyBinding(\"+attack\");\nprintln(binding[\"count\"]);",
+    "arity": 1
+  },
+  {
+    "name": "getAssignedTeam",
+    "category": "Multiplayer",
+    "receiver": "",
+    "purpose": "Read the party's automatic team assignment for a multiplayer player.",
+    "parameters": [
+      {
+        "name": "player",
+        "detail": "Player whose assignment you need."
+      }
+    ],
+    "returns": "Numeric team assignment. Stock auto-team logic handles 1 and 2, with a fallback for other values.",
+    "example": "team_number = getAssignedTeam(player);",
+    "arity": 1
+  },
+  {
+    "name": "addVehicleToCompass",
+    "category": "Vehicles",
+    "receiver": "vehicle",
+    "purpose": "Display a vehicle on the compass with the indicated compass type.",
+    "parameters": [
+      {
+        "name": "compassType",
+        "detail": "Compass type for this vehicle, obtained from the map's vehicle-type script."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "vehicle addVehicleToCompass(compass_type);",
+    "arity": 1
+  },
+  {
+    "name": "disableTurretDismount",
+    "category": "Turrets",
+    "receiver": "player",
+    "purpose": "Prevent the player from manually leaving a turret during a scripted seat sequence.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player disableTurretDismount();",
+    "arity": 0
+  },
+  {
+    "name": "getAnglesToLikelyEnemyPath",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Find which way this actor should face to look towards a likely enemy approach.",
+    "parameters": [],
+    "returns": "An angles vector if the actor can identify an approach, otherwise undefined.",
+    "example": "direction = guard getAnglesToLikelyEnemyPath();\nif (isDefined(direction))\n    guard setGoalYaw(direction[1]);",
+    "arity": 0
+  },
+  {
+    "name": "addAIEventListener",
+    "category": "AI",
+    "receiver": "actor",
+    "purpose": "Subscribe the actor to an AI event so its script can wait for a notification with the same name.",
+    "parameters": [
+      {
+        "name": "eventName",
+        "detail": "Engine AI event name to listen for."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "civilian addAIEventListener(event_name);\ncivilian waittill(event_name);",
+    "arity": 1
+  },
+  {
+    "name": "devAddPitch",
+    "category": "Developer diagnostics",
+    "receiver": "entity",
+    "purpose": "Add a pitch rotation to an entity in a developer placement script.",
+    "parameters": [
+      {
+        "name": "degrees",
+        "detail": "Angle to add in degrees."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "model devAddPitch(15);",
+    "arity": 1
+  },
+  {
+    "name": "devAddYaw",
+    "category": "Developer diagnostics",
+    "receiver": "entity",
+    "purpose": "Add a yaw rotation to an entity in a developer placement script.",
+    "parameters": [
+      {
+        "name": "degrees",
+        "detail": "Angle to add in degrees."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "model devAddYaw(15);",
+    "arity": 1
+  },
+  {
+    "name": "devAddRoll",
+    "category": "Developer diagnostics",
+    "receiver": "entity",
+    "purpose": "Add a roll rotation to an entity in a developer placement script.",
+    "parameters": [
+      {
+        "name": "degrees",
+        "detail": "Angle to add in degrees."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "model devAddRoll(15);",
+    "arity": 1
+  },
+  {
+    "name": "depthInWater",
+    "category": "Physics and traces",
+    "receiver": "entity",
+    "purpose": "Measure how deep the entity is in water. Stock AI scripts use this when selecting a water movement sequence.",
+    "parameters": [],
+    "returns": "Numeric water depth.",
+    "example": "depth = actor depthInWater();",
+    "arity": 0
+  },
+  {
+    "name": "weaponLockFinalize",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Finish locking a lock-on weapon onto the selected target. The Stinger script calls this once it has acquired a target.",
+    "parameters": [
+      {
+        "name": "target",
+        "detail": "Entity selected by the targeting script."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player weaponLockFinalize(target_vehicle);",
+    "arity": 1
+  },
+  {
+    "name": "weaponLockFree",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Release the player's current weapon lock. Stock targeting logic also clears its script-side target.",
+    "parameters": [],
+    "returns": "No return value is used.",
+    "example": "player weaponLockFree();",
+    "arity": 0
+  },
+  {
+    "name": "weaponLockTargetTooClose",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Set whether the current lock-on target is too close for the player's weapon.",
+    "parameters": [
+      {
+        "name": "tooClose",
+        "detail": "True when the targeting script determines the target is too close."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player weaponLockTargetTooClose(false);",
+    "arity": 1
+  },
+  {
+    "name": "weaponLockNoClearance",
+    "category": "Player inventory",
+    "receiver": "player",
+    "purpose": "Set the no-clearance condition for a player's lock-on weapon.",
+    "parameters": [
+      {
+        "name": "noClearance",
+        "detail": "True when the targeting script determines the shot lacks clearance."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "player weaponLockNoClearance(false);",
+    "arity": 1
+  },
+  {
+    "name": "cinematic",
+    "category": "Effects and sound",
+    "receiver": "",
+    "purpose": "Play the named cinematic. Stock mission slides pass the movie asset name to this call.",
+    "parameters": [
+      {
+        "name": "movie",
+        "detail": "Name of a movie included with the game or map."
+      }
+    ],
+    "returns": "No return value is used.",
+    "example": "cinematic(movie_name);",
+    "arity": 1
+  },
+  {
+    "name": "vectorFromLineToPoint",
+    "category": "Physics and traces",
+    "receiver": "",
+    "purpose": "Find the perpendicular displacement from a line to a point in space.",
+    "parameters": [
+      {
+        "name": "start",
+        "detail": "First world position on the line."
+      },
+      {
+        "name": "end",
+        "detail": "A different world position on the same line."
+      },
+      {
+        "name": "point",
+        "detail": "World position to measure to."
+      }
+    ],
+    "returns": "Vector from the line towards the supplied point.",
+    "example": "offset = vectorFromLineToPoint(rail_start.origin, rail_end.origin, player.origin);",
+    "arity": 3
+  }
+]

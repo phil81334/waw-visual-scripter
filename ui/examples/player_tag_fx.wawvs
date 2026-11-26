@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "filename": "player_tag_fx",
+  "title": "Play an effect on a player tag",
+  "notes": "Place a dedicated trigger_use named player_tag_fx_use within reach. The first use runs this example once.\nInclude FX env/electrical/fx_elec_wire_spark_burst in your build. The burst uses J_SpineLower on the activating player's third-person model. Change Tag if your player model uses a different skeleton.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "player_tag_fx_use",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "fxTag-3",
+      "type": "fxTag",
+      "values": {
+        "entity": "player",
+        "asset": "env/electrical/fx_elec_wire_spark_burst",
+        "tag": "J_SpineLower"
+      }
+    },
+    {
+      "id": "remove-4",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    }
+  ]
+}

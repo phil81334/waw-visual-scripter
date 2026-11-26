@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "filename": "give_grenades",
+  "title": "Give two stick grenades",
+  "notes": "Place a dedicated trigger_use named give_grenades_use within reach. The first use runs this example once.\nInclude the stielhandgranate weapon asset. WaW Zombies stores its count in the clip. This sets the player's supply to exactly two, including when they already have grenades.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "give_grenades_use",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "give-3",
+      "type": "give",
+      "values": {
+        "player": "player",
+        "weapon": "stielhandgranate"
+      }
+    },
+    {
+      "id": "clip-4",
+      "type": "clip",
+      "values": {
+        "player": "player",
+        "weapon": "stielhandgranate",
+        "amount": "2"
+      }
+    },
+    {
+      "id": "remove-5",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    }
+  ]
+}

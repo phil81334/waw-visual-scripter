@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "mode": "Single player",
+  "filename": "sp_cargo_lift",
+  "title": "Call a cargo lift",
+  "notes": "Create a script_brushmodel named cargo_lift, with its origin at the platform centre. Place a script_origin named lift_stop at the final centre position and a trigger_use named lift_call next to the controls. The lift runs once and reports arrival after movement finishes.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "lift_call",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-3",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    },
+    {
+      "id": "find-4",
+      "type": "find",
+      "values": {
+        "target": "cargo_lift",
+        "as": "mover"
+      }
+    },
+    {
+      "id": "find-5",
+      "type": "find",
+      "values": {
+        "target": "lift_stop",
+        "as": "destination"
+      }
+    },
+    {
+      "id": "move-6",
+      "type": "move",
+      "values": {
+        "entity": "mover",
+        "to": "destination",
+        "seconds": "3"
+      }
+    },
+    {
+      "id": "movedone-7",
+      "type": "movedone",
+      "values": {
+        "entity": "mover"
+      }
+    },
+    {
+      "id": "showMessage-8",
+      "type": "showMessage",
+      "values": {
+        "message": "Lift at the loading bay."
+      }
+    }
+  ]
+}

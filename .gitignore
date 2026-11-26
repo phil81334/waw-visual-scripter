@@ -1,0 +1,11 @@
+/archived/
+/.local/
+/src-tauri/target/
+/src-tauri/gen/
+/AGENTS.md
+/.agents/
+/.codex/
+/release/
+/node_modules/
+__pycache__/
+*.pyc

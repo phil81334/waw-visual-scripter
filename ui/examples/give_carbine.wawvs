@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "filename": "give_carbine",
+  "title": "Give a player a weapon",
+  "notes": "Place a dedicated trigger_use named give_carbine_use within reach. The first use runs this example once.\nInclude zombie_m1carbine in the mod's weapon assets. Give weapon is the engine inventory operation from _loadout.gsc. It does not charge points or implement the Zombies purchase and weapon-replacement rules.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "give_carbine_use",
+        "as": "button"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "button",
+        "as": "player"
+      }
+    },
+    {
+      "id": "give-3",
+      "type": "give",
+      "values": {
+        "player": "player",
+        "weapon": "zombie_m1carbine"
+      }
+    },
+    {
+      "id": "remove-4",
+      "type": "remove",
+      "values": {
+        "entity": "button"
+      }
+    }
+  ]
+}

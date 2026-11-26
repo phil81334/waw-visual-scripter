@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "mode": "Single player",
+  "filename": "sp_quiet_dialogue",
+  "title": "Quiet allied chatter for a scene",
+  "notes": "Place a dedicated player-only trigger_multiple named quiet_scene at the scene entrance. Use this when allied battle chatter is normally enabled. Walking in pauses incidental allied dialogue for five seconds, then enables it again. Adjust the wait to fit your scene.",
+  "steps": [
+    {
+      "id": "find-1",
+      "type": "find",
+      "values": {
+        "target": "quiet_scene",
+        "as": "zone"
+      }
+    },
+    {
+      "id": "trigger-2",
+      "type": "trigger",
+      "values": {
+        "entity": "zone",
+        "as": "player"
+      }
+    },
+    {
+      "id": "remove-3",
+      "type": "remove",
+      "values": {
+        "entity": "zone"
+      }
+    },
+    {
+      "id": "battleChatter-4",
+      "type": "battleChatter",
+      "values": {
+        "team": "allies",
+        "state": "Off"
+      }
+    },
+    {
+      "id": "wait-5",
+      "type": "wait",
+      "values": {
+        "seconds": "5"
+      }
+    },
+    {
+      "id": "battleChatter-6",
+      "type": "battleChatter",
+      "values": {
+        "team": "allies",
+        "state": "On"
+      }
+    }
+  ]
+}
