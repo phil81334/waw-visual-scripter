@@ -4,9 +4,9 @@ Build behaviours for World at War single player, multiplayer and Zombies. Assemb
 
 WaW Visual Scripter is not affiliated with Treyarch, Activision or any modding community.
 
-![A two-switch behaviour beside its generated GSC in WaW Visual Scripter](images/preview.png)
+![A sidearm pickup behaviour beside its generated GSC in WaW Visual Scripter](images/sidearm-pickup-editor.png)
 
-**Full-size screenshots** · [Behaviours editor](images/preview.png) · [Offline scripting reference](images/reference.png)
+**Full-size screenshots** · [Behaviours editor](images/sidearm-pickup-editor.png) · [Offline scripting reference](images/reference.png)
 
 ## Download and run
 
