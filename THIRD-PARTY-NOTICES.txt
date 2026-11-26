@@ -1,4 +1,4 @@
-WaW Visual Scripter v0.1.0 — Windows dependency notices
+WaW Visual Scripter — Windows dependency notices
 
 Package versions and licence expressions come from the locked Windows dependency tree.
 The source link for each package includes its sources and individual file notices.

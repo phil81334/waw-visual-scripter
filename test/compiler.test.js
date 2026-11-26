@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { makeStep, newDocument, parseDocument } from "../ui/blocks.js";
 import { compile } from "../ui/compiler.js";
+import { starterCatalog } from "../ui/starter-catalog.js";
 
 function starter(name) {
   const file = new URL("../ui/examples/" + name + ".wawvs", import.meta.url);
@@ -11,8 +12,7 @@ function starter(name) {
 
 test("every starter in the picker is openable and exports one valid document", () => {
   const directory = new URL("../ui/examples/", import.meta.url);
-  const picker = readFileSync(new URL("../ui/index.html", import.meta.url), "utf8");
-  const names = Array.from(picker.matchAll(/<option value="([a-z_]+)"[^>]*>/g), m => m[1]);
+  const names = starterCatalog.map(starter => starter.filename);
   assert.deepEqual(names.map(n => n + ".wawvs").sort(), readdirSync(directory).sort());
   for (const name of names) {
     const doc = starter(name);
@@ -53,31 +53,24 @@ test("mode-specific starters round-trip and generate matching setup and GSC", ()
 });
 
 test("every starter's advertised modes give the matching pre-cache and post-startup instructions", () => {
-  const html = readFileSync(new URL("../ui/index.html", import.meta.url), "utf8");
-  const picker = html.match(/<select id="starter"[^>]*>([\s\S]*?)<\/select>/)[1];
-  const modes = [
-    ["Single player", "maps", "maps\\_load"],
-    ["Multiplayer", "maps\\mp", "maps\\mp\\_load"],
-    ["Zombies", "maps", "maps\\_zombiemode"],
-  ];
-  for (const [, group, options] of picker.matchAll(/<optgroup([^>]*)>([\s\S]*?)<\/optgroup>/g)) {
-    for (const [, name, attrs] of options.matchAll(/<option value="(\w+)"([^>]*)>/g)) {
-      for (const [mode, folder, loader] of modes) {
-        if (!group.includes("data-shared") && !attrs.includes("data-shared") &&
-            (group.match(/data-mode="([^"]+)"/)?.[1] ?? "Zombies") !== mode) continue;
-        const { source, pre, post, issues } = compile({ ...starter(name), mode });
-        assert.deepEqual(issues, [], name + " in " + mode);
-        const header = source.slice(0, source.indexOf("\ninit()\n"));
-        const call = folder + "\\" + name + "::";
-        assert.ok(header.includes("// Pre-cache") && header.includes("// Post-startup"));
-        for (const instructions of [header, post]) {
-          assert.ok(instructions.includes(folder + "\\<mapname>.gsc"));
-          assert.ok(instructions.includes(loader + "::main()") && instructions.includes(call + "main();"));
-        }
-        const hasAssets = !source.includes("// Nothing to precache.");
-        for (const instructions of [header, pre]) assert.equal(instructions.includes(call + "init();"), hasAssets);
-        if (mode !== "Zombies") assert.doesNotMatch([header, pre, post].join("\n"), /zombie|preCacheMyFX|UGX/i);
+  const folders = { "Single player": "maps", Multiplayer: "maps\\mp", Zombies: "maps" };
+  const loaders = { "Single player": "maps\\_load", Multiplayer: "maps\\mp\\_load", Zombies: "maps\\_zombiemode" };
+  for (const { filename: name, modes } of starterCatalog) {
+    for (const mode of modes) {
+      const folder = folders[mode];
+      const loader = loaders[mode];
+      const { source, pre, post, issues } = compile({ ...starter(name), mode });
+      assert.deepEqual(issues, [], name + " in " + mode);
+      const header = source.slice(0, source.indexOf("\ninit()\n"));
+      const call = folder + "\\" + name + "::";
+      assert.ok(header.includes("// Pre-cache") && header.includes("// Post-startup"));
+      for (const instructions of [header, post]) {
+        assert.ok(instructions.includes(folder + "\\<mapname>.gsc"));
+        assert.ok(instructions.includes(loader + "::main()") && instructions.includes(call + "main();"));
       }
+      const hasAssets = !source.includes("// Nothing to precache.");
+      for (const instructions of [header, pre]) assert.equal(instructions.includes(call + "init();"), hasAssets);
+      if (mode !== "Zombies") assert.doesNotMatch([header, pre, post].join("\n"), /zombie|preCacheMyFX|UGX/i);
     }
   }
 });

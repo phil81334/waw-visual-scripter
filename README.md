@@ -6,7 +6,7 @@ WaW Visual Scripter is not affiliated with Treyarch, Activision or any modding c
 
 ![A sidearm pickup behaviour beside its generated GSC in WaW Visual Scripter](images/sidearm-pickup-editor.png)
 
-**Full-size screenshots** · [Behaviours editor](images/sidearm-pickup-editor.png) · [Offline scripting reference](images/reference.png)
+**Full-size screenshots** · [Behaviours editor](images/sidearm-pickup-editor.png) · [Starters](images/starter-browser.png) · [Engine functions](images/scripting-reference-engine-functions.png) · [Utility functions](images/scripting-reference-utility-functions.png)
 
 ## Download and run
 
@@ -18,7 +18,7 @@ The editor runs independently of the game and Modtools. **Save as…** writes an
 
 ## Starter behaviours
 
-Choose a mode beside **Starters…** to see its editable examples. Doors, movement, sparks and collection examples appear in all three modes. Expand **Map setup** for the Radiant entities, targetnames and integration calls for the current document.
+Click **Starters…** to browse examples for your current game mode. Pick a starter on the left to read its generated GSC on the right. You can search or switch modes inside the popup. **Open in Behaviours** loads the previewed script’s editable blocks. Doors, movement, sparks and collection examples appear in all three modes. Expand **Map setup** in the editor for the current document’s Radiant entities, targetnames and integration calls.
 
 | Mode | Starter | Stock script to compare (under `raw/maps`) |
 | --- | --- | --- |
@@ -31,13 +31,15 @@ Choose a mode beside **Starters…** to see its editable examples. Doors, moveme
 
 **New** uses the current mode. Saving a behaviour or restoring a draft remembers its mode. Older documents open as Zombies. Changing modes keeps your blocks and field values so you can adapt them. Replace any mode-specific assets and remove blocks flagged as unavailable before exporting.
 
-**Reference…** opens an offline handbook. Search for a function such as `giveWeapon`, or try a mapper question such as “how do I open a door?” Choose **Starters** to read the setup and generated GSC while keeping your current document open. **Open in Behaviours** loads the example for editing.
+**Reference…** opens the offline function reference. Search **All functions** for a name such as `giveWeapon`. For a complete worked behaviour, such as opening a hinged door, use **Starters…** in the toolbar.
+
+Drag the bottom-right corner of either popup to resize it, or focus the corner and use the arrow keys. Each popup remembers its own size. Double-click the corner or press Home while it has focus to restore the default.
 
 Each function entry shows who calls it, its parameters and result, a short GSC example and the file and line where the World at War mod tools use that call form. Variables such as `player`, `marker` and `weapon_id` stand for values supplied by your map. Use assets included in your WaW mod.
 
 Choose **Engine functions** for built-in calls such as `GetPlayers()` or **Utility functions** for helpers defined in the stock GSC scripts. Search by name or paste a qualified name such as `maps\mp\_utility::printOnTeam`. Each utility entry cites its definition and a caller. Where scripts define helpers with the same name, the results show the module path.
 
-The reference opens in the behaviour’s mode. Its mode filter applies to **Engine functions**, **Utility functions** and **Starters**. A function shows a stock call site for the selected mode. A shared starter previews and opens with that mode’s setup. **All modes** also includes helpers whose only indexed callers are shared scripts.
+The reference opens in the behaviour’s mode. Each function shows a stock call site for the selected mode. **All modes** also includes helpers whose only indexed callers are shared scripts.
 
 | Starter | What to try |
 | --- | --- |
@@ -132,7 +134,7 @@ Download the source ZIP from the release, extract it, and open the folder contai
 | `npm run build` | Build the Windows executable and package the versioned EXE, source ZIP and checksums. An existing archived version is preserved. |
 | `py -m http.server 8080 --bind 127.0.0.1 --directory ui` | With Python installed, preview the browser UI at `http://127.0.0.1:8080/`. The browser uses uploads and downloads for files. |
 
-The compiler writes `src-tauri/target/release/waw-visual-scripter.exe` by default. The local distribution copy goes in `release/v0.1.0/`. The source ZIP and checksums go in `.local/release-artifacts/v0.1.0/`.
+After building, run **`release/v0.2.0/waw-visual-scripter.exe`**. Each version has its own folder under `release/`. The source ZIP and checksums go in `.local/release-artifacts/` under the same version.
 
 To run the automated checks:
 

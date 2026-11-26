@@ -25,11 +25,15 @@ const sourceInputs = [
 ];
 
 function archive() {
-  if (existsSync(join(release, exe))) {
-    console.log("Existing " + tag + " archive preserved. New compiler output: " + built);
+  if (!existsSync(built)) throw Error("Build the release executable first: " + built);
+  const destination = join(release, exe);
+  if (existsSync(destination) && existsSync(join(release, "release-info.md"))) {
+    if (digest(destination) !== digest(built)) {
+      throw Error(tag + " is archived. Choose a new version to package the changed executable under release/.");
+    }
+    console.log("Verified archived executable: " + destination);
     return;
   }
-  if (!existsSync(built)) throw Error("Build the release executable first: " + built);
   const config = JSON.parse(readFileSync(join(root, "src-tauri/tauri.conf.json"), "utf8"));
   const manifest = readFileSync(join(root, "src-tauri/Cargo.toml"), "utf8");
   const markup = readFileSync(join(root, "ui/index.html"), "utf8");
@@ -42,17 +46,19 @@ function archive() {
   const stage = mkdtempSync(join(assets, "pack-"));
   const zip = join(stage, source);
   const sums = join(stage, "SHA256SUMS.txt");
+  const stagedExe = join(stage, exe);
   try {
     execFileSync("tar.exe", ["-acf", zip, "--exclude", "__pycache__", "--exclude", "*.pyc",
       "--exclude", "AGENTS.md", "--exclude", ".agents", "--exclude", ".codex", ...sourceInputs], { cwd: root });
     writeFileSync(sums, digest(built) + "  " + exe + "\n" + digest(zip) + "  " + source + "\n" +
       digest(join(root, notices)) + "  " + notices + "\n");
+    copyFileSync(built, stagedExe, constants.COPYFILE_EXCL);
+    renameSync(stagedExe, destination);
     copyFileSync(join(root, notices), join(assets, notices));
     renameSync(zip, join(assets, source));
     renameSync(sums, join(assets, "SHA256SUMS.txt"));
-    copyFileSync(built, join(release, exe), constants.COPYFILE_EXCL);
   } finally {
-    for (const file of [zip, sums]) if (existsSync(file)) unlinkSync(file);
+    for (const file of [zip, sums, stagedExe]) if (existsSync(file)) unlinkSync(file);
     rmdirSync(stage);
   }
   console.log("Packaged " + join(release, exe) + "\nSource and checksums: " + assets);

@@ -8,7 +8,7 @@
 </head>
 <body>
   <header class="toolbar">
-    <div class="brand"><span class="brand-symbol" aria-hidden="true">≋</span> WaW Visual Scripter <small id="app-version">v0.1.0</small></div>
+    <div class="brand"><span class="brand-symbol" aria-hidden="true">≋</span> WaW Visual Scripter <small id="app-version">v0.2.0</small></div>
     <label class="filename"><input id="filename" aria-label="Script filename" spellcheck="false"><span>.gsc</span></label>
     <div class="toolbar-actions">
       <button id="open-reference" aria-haspopup="dialog">Reference…</button>
@@ -16,70 +16,7 @@
       <select id="document-mode" aria-label="Behaviour game mode" title="Behaviour game mode">
         <option>Single player</option><option>Multiplayer</option><option selected>Zombies</option>
       </select>
-      <select id="starter" aria-label="Open a starter behaviour">
-        <option value="">Starters…</option>
-        <optgroup label="Mission events" data-mode="Single player">
-          <option value="sp_patrol_order">Send a guard to a marker</option>
-          <option value="sp_supply_cache">Collect a sidearm</option>
-          <option value="sp_cargo_lift">Call a cargo lift</option>
-          <option value="sp_radio_report">Report reaching a checkpoint</option>
-          <option value="sp_village_objective">Complete a mission objective</option>
-          <option value="sp_quiet_dialogue">Quiet allied chatter for a scene</option>
-          <option value="sp_shellshock_zone">Apply a brief shellshock effect</option>
-        </optgroup>
-        <optgroup label="Match events" data-mode="Multiplayer">
-          <option value="mp_team_radio">Send a team radio message</option>
-          <option value="mp_supply_pickup">Claim a sidearm pickup</option>
-          <option value="mp_open_route">Open a shortcut for the match</option>
-          <option value="mp_beacon">Announce who reached a beacon</option>
-          <option value="mp_team_scores">Show both team scores</option>
-          <option value="mp_team_cue">Play a sound for one team</option>
-          <option value="mp_team_switch">Reserve a switch for one team</option>
-        </optgroup>
-        <optgroup label="Doors" data-shared>
-          <option value="hinged_door">Single hinged door</option>
-          <option value="double_hinged_door">Double hinged doors</option>
-          <option value="sliding_door">Single sliding door</option>
-          <option value="double_sliding_door">Double sliding doors</option>
-        </optgroup>
-        <optgroup label="Movement and effects">
-          <option value="move_object" data-shared>Move an object</option>
-          <option value="power_chime">Power-on sound</option>
-          <option value="switch_sparks" data-shared>Sparks on use</option>
-        </optgroup>
-        <optgroup label="Player inventory">
-          <option value="give_carbine">Give a player a weapon</option>
-          <option value="switch_sidearm">Switch to an owned weapon</option>
-          <option value="take_carbine">Take a weapon</option>
-          <option value="give_grenades">Give two stick grenades</option>
-          <option value="take_equipment">Remove a Molotov</option>
-          <option value="starting_weapon_list">Give every starting player a weapon list</option>
-          <option value="random_player_weapon">Give one random player a weapon</option>
-        </optgroup>
-        <optgroup label="Players">
-          <option value="host_name">Show the host’s name</option>
-        </optgroup>
-        <optgroup label="Zombies utilities">
-          <option value="grant_perk">Give Speed Cola</option>
-          <option value="max_ammo">Activate team Max Ammo</option>
-          <option value="box_weapon_limit">Limit a mystery-box reward</option>
-          <option value="stock_wall_buy">Set up a working wall buy</option>
-          <option value="registry_reward">Pick a registered weapon by name</option>
-        </optgroup>
-        <optgroup label="Spawning and tags">
-          <option value="random_prop">Spawn a prop at one of five markers</option>
-          <option value="player_tag_fx">Play an effect on a player tag</option>
-          <option value="spawn_anchor">Spawn an origin for a moving prop</option>
-        </optgroup>
-        <optgroup label="Collections" data-shared>
-          <option value="struct_message">Store and read a struct field</option>
-          <option value="room_messages">Look up messages by room name</option>
-        </optgroup>
-        <optgroup label="Sequences">
-          <option value="two_switches">Two-switch puzzle</option>
-          <option value="escalator" data-shared>Escalator</option>
-        </optgroup>
-      </select>
+      <button id="open-starters" aria-haspopup="dialog">Starters…</button>
       <button id="save">Save as…</button>
       <button id="export" class="primary">Export .gsc</button>
     </div>
@@ -142,15 +79,14 @@
       <button id="confirm-cancel" value="cancel" autofocus>Cancel</button><button id="confirm-accept" class="primary" value="accept"></button>
     </form>
   </dialog>
-  <dialog id="reference" aria-labelledby="reference-title">
+  <dialog id="reference" class="browser-dialog" aria-labelledby="reference-title">
     <header class="reference-head"><h2 id="reference-title">World at War scripting reference</h2><button id="close-reference">Close</button></header>
     <div class="reference-filters">
-      <input id="reference-query" type="search" aria-label="Search scripting reference" placeholder="Search functions or ask how to do something…" autofocus>
+      <input id="reference-query" class="browser-query" type="search" aria-label="Search scripting reference" placeholder="Search functions…" autofocus>
       <select id="reference-kind" aria-label="Reference entries">
-        <option>All entries</option>
+        <option>All functions</option>
         <option>Engine functions</option>
         <option>Utility functions</option>
-        <option>Starters</option>
       </select>
       <select id="reference-mode" aria-label="Game mode">
         <option>All modes</option>
@@ -160,9 +96,25 @@
       </select>
     </div>
     <div class="reference-body">
-      <div class="reference-index"><p id="reference-count" role="status"></p><nav id="reference-results" aria-label="Reference results"></nav></div>
-      <article id="reference-detail" tabindex="0" aria-label="Reference entry"></article>
+      <div class="reference-index"><p id="reference-count" class="browser-count" role="status"></p><nav id="reference-results" class="browser-results" aria-label="Reference results"></nav></div>
+      <article id="reference-detail" class="browser-detail" tabindex="0" aria-label="Reference entry"></article>
     </div>
+    <button class="dialog-grip" aria-label="Resize scripting reference" title="Drag or use arrow keys to resize · Double-click to reset">◢</button>
+  </dialog>
+  <dialog id="starters" class="browser-dialog" aria-labelledby="starters-title">
+    <header class="reference-head"><h2 id="starters-title">Starter behaviours</h2><button id="close-starters">Close</button></header>
+    <div class="reference-filters">
+      <input id="starter-query" class="browser-query" type="search" aria-label="Search starters" placeholder="Search starters…" autofocus>
+      <select id="starter-mode" aria-label="Starter game mode">
+        <option>Single player</option><option>Multiplayer</option><option>Zombies</option>
+      </select>
+      <button id="use-starter" class="primary" disabled>Open in Behaviours</button>
+    </div>
+    <div class="reference-body">
+      <div class="reference-index"><p id="starter-count" class="browser-count" role="status"></p><nav id="starter-results" class="browser-results" aria-label="Starter list"></nav></div>
+      <article id="starter-detail" class="browser-detail" tabindex="0" aria-label="Starter GSC preview"></article>
+    </div>
+    <button class="dialog-grip" aria-label="Resize starter browser" title="Drag or use arrow keys to resize · Double-click to reset">◢</button>
   </dialog>
   <script type="module" src="./editor.js"></script>
 </body>

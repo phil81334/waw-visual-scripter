@@ -1,18 +1,15 @@
-import { accepts, blocks, chatterStates, gameModes, groups, makeStep, newDocument, parseDocument, perkIds, referenceKinds, supportsMode, teamNames, valueFormats } from "./blocks.js";
+import { accepts, blocks, chatterStates, groups, makeStep, newDocument, parseDocument, perkIds, referenceKinds, supportsMode, teamNames, valueFormats } from "./blocks.js";
 import { compile } from "./compiler.js";
 import { confirmAction, pickFile } from "./file-picker.js";
 import { highlightGscLine } from "./gsc-highlight.js";
 import { enablePaneResizing, enableSetupResizing } from "./splitter.js";
 import { enableReference } from "./reference.js";
+import { enableStarters } from "./starters.js";
+import { enableDialogResizing } from "./browser-ui.js";
 
 const $ = id => document.getElementById(id);
 const draftKey = "waw-visual-scripter.draft.v1";
 const invoke = window.__TAURI__?.core.invoke;
-const starterGroups = [...$("starter").querySelectorAll("optgroup")];
-const starters = [...$("starter").options].filter(option => option.value).map(option => ({
-  filename: option.value, title: option.text, section: option.parentElement.label,
-  modes: option.closest("[data-shared]") ? gameModes : [option.parentElement.dataset.mode ?? "Zombies"],
-}));
 let displayedMode;
 const history = [], future = [];
 let doc, result, selected = null, position = { parent: null, after: null };
@@ -307,16 +304,6 @@ function refresh() {
   if (displayedMode !== doc.mode) {
     displayedMode = doc.mode;
     $("document-mode").value = doc.mode;
-    const options = [$("starter").options[0]];
-    for (const group of starterGroups) {
-      const choices = starters.filter(s => s.section === group.label && s.modes.includes(doc.mode));
-      if (!choices.length) continue;
-      const section = group.cloneNode(false);
-      section.append(...choices.map(s => new Option(s.title, s.filename)));
-      options.push(section);
-    }
-    $("starter").replaceChildren(...options);
-    $("starter").value = "";
     renderLibrary();
   }
   $("filename").value = doc.filename;
@@ -390,18 +377,6 @@ $("undo").onclick = () => restore(history, future);
 $("redo").onclick = () => restore(future, history);
 $("save").onclick = () => fileAction(() => save(false));
 $("export").onclick = () => fileAction(() => save(true));
-$("starter").onchange = () => {
-  const name = $("starter").value;
-  const mode = doc.mode;
-  $("starter").value = "";
-  if (!name) return;
-  fileAction(async () => {
-    const response = await fetch("./examples/" + name + ".wawvs");
-    if (!response.ok) throw Error("Could not open the selected starter.");
-    const starter = await response.json();
-    await loadDocument(parseDocument(JSON.stringify({ ...starter, mode })), "Opened starter. See Map setup for instructions.");
-  });
-};
 $("new").onclick = () => fileAction(() => loadDocument(newDocument(doc.mode), "Choose a block from the library."));
 $("document-mode").onchange = () => edit(() => { doc.mode = $("document-mode").value; });
 $("open").onclick = () => fileAction(async () => {
@@ -439,8 +414,10 @@ document.addEventListener("keydown", e => {
 });
 enablePaneResizing($("split-view"), $("splitter"));
 $("open-about").onclick = () => $("about").showModal();
-enableReference(starters, () => doc.mode, starter => fileAction(() =>
-  loadDocument(parseDocument(JSON.stringify(starter)), "Opened starter from the scripting reference.")));
+enableReference(() => doc.mode);
+enableStarters(() => doc.mode, starter => fileAction(() =>
+  loadDocument(starter, "Opened starter. See Map setup for instructions.")));
+for (const dialog of document.querySelectorAll(".browser-dialog")) enableDialogResizing(dialog);
 enableSetupResizing(document.querySelector(".preview"), $("setup-splitter"));
 refresh();
 if (startupMessage) $("status").textContent = startupMessage;
