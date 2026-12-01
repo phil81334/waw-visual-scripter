@@ -12,13 +12,13 @@ WaW Visual Scripter is not affiliated with Treyarch, Activision or any modding c
 
 1. On Windows x64, download **waw-visual-scripter.exe** under **Assets** on the [latest GitHub release](https://github.com/phil81334/waw-visual-scripter/releases/latest).
 2. Run it from any folder. If Windows needs the web runtime, install the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download-section).
-3. Choose a game mode and open **Starters…**, or open **Reference…** to look up a function offline. The executable includes 41 behaviour starters, three graph starters and the reference for 458 engine functions and 180 utility functions.
+3. Open **Starters…** and choose a game mode, or open **Reference…** to look up a function offline. The executable includes 41 behaviour starters, three graph starters and the reference for 458 engine functions and 180 utility functions.
 
-The editor runs independently of the game and Modtools. **Save as…** writes an editable `.wawvs` behaviour. **Export .gsc** writes a script for inclusion in your mod. Follow **Map setup** to connect it to your map, then build and playtest with your normal WaW tools. The editor checks block inputs and variable references. Asset availability, Radiant targetnames and gameplay still need checking in your map.
+The editor runs independently of the game and Modtools. **Save as…** writes an editable `.wawvs` document. **Export** writes a GSC script for inclusion in your mod. Follow **Map setup** to connect it to your map, then build and playtest with your normal WaW tools. The editor checks block inputs and variable references. Asset availability, Radiant targetnames and gameplay still need checking in your map.
 
 ## Graph workspace
 
-Select **Graph** in the toolbar to open a node canvas alongside the live GSC preview. Behaviours and Graph each keep their own draft and undo history. **Open…** recognises either kind of `.wawvs` document. **Save as…** saves the editable graph, including node positions and wires. **Export .gsc** writes the script shown in the preview.
+Each launch starts with an empty Graphs workspace. **New**, **Open…** and **Starters…** add documents to the sidebar and open their own tabs in both editors. Documents keep their own undo history, and graphs keep their own reusable graph tabs and canvas positions during the session. Close a document from either the sidebar or its tab. The app warns before closing an unsaved document and lists all unsaved documents by workspace before quitting. **Save as…** saves an editable `.wawvs` document. **Export** writes the active document's script.
 
 In **Graph → Starters…**, select an example, then **Open in Graph**:
 
@@ -26,18 +26,22 @@ In **Graph → Starters…**, select an example, then **Open in Graph**:
 - [Escalator](ui/graphs/escalator.wawvs) (all three modes) builds a rounded path between two Radiant markers. **For each** starts a worker for each tread. Change the marker targetnames, turn radius or travel speed. **Map setup** lists the required entities.
 - [Count a group](ui/graphs/count_group.wawvs) (all three modes) passes a list of Radiant entities into a custom function and prints the count it returns. Double-click the **count_group** call to see how it works.
 
-Click the node library to add an operation. Connect pins by clicking them in turn or dragging between them. Gold pins control execution from **Main**. Green pins pass values and support multiple consumers. Alt-click a pin to disconnect it. **Branch** has True and False paths and a shared Next output. **For each** exposes its item inside Body and continues at Next. A node must run before another node can use its value.
+Drag a node from the library to place it on the canvas or inside a frame. Click a library entry for automatic placement. Connect pins by clicking them in turn or dragging between them. Gold pins control execution from **Main**. Green pins pass values and support multiple consumers. Alt-click a pin to disconnect it. **Branch** has True and False paths and a shared Next output. **For each** exposes its item inside Body and continues at Next. A node must run before another node can use its value.
 
-Scroll to zoom at the pointer and drag with the right mouse button to pan. Left-click selects an item. Drag on empty space to box-select, or Shift/Ctrl-click to change the selection. Drag selected nodes together. **F** fits the selection or the whole graph. Use **Ctrl+A**, **Ctrl+C/X/V**, **Ctrl+D**, **Delete**, **Ctrl+Z** and **Ctrl+Y** on the canvas. Inside text fields the usual text-editing shortcuts apply.
+Scroll to zoom at the pointer and hold the middle mouse button to pan. Press **Space** on the canvas to search and add a node at the pointer. Use the arrow keys and **Enter** to choose a result. Right-click for graph actions such as **Add node**, **Frame selection**, **Duplicate** or **Disconnect pin**. **Shift+F10** also opens the menu.
+
+Left-click selects an item. Drag on empty space to box-select, or Shift/Ctrl-click to change the selection. Drag selected nodes together. **F** fits the selection or the whole graph. Use **Ctrl+A**, **Ctrl+C/X/V**, **Ctrl+D**, **Delete**, **Ctrl+Z** and **Ctrl+Y** on the canvas. Inside text fields the usual text-editing shortcuts apply.
 
 Choose **Frame** to enclose selected items, or create an empty frame and drag nodes into it. Drag the title bar to move its contents together, double-click the title to rename it, and drag the bottom corner to resize. Moving an item out releases it. Deleting just the frame keeps its contents. Choose **Comment** to add an editable note. Frames, comments and group membership are saved in the graph document. The live preview and exported GSC use the executable nodes and wires.
 
-### Reusable function graphs
+### Open and reuse graphs
 
-1. In the Graph node library choose **Functions → New function…**. Name the function and add the named, typed inputs and outputs you need. Choose **Start with a copy of Main** to turn an existing graph into a function.
-2. Inside the function, the entry node supplies the inputs. Wire its execution path through the work and on to **Return**. Connect each result to its matching Return pin. **Edit pins…** changes the interface. Renaming a pin keeps its wires.
-3. Choose **Main** in the canvas selector. Click the function in the library or drag it onto the canvas. Wire its **Run**, **Next**, and data pins like any other node. Each placement calls the same GSC function. Double-click a call to edit its shared definition.
-4. To reuse it in a different document, save the original graph. In the other graph choose **Functions → Import from graph…**, open the saved file, and pick the function. The destination embeds an independent copy and its dependencies. Later edits to either document stay local to that document.
+1. Choose **New graph…** in the top half of the sidebar. Name the graph and add the typed inputs and outputs you need. Choose **Start with a copy of Main** to reuse the contents of Main.
+2. Inside the new graph, wire execution from **Inputs** through its nodes to **Return**. Connect each result to its matching Return pin. **Graph pins…** edits the inputs and outputs. Renaming a pin keeps its wires.
+3. Switch back to the document's tab. Add the graph from **Reusable graphs** in the node library and wire its **Run**, **Next**, and data pins. Its card is marked **Reusable graph** and has an **Open graph** button. Select its node to highlight the GSC call and definition. Open reusable graphs appear under their document in the sidebar. A reusable graph is saved with its document. Use **Open reusable graph…** to reopen it after closing its tab.
+4. To reuse a graph in another document, save the original file first. In the destination choose **Import graph…** and pick a reusable graph from the file. It imports a copy of that graph and its dependencies.
+
+Use **Hide GSC** in the toolbar to give the visual editor the full width. **Show GSC** restores the preview and the splitter position.
 
 Use a **Number** or **Text** node to supply a literal argument. For example, give a function a Number input called `duration` and wire it to **Wait → Seconds**. The calling graph then controls the delay.
 
@@ -56,7 +60,7 @@ Click **Starters…** to browse examples for your current game mode. Pick a star
 | Multiplayer | [Play a sound for one team](ui/examples/mp_team_cue.wawvs) | `mp/gametypes/koth.gsc` sends different cues to opposing teams. |
 | Multiplayer | [Reserve a use trigger for one team](ui/examples/mp_team_switch.wawvs) | `mp/gametypes/_gameobjects.gsc` assigns use triggers to Allies or Axis. |
 
-**New** uses the current mode. Saving a behaviour or restoring a draft remembers its mode. Older documents open as Zombies. Changing modes keeps your blocks and field values so you can adapt them. Replace any mode-specific assets and remove blocks flagged as unavailable before exporting.
+Change the active document's game mode beside its title. **New** uses the active document's mode or defaults to Zombies when no document is open. Saving a document stores its mode. Older documents open as Zombies. Changing modes keeps your blocks and field values so you can adapt them. Replace any mode-specific assets and remove blocks flagged as unavailable before exporting.
 
 **Reference…** opens the offline function reference. Search **All functions** for a name such as `giveWeapon`. For a complete worked behaviour, such as opening a hinged door, use **Starters…** in the toolbar.
 
@@ -108,13 +112,13 @@ Each write accepts **Text**, **Number** or **Variable**. Choose **Variable** to 
 
 ## Author a behaviour
 
-1. Choose **New** or **Open…** to open a saved `.wawvs` document. Edit the behaviour title and the script filename at the top.
+1. Choose **New** to create a behaviour or **Open…** to load a saved `.wawvs` document in a tab. Edit its title above the editor and its script filename under **Map setup**.
 2. Click a block in the library to insert it. Click an existing row to insert after it, or **+ Add nested step** to insert inside a sequence, condition or loop. Use the arrows to reorder siblings. Undo and redo are beside **Behaviours**.
 3. Use **Find entity** for a unique Radiant targetname or **Find entities** for a group. The **As** field names the result for later rows. Entity, array and path fields suggest names available at that point in the sequence.
 4. Select a row to highlight its generated code. Warnings explain missing values or references. You can save an unfinished document and come back to it.
-5. **Save as…** writes the editable document. **Export .gsc** writes the script. Expand **Map setup** for the integration calls or to edit the Radiant notes included at the top of the export. The editor also remembers the last working draft on this computer.
+5. **Save as…** writes the editable document for later sessions. **Export** writes the script. Expand **Map setup** for the generated integration calls and Radiant targetnames, or to edit designer notes saved in the document.
 
-In the Windows app, **Open…**, **Save as…** and **Export .gsc** use the built-in file picker. Browse from a drive or paste a folder path and press Enter. Double-click a behaviour to open it. The picker remembers the last behaviour folder and GSC export folder separately. Saving over an existing file asks for confirmation.
+In the Windows app, **Open…**, **Save as…** and **Export** use the built-in file picker. Browse from a drive or paste a folder path and press Enter. Double-click a document to open it. The picker remembers the last document folder and GSC export folder separately. Saving over an existing file asks for confirmation.
 
 Drag the top edge of the open **Map setup** panel to make room for notes. With the divider focused, use the up and down arrows to adjust its height. Double-click to restore its default height.
 

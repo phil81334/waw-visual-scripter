@@ -67,9 +67,9 @@ export const outputKey = (type) => (type === "each" ? "item" : "as");
 export function nodeSpec(node, root, owner) {
   const common = { category: "Logic", fields: [] };
   if (node.type === "call")
-    return { ...common, label: functionById(root, node.functionId)?.name ?? "Missing function" };
+    return { ...common, label: functionById(root, node.functionId)?.name ?? "Missing graph" };
   if (node.type === "return") return { ...common, label: "Return" };
-  if (node.type === "entry" && owner) return { ...common, label: owner.name };
+  if (node.type === "entry" && owner) return { ...common, label: "Inputs" };
   return graphNodes[node.type];
 }
 export function pins(node, root, owner) {
@@ -299,6 +299,7 @@ function lowerCanvas(doc, root, issues) {
         break;
       }
       visited.add(n.id);
+      const firstIssue = issues.length;
       const values = { ...n.values };
       const data = inputs.get(n.id);
       const bindings = new Map();
@@ -343,6 +344,7 @@ function lowerCanvas(doc, root, issues) {
         if (n.type === "call") step.results = callOutputs(n, fn);
         else if (depth) error(n, "Connect Return to the top-level flow so every path reaches it.");
       }
+      if (issues.length > firstIssue) step.hasWiringError = true;
       if (nodeSpec(n, root, owner).container) {
         const inner = new Set(available);
         if (n.type === "each") inner.add(n.id);
@@ -367,8 +369,10 @@ function lowerCanvas(doc, root, issues) {
 export function compileGraph(doc) {
   const issues = [];
   const steps = lowerCanvas(doc, doc, issues);
-  const functions = functionsOf(doc).map((fn) => ({ fn, steps: lowerCanvas(fn, doc, issues) }));
-  const result = compile({ ...doc, steps }, functions);
+  const result = compile({ ...doc, steps }, {
+    entryId: doc.nodes.find((n) => n.type === "entry").id,
+    lowerFunction: (fn) => lowerCanvas(fn, doc, issues),
+  });
   if (!steps.length) result.issues = result.issues.filter((i) => i.message !== "Add a block to begin.");
   result.issues.unshift(...issues);
   return result;

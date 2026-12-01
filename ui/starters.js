@@ -1,14 +1,8 @@
-import { blocks, gameModes, parseDocument } from "./blocks.js";
+import { blocks, parseDocument } from "./blocks.js";
 import { codeBlock, element, readAsset, words } from "./browser-ui.js";
 import { compile } from "./compiler.js";
-import { starterCatalog } from "./starter-catalog.js";
+import { graphCatalog, starterCatalog } from "./starter-catalog.js";
 import { compileGraph, nodeSpec, parseEditorDocument } from "./graph.js";
-
-const graphCatalog = [
-  {filename:"random_player_weapon", section:"Players", modes:["Zombies"]},
-  {filename:"escalator", section:"Movement", modes:gameModes},
-  {filename:"count_group", section:"Functions", modes:gameModes},
-];
 
 async function loadGraphs() {
   return Promise.all(graphCatalog.map(async entry => {

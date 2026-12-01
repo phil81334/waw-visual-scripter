@@ -31,3 +31,9 @@ export const starterCatalog = [
   ...group("Sequences", gameModes,
     "escalator"),
 ];
+
+export const graphCatalog = [
+  ...group("Players", ["Zombies"], "random_player_weapon"),
+  ...group("Movement", gameModes, "escalator"),
+  ...group("Functions", gameModes, "count_group"),
+];

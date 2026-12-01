@@ -1,5 +1,5 @@
 import {
-  dependencies,
+  callableFunctions,
   functionById,
   functionsOf,
   importFunction,
@@ -63,12 +63,12 @@ function copyMain(fn, root) {
   fn.wires.push({ from: tail.id, out: "next", to: end.id, input: "exec" });
 }
 
-export function functionEditor({ root, current, open, edit, invoke, run, status, insert }) {
+export function functionEditor({ root, current, open, closedGraphs, edit, invoke, run, status, insert, makeDraggable }) {
   const dialog = byId("function-editor");
   let editing;
   function signature(fn) {
     editing = fn;
-    byId("function-heading").textContent = fn ? "Edit function" : "New function";
+    byId("function-heading").textContent = fn ? "Edit graph pins" : "New graph";
     byId("function-name").value = fn?.name ?? "";
     byId("copy-main-row").hidden = !!fn;
     byId("copy-main").checked = false;
@@ -91,7 +91,7 @@ export function functionEditor({ root, current, open, edit, invoke, run, status,
     event.preventDefault();
     const doc = root();
     try {
-      if (!editing && functionsOf(doc).length >= 64) throw Error("Use up to 64 functions per document.");
+      if (!editing && functionsOf(doc).length >= 64) throw Error("Use up to 64 reusable graphs per document.");
       const fn = editing ? { ...editing } : newFunction();
       Object.assign(fn, {
         name: byId("function-name").value.trim(),
@@ -134,12 +134,12 @@ export function functionEditor({ root, current, open, edit, invoke, run, status,
       .filter((n) => n.functionId === editing.id);
     if (calls.length) {
       byId("signature-error").textContent =
-        "Remove the " + calls.length + " call node(s) using this function first.";
+        "Remove the " + calls.length + " node(s) using this graph first.";
       return;
     }
     if (
       !(await confirmAction(
-        "Delete function?",
+        "Delete graph?",
         "Remove " + editing.name + " from this document?",
         "Delete",
       ))
@@ -152,29 +152,36 @@ export function functionEditor({ root, current, open, edit, invoke, run, status,
     open(null);
   };
 
-  async function chooseImport(source) {
-    if (source.kind !== "graph" || !functionsOf(source).length)
-      throw Error("This file has no function definitions. Create a function in its Graph workspace first.");
+  async function chooseGraph(graphs, title, action) {
     const picker = byId("function-import"),
       select = byId("import-choice");
-    select.replaceChildren(...source.functions.map((fn) => new Option(fn.name, fn.id)));
+    byId("import-heading").textContent = title;
+    byId("accept-import").textContent = action;
+    select.replaceChildren(...graphs.map((fn) => new Option(fn.name, fn.id)));
     picker.returnValue = "";
     const accepted = new Promise((resolve) =>
-      picker.addEventListener("close", () => resolve(picker.returnValue === "import"), { once: true }),
+      picker.addEventListener("close", () => resolve(picker.returnValue === "accept"), { once: true }),
     );
     picker.showModal();
-    if (!(await accepted)) return;
+    return await accepted ? select.value : null;
+  }
+
+  async function chooseImport(source) {
+    if (source.kind !== "graph" || !functionsOf(source).length)
+      throw Error("This file has no reusable graphs. Create one in its Graph workspace first.");
+    const id = await chooseGraph(functionsOf(source), "Import a reusable graph", "Import");
+    if (!id) return;
     const doc = root(),
-      imported = importFunction(source, select.value, doc);
+      imported = importFunction(source, id, doc);
     edit(() => (doc.functions ??= []).push(...imported.copies));
     status(
       "Imported " +
         functionById(doc, imported.id).name +
-        ". Click or drag it from Functions to add a call.",
+        ". Find it under Reusable graphs in the node library.",
     );
   }
   byId("cancel-import").onclick = () => byId("function-import").close();
-  byId("accept-import").onclick = () => byId("function-import").close("import");
+  byId("accept-import").onclick = () => byId("function-import").close("accept");
   function load() {
     if (!invoke) {
       byId("function-file").click();
@@ -194,17 +201,22 @@ export function functionEditor({ root, current, open, edit, invoke, run, status,
       await chooseImport(parseEditorDocument(await file.text()));
     });
   byId("edit-signature").onclick = () => signature(current());
-  byId("graph-page").onchange = (event) => open(event.target.value || null);
+  byId("new-subgraph").onclick = () => signature(null);
+  byId("import-subgraph").onclick = load;
+  byId("open-subgraph").onclick = () => run(async () => {
+    const id = await chooseGraph(closedGraphs(), "Open a reusable graph", "Open");
+    if (id) open(id);
+  });
 
   function library(query) {
     const doc = root(),
       owner = current();
     const group = document.createElement("details");
     group.className = "mint";
-    group.dataset.category = "Functions";
+    group.dataset.category = "Reusable graphs";
     group.open = true;
     const summary = document.createElement("summary");
-    summary.textContent = "ƒ  Functions";
+    summary.textContent = "↗  Reusable graphs";
     group.append(summary);
     function button(label, click) {
       const b = document.createElement("button");
@@ -214,18 +226,11 @@ export function functionEditor({ root, current, open, edit, invoke, run, status,
       group.append(b);
       return b;
     }
-    if (!query) {
-      button("New function…", () => signature(null));
-      button("Import from graph…", load);
-    }
-    for (const fn of functionsOf(doc)) {
-      if (!(fn.name + " functions").toLowerCase().includes(query)) continue;
-      if (owner && dependencies(doc, fn).has(owner.id)) continue;
+    for (const fn of callableFunctions(doc, owner)) {
+      if (!(fn.name + " " + fn.name.replaceAll("_", " ") + " reusable graphs").toLowerCase().includes(query)) continue;
       const b = button(fn.name, () => insert(fn.id));
-      b.dataset.callFunction = fn.id;
-      b.draggable = true;
-      b.title = "Click or drag to call " + fn.name;
-      b.ondragstart = (e) => e.dataTransfer.setData("application/x-waw-function", fn.id);
+      b.title = "Click or drag to add the " + fn.name + " graph as a node";
+      makeDraggable(b, fn.id);
     }
     return group.children.length > 1 ? group : null;
   }

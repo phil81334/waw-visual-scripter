@@ -6,7 +6,7 @@ const childPath = (folder, name) => folder.replace(/[\\/]+$/, "") + "\\" + name;
 export function confirmAction(title, message, action) {
   const dialog = byId("confirmation");
   byId("confirm-title").textContent = title;
-  byId("confirm-message").textContent = message;
+  byId("confirm-message").replaceChildren(message);
   byId("confirm-accept").textContent = action;
   dialog.returnValue = "cancel";
   return new Promise(resolve => {

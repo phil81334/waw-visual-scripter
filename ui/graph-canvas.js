@@ -1,6 +1,7 @@
 import { copyGroup, deleteGroup, itemsOf, pasteGroup, withChildren } from "./graph-layout.js";
 import { newGraph, validateCanvas } from "./graph.js";
 import { boundary, dependencies, functionById } from "./graph-functions.js";
+import { graphPopup } from "./graph-popup.js";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const editable = "input,select,textarea,[contenteditable=true]";
@@ -32,6 +33,8 @@ export function canvasControls({
   status,
   redraw,
   cancelWire,
+  nodeOptions,
+  itemActions,
   fieldChange,
   endField,
 }) {
@@ -47,12 +50,14 @@ export function canvasControls({
   marquee.hidden = true;
   view.append(marquee);
   const focus = () => view.focus({ preventScroll: true });
+  const popup = graphPopup(view, focus);
   const local = (e) => {
     const b = view.getBoundingClientRect();
     return { x: e.clientX - b.left, y: e.clientY - b.top };
   };
   const scene = (p) => ({ x: (p.x - panX) / zoom, y: (p.y - panY) / zoom });
-  const center = () => scene({ x: view.clientWidth / 2, y: view.clientHeight / 2 });
+  const viewCenter = () => ({ x: view.clientWidth / 2, y: view.clientHeight / 2 });
+  const center = () => scene(viewCenter());
   const rect = (id) => {
     const el = cards.get(id);
     return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
@@ -83,6 +88,7 @@ export function canvasControls({
   view.addEventListener(
     "wheel",
     (e) => {
+      if (e.target.closest(".graph-popup")) return;
       e.preventDefault();
       if (gesture || !e.deltaY) return;
       const p = local(e),
@@ -125,11 +131,11 @@ export function canvasControls({
     focus();
   }
   view.addEventListener("pointerdown", (e) => {
-    if (gesture) return;
+    if (gesture || e.target.closest(".graph-popup")) return;
     const doc = getDocument(),
       el = e.target.closest("[data-layout-id]"),
       id = el?.dataset.layoutId;
-    if (e.button === 2) {
+    if (e.button === 1) {
       cancelWire();
       begin(e, "pan", { panX, panY });
       return;
@@ -174,6 +180,9 @@ export function canvasControls({
       .filter((n) => moved.has(n.id))
       .map((n) => ({ item: n, x: n.x, y: n.y }));
     begin(e, "move", { moved, starts, collapse: !e.ctrlKey && !e.shiftKey ? id : null });
+  });
+  view.addEventListener("auxclick", event => {
+    if (event.button === 1) event.preventDefault();
   });
   function update(e) {
     const p = local(e);
@@ -312,14 +321,13 @@ export function canvasControls({
     const id = e.target.closest("[data-layout-id]")?.dataset.layoutId;
     if (id && !selection.has(id)) syncSelection([id]);
   });
-  function addFrame() {
+  function addFrame(p = center()) {
     const doc = getDocument();
     if ((doc.frames?.length ?? 0) >= 250) {
       status("Graph frame limit reached.");
       return;
     }
-    const box = bounds([...selection].map(rect)),
-      p = center();
+    const box = bounds([...selection].map(rect));
     const f = {
       id: crypto.randomUUID(),
       title: "Frame",
@@ -338,14 +346,13 @@ export function canvasControls({
     selectAfter([f.id]);
     rename(f);
   }
-  function addComment() {
+  function addComment(p = center()) {
     const doc = getDocument();
     if ((doc.comments?.length ?? 0) >= 250) {
       status("Graph comment limit reached.");
       return;
     }
-    const p = center(),
-      parent = selection.size === 1 ? (doc.frames ?? []).find((f) => selection.has(f.id)) : null;
+    const parent = selection.size === 1 ? (doc.frames ?? []).find((f) => selection.has(f.id)) : null;
     const c = {
       id: crypto.randomUUID(),
       x: Math.round(parent ? parent.x + 16 : p.x - 110),
@@ -359,8 +366,8 @@ export function canvasControls({
     selectAfter([c.id]);
     cards.get(c.id).querySelector("textarea").focus();
   }
-  byId("graph-frame").onclick = addFrame;
-  byId("graph-comment").onclick = addComment;
+  byId("graph-frame").onclick = () => addFrame();
+  byId("graph-comment").onclick = () => addComment();
   function rename(f) {
     const title = cards.get(f.id).querySelector(".frame-title");
     title.readOnly = false;
@@ -425,9 +432,18 @@ export function canvasControls({
   function group() {
     return copyGroup(getDocument(), selection);
   }
+  function duplicate() {
+    try {
+      paste(group(), true);
+    } catch (err) {
+      status(err.message);
+    }
+  }
+  function canDelete() {
+    return [...selection].some(id => !getDocument().nodes.some(node => node.id === id && boundary(node)));
+  }
   function remove() {
-    if (![...selection].some((id) => !getDocument().nodes.some((n) => n.id === id && boundary(n))))
-      return;
+    if (!canDelete()) return;
     edit(() => deleteGroup(getDocument(), selection));
     selectAfter([]);
   }
@@ -457,8 +473,42 @@ export function canvasControls({
     selectAfter(ids);
   }
   function canvasTarget(e) {
-    return !view.hidden && !document.querySelector("dialog[open]") && !e.target.closest(editable);
+    return !view.hidden && !document.querySelector("dialog[open]") &&
+      !e.target.closest(editable + ",.graph-popup");
   }
+  function openPicker(point) {
+    cancelWire();
+    popup.picker(point, nodeOptions(scene(point)));
+  }
+  function openMenu(point, target) {
+    cancelWire();
+    const doc = getDocument();
+    const id = target?.closest("[data-layout-id]")?.dataset.layoutId;
+    const node = doc.nodes.find(node => node.id === id);
+    const frame = doc.frames?.find(frame => frame.id === id);
+    if (id && !selection.has(id)) syncSelection([id]);
+    if (node) selectNode(id);
+    const position = scene(point);
+    const actions = id ? [
+      ...itemActions(node, target),
+      { label: selection.size > 1 ? "Fit selection" : node ? "Fit node" : "Fit item", detail: "F", run: () => fit(selection) },
+    ] : [
+      { label: "Add node…", detail: "Space", run: () => openPicker(point) },
+      { label: selection.size ? "Frame selection" : "Add frame", run: () => addFrame(position) },
+      { label: "Add comment", run: () => addComment(position) },
+      { label: selection.size ? "Fit selection" : "Fit graph", detail: "F", run: () => fit(selection) },
+    ];
+    if (frame && selection.size === 1) actions.push({ label: "Rename frame", detail: "F2", run: () => rename(frame) });
+    if (id && canDelete()) actions.push(
+      { label: "Duplicate", detail: "Ctrl+D", run: duplicate },
+      { label: "Delete", detail: "Del", run: remove },
+    );
+    popup.menu(point, actions);
+  }
+  view.addEventListener("contextmenu", e => {
+    e.preventDefault();
+    if (!gesture && !e.target.closest(".graph-popup")) openMenu(local(e), e.target);
+  });
   for (const event of ["copy", "cut"])
     view.addEventListener(event, (e) => {
       if (!canvasTarget(e)) return;
@@ -510,18 +560,18 @@ export function canvasControls({
       ctrl = e.ctrlKey || e.metaKey;
     if (gesture && key !== "escape") return;
     if (ctrl && key === "a") syncSelection(cards.keys());
-    else if (ctrl && key === "d") {
-      try {
-        paste(group(), true);
-      } catch (err) {
-        status(err.message);
-      }
-    } else if (ctrl && ["z", "y"].includes(key)) byId(key === "y" || e.shiftKey ? "redo" : "undo").click();
+    else if (ctrl && key === "d") duplicate();
+    else if (ctrl && ["z", "y"].includes(key)) byId(key === "y" || e.shiftKey ? "redo" : "undo").click();
     else if (key === "delete" || key === "backspace") remove();
     else if (key === "escape") {
       if (gesture) finish({ pointerId: gesture.pointerId }, true);
       cancelWire();
       syncSelection([]);
+    } else if (key === " " && !ctrl && !e.altKey && !e.target.closest("button")) {
+      if (!e.repeat) openPicker(lastPointer ?? viewCenter());
+    } else if (key === "contextmenu" || (key === "f10" && e.shiftKey)) {
+      const card = e.target.closest("[data-layout-id]") ?? cards.get(selection.values().next().value);
+      openMenu(lastPointer ?? viewCenter(), card);
     } else if (key === "f" && !ctrl) fit(selection);
     else if (key === "f2" && selection.size === 1) {
       const f = getDocument().frames?.find((f) => selection.has(f.id));
@@ -531,6 +581,13 @@ export function canvasControls({
   });
   return {
     annotation,
+    cameraState: () => ({ zoom, panX, panY }),
+    setCamera(state) {
+      ({ zoom, panX, panY } = state);
+      camera();
+    },
+    closePopup: popup.close,
+    focus,
     fit,
     scene,
     center,
@@ -540,6 +597,7 @@ export function canvasControls({
       return zoom;
     },
     rendered() {
+      popup.close();
       const doc = getDocument();
       if (activeDoc !== doc) {
         selection.clear();

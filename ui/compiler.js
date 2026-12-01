@@ -23,20 +23,26 @@ const lookupTypes = {
 };
 
 // Generate the preview, export text and line-to-block mapping in one pass.
-export function compile(doc, functions = []) {
+export function compile(doc, { lowerFunction, entryId = null } = {}) {
   const mode = doc.mode ?? "Zombies";
   const multiplayer = mode === "Multiplayer";
   const issues = [];
   const scopes = new Map();
   const helpers = [];
   const effects = new Map();
-  const shellshocks = new Set();
-  const weapons = new Set();
-  const models = new Set();
+  const shellshocks = new Map();
+  const weapons = new Map();
+  const models = new Map();
+  const callers = new Map();
+  const pathBuilders = new Set();
+  const pathFollowers = new Set();
+  const targets = new Map();
   const lines = [];
   let serial = 0;
-  let usesPath = false;
-  let followsPath = false;
+  function recordUse(uses, key, id) {
+    if (!uses.has(key)) uses.set(key, new Set());
+    uses.get(key).add(id);
+  }
   const issue = (id, message) => issues.push({ id, message });
   if (!identifier.test(doc.filename)) issue(null, "Use a script filename starting with a letter, with up to 64 letters, numbers or underscores.");
   if (!doc.steps.length) issue(null, "Add a block to begin.");
@@ -44,6 +50,7 @@ export function compile(doc, functions = []) {
   function emitSteps(steps, scope, out, depth) {
     for (const [index, step] of steps.entries()) {
       const { type, id } = step;
+      if (step.hasWiringError) continue;
       const v = step.numericInputs ? { ...step.values } : step.values;
       const spec = operations[type];
       scopes.set(id, new Map(scope));
@@ -66,6 +73,7 @@ export function compile(doc, functions = []) {
             line("return function_outputs;");
           } else line(args.length ? "return " + args[0] + ";" : "return;");
         } else {
+          recordUse(callers, step.fn, id);
           const results = step.results.map(variable);
           const call = symbolFor(step.fn) + "(" + args.join(", ") + ");";
           line("// Run " + step.fn.name + " here, then continue with the next node.");
@@ -145,6 +153,7 @@ export function compile(doc, functions = []) {
       const entity = v.entity && variable(v.entity);
       const result = v.as && variable(v.as);
       const flagCall = (fn) => utility + fn + "(" + quoted(v.flag) + ")";
+      const startOfStep = out.length;
       if (index) line();
       for (const f of spec.fields.filter(f => step.numericInputs?.[f.key] !== undefined && ["positive", "angle"].includes(f.kind))) {
         const value = v[f.key];
@@ -179,6 +188,7 @@ export function compile(doc, functions = []) {
           break;
         }
         case "find":
+          recordUse(targets, v.target, id);
           comment("Find the one Radiant entity named " + quoted(v.target) + ". Its script variable is " + result + ".");
           line(result + " = getEnt(" + quoted(v.target) + ', "targetname");');
           comment("Stop this sequence if the named entity is missing from the map.");
@@ -189,6 +199,7 @@ export function compile(doc, functions = []) {
           line("}");
           break;
         case "findAll":
+          recordUse(targets, v.target, id);
           comment("Collect every entity with this Radiant targetname into an array (an ordered list).");
           line(result + " = getEntArray(" + quoted(v.target) + ', "targetname");');
           break;
@@ -239,7 +250,7 @@ export function compile(doc, functions = []) {
           break;
         case "shellshock": {
           const player = variable(v.player);
-          shellshocks.add(v.preset);
+          recordUse(shellshocks, v.preset, id);
           comment("Apply the precached screen and audio effect to this player for the specified number of seconds.");
           line("if (isDefined(" + player + ") && isPlayer(" + player + "))");
           line(player + " shellshock(" + quoted(v.preset) + ", " + v.seconds + ");", 1);
@@ -296,14 +307,14 @@ export function compile(doc, functions = []) {
           line(entity + ' waittill("movedone");');
           break;
         case "loopPath":
-          usesPath = true;
+          pathBuilders.add(id);
           comment("Build the route once from the two turn centres. The radius sets half the gap between its straight runs.");
           line(result + " = _make_rounded_path(" + variable(v.from) + ".origin, " + variable(v.to) + ".origin, " + v.radius + ");");
           line("if (!isDefined(" + result + "))");
           line("return;", 1);
           break;
         case "follow":
-          followsPath = true;
+          pathFollowers.add(id);
           comment("Start at the closest place on the route and keep travelling at " + v.speed + " world units per second.");
           comment("Only the origin changes. The brush keeps the angles you gave it in Radiant.");
           line("_follow_path(" + entity + ", " + variable(v.path) + ", " + v.speed + ");");
@@ -342,7 +353,7 @@ export function compile(doc, functions = []) {
           comment("Build an indexed list of weapon IDs. The first entry is at index 0.");
           line(result + " = [];");
           for (const [i, weapon] of weaponIds(v.items).entries()) {
-            weapons.add(weapon);
+            recordUse(weapons, weapon, id);
             line(result + "[" + i + "] = " + quoted(weapon) + ";");
           }
           break;
@@ -367,14 +378,18 @@ export function compile(doc, functions = []) {
           line(result + " = spawn(" + quoted(type === "spawnModel" ? "script_model" : "script_origin") + ", " + entity + ".origin);");
           line(result + ".angles = " + entity + ".angles;");
           if (type === "spawnModel") {
-            models.add(v.model);
+            recordUse(models, v.model, id);
             line(result + " setModel(" + quoted(v.model) + ");");
           }
           break;
         case "fxTag":
         case "fx": {
-          if (!effects.has(v.asset)) effects.set(v.asset, "vs_" + doc.filename + "_fx_" + (effects.size + 1));
-          const effect = "level._effect[" + quoted(effects.get(v.asset)) + "]";
+          if (!effects.has(v.asset)) {
+            effects.set(v.asset, { key: "vs_" + doc.filename + "_fx_" + (effects.size + 1), owners: new Set() });
+          }
+          const { key, owners } = effects.get(v.asset);
+          owners.add(id);
+          const effect = "level._effect[" + quoted(key) + "]";
           if (type === "fxTag") {
             comment("Use the position and orientation of this model tag to place the precached effect.");
             line("playFXOnTag(" + effect + ", " + entity + ", " + quoted(v.tag) + ");");
@@ -394,6 +409,10 @@ export function compile(doc, functions = []) {
         case "worker":
         case "each": {
           const each = type === "each";
+          if (!step.steps.length) {
+            out.length = startOfStep;
+            break;
+          }
           const childScope = new Map(scope);
           const n = ++serial;
           let bodyDepth = depth;
@@ -436,12 +455,16 @@ export function compile(doc, functions = []) {
             }
             collect(step.steps);
             const args = [...childScope.keys()].filter(k => referenced.has(k)).map(variable).join(", ");
+            const body = [];
+            emitSteps(step.steps, childScope, body, 1);
+            if (!body.length) {
+              out.length = startOfStep;
+              break;
+            }
             const indent = bodyDepth - depth;
             line(each ? "// Give this item its own worker so the next item can start immediately." : "// Run this sequence alongside the caller. A wait here will not hold up later rows.", indent);
             line("level thread " + helper + "(" + args + ");", indent);
-            const body = [];
             helpers.push({ name: helper + "(" + args + ")", body, id });
-            emitSteps(step.steps, childScope, body, 1);
           } else {
             if (step.steps.some(s => s.type === "follow")) issue(id, "For each must run Together when each item follows a continuous path.");
             emitSteps(step.steps, childScope, out, bodyDepth);
@@ -452,7 +475,7 @@ export function compile(doc, functions = []) {
         default: {
           const namedWeapon = v.weapon?.startsWith("$");
           const weapon = namedWeapon ? variable(v.weapon.slice(1)) : quoted(v.weapon);
-          if (type === "give" && !namedWeapon) weapons.add(v.weapon);
+          if (type === "give" && !namedWeapon) recordUse(weapons, v.weapon, id);
           emitGameAction(type, v, { line, comment, variable, quoted, weapon });
           if (type === "give" && result) scope.set(v.as.toLowerCase(), "weapon-name");
         }
@@ -464,16 +487,30 @@ export function compile(doc, functions = []) {
 
   const body = [];
   emitSteps(doc.steps, new Map(), body, 1);
-  for (const {fn, steps} of functions) {
+  // Map iteration also visits functions discovered while emitting another function.
+  // Library definitions become code only when a reachable call actually emits.
+  for (const [fn, owners] of callers) {
     const definition = [];
     const args = fn.inputs.map(p => variable(p.name)).join(", ");
-    helpers.push({ name: symbolFor(fn) + "(" + args + ")", body: definition, id: fn.id + "/" + fn.nodes.find(n => n.type === "entry").id });
+    helpers.push({
+      name: symbolFor(fn) + "(" + args + ")",
+      body: definition,
+      id: fn.id + "/" + fn.nodes.find(n => n.type === "entry").id,
+      owners,
+    });
     const scope = new Map(fn.inputs.map(p => [p.name.toLowerCase(), p.kind]));
     const firstIssue = issues.length;
-    emitSteps(steps, scope, definition, 1);
+    emitSteps(lowerFunction(fn), scope, definition, 1);
     for (const issue of issues.slice(firstIssue)) issue.message = fn.name + " · " + issue.message;
   }
-  const add = (s = "", id = null) => lines.push({ text: s, id });
+  if (!body.length) {
+    return {
+      source: "", lines, issues, scopes, functions: new Set(), targetnames: [],
+      pre: "No precache call is needed.",
+      post: "There is no runnable code to call after startup.",
+    };
+  }
+  const add = (s = "", id = null, owners = []) => lines.push({ text: s, id, owners: [...owners] });
   const folder = multiplayer ? "maps\\mp" : "maps";
   const mapCall = folder + "\\" + doc.filename + "::";
   const needsPrecache = effects.size + weapons.size + models.size + shellshocks.size > 0;
@@ -488,68 +525,66 @@ export function compile(doc, functions = []) {
   const setup = (location, fn) => location + ", call " + mapCall + fn + "();";
   const pre = "Pre-cache (" + mapScript + "). " + (needsPrecache ? setup(preLocation, "init") : "No precache call is needed for this behaviour.");
   const post = "Post-startup (" + mapScript + "). " + setup(postLocation, "main");
-  // Prefix every user-supplied line so document notes always remain comments.
-  const prose = s => s.split(/[\r\n\u2028\u2029]+/).forEach(l => add("// " + l));
-  prose(doc.title);
+  for (const title of doc.title.split(/[\r\n\u2028\u2029]+/)) add("// " + title, entryId);
   add("// " + mode + " · Put this file in your mod's " + folder + " folder and include it in the mod build.");
   add("// Edit " + mapScript + " (replace <mapname> with your map's name).");
   add("//");
-  add("// Pre-cache");
+  add("// Pre-cache", entryId);
   if (needsPrecache) {
     add("// " + preLocation + ", add:");
     add("//     " + mapCall + "init();");
-  } else add("// No precache call is needed for this behaviour.");
+  } else add("// No precache call is needed for this script.", entryId);
   add("//");
-  add("// Post-startup");
-  add("// " + postLocation + ", add:");
-  add("//     " + mapCall + "main();");
-  if (doc.notes.trim()) {
+  add("// Post-startup", entryId);
+  add("// " + postLocation + ", add:", entryId);
+  add("//     " + mapCall + "main();", entryId);
+  if (targets.size) {
     add("//");
-    for (const paragraph of doc.notes.trim().split(/\r?\n/)) {
-      let line = "";
-      for (const word of paragraph.split(/\s+/)) {
-        if (line.length + word.length > 86) { prose(line); line = ""; }
-        line += (line ? " " : "") + word;
-      }
-      prose(line);
-    }
+    add("// Radiant targetnames looked up by this script");
+    for (const [target, owners] of targets) add("//     " + target, null, owners);
   }
   add();
   add("init()");
   add("{");
   if (effects.size) {
     add("    // Load each effect during map precaching. Keep the handles for PlayFX.");
-    for (const [asset, key] of effects) add("    level._effect[" + quoted(key) + "] = loadFX(" + quoted(asset) + ");");
+    for (const [asset, {key, owners}] of effects)
+      add("    level._effect[" + quoted(key) + "] = loadFX(" + quoted(asset) + ");", null, owners);
   }
   if (shellshocks.size) add("    // Load the shellshock presets before gameplay so they can be applied to a player.");
-  for (const preset of shellshocks) add("    precacheShellShock(" + quoted(preset) + ");");
+  for (const [preset, owners] of shellshocks) add("    precacheShellShock(" + quoted(preset) + ");", null, owners);
   if (weapons.size) add("    // Register these inventory items before they can be given to players.");
-  for (const id of weapons) add("    precacheItem(" + quoted(id) + ");");
+  for (const [asset, owners] of weapons) add("    precacheItem(" + quoted(asset) + ");", null, owners);
   if (models.size) add("    // Register each xmodel before spawning it during gameplay.");
-  for (const id of models) add("    precacheModel(" + quoted(id) + ");");
+  for (const [asset, owners] of models) add("    precacheModel(" + quoted(asset) + ");", null, owners);
   if (!needsPrecache) add("    // Nothing to precache.");
   add("}");
   add();
-  add("main()");
-  add("{");
-  add("    // Start the behaviour on its own thread so the map can continue initialising.");
-  add("    // A thread can wait for time or an event without pausing the script that started it.");
-  add("    level thread _main();");
-  add("}");
+  add("main()", entryId);
+  add("{", entryId);
+  add("    // Start on a separate thread so the map can continue initialising.", entryId);
+  add("    // A thread can wait for time or an event without pausing the script that started it.", entryId);
+  add("    level thread _main();", entryId);
+  add("}", entryId);
   add();
-  add("_main()");
-  add("{");
+  add("_main()", entryId);
+  add("{", entryId);
   lines.push(...body);
-  add("}");
+  add("}", entryId);
   for (const helper of helpers) {
     add();
-    add(helper.name, helper.id);
-    add("{", helper.id);
-    lines.push(...helper.body);
-    add("}", helper.id);
+    add(helper.name, helper.id, helper.owners);
+    add("{", helper.id, helper.owners);
+    for (const line of helper.body) add(line.text, line.id, helper.owners);
+    add("}", helper.id, helper.owners);
   }
-  for (const source of [usesPath && createPath, followsPath && followPath]) {
-    if (source) { add(); source.split("\n").forEach(l => add(l)); }
+  for (const [source, owners] of [[createPath, pathBuilders], [followPath, pathFollowers]]) {
+    if (owners.size) { add(); source.split("\n").forEach(l => add(l, null, owners)); }
   }
-  return { source: lines.map(l => l.text).join("\n") + "\n", lines, issues, scopes, pre, post };
+  return {
+    source: lines.map(l => l.text).join("\n") + "\n",
+    lines, issues, scopes, pre, post,
+    targetnames: [...targets.keys()],
+    functions: new Set([...callers.keys()].map(fn => fn.id)),
+  };
 }

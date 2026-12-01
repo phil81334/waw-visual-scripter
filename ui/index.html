@@ -9,27 +9,39 @@
 </head>
 <body>
   <header class="toolbar">
-    <div class="brand"><span class="brand-symbol" aria-hidden="true">≋</span> WaW Visual Scripter <small id="app-version">v0.3.0</small></div>
     <div class="author-tabs" role="group" aria-label="Authoring workspace">
-      <button id="behaviour-tab" aria-pressed="true">Behaviours</button><button id="graph-tab" aria-pressed="false">Graph</button>
+      <button id="behaviour-tab" aria-pressed="false">Behaviours</button><button id="graph-tab" aria-pressed="true">Graphs</button>
     </div>
-    <label class="filename"><input id="filename" aria-label="Script filename" spellcheck="false"><span>.gsc</span></label>
-    <div class="toolbar-actions">
-      <button id="open-reference" aria-haspopup="dialog">Reference…</button>
+    <div class="toolbar-group document-tools" role="group" aria-label="Documents">
       <button id="new">New</button><button id="open">Open…</button>
-      <select id="document-mode" aria-label="Behaviour game mode" title="Behaviour game mode">
-        <option>Single player</option><option>Multiplayer</option><option selected>Zombies</option>
-      </select>
-      <button id="open-starters" aria-haspopup="dialog">Starters…</button>
       <button id="save">Save as…</button>
-      <button id="export" class="primary">Export .gsc</button>
+    </div>
+    <div class="toolbar-group output-tools" role="group" aria-label="Script tools">
+      <button id="open-starters" aria-haspopup="dialog">Starters…</button>
+      <button id="open-reference" aria-haspopup="dialog">Reference…</button>
+      <button id="toggle-preview" aria-controls="gsc-preview" aria-expanded="true">Hide GSC</button>
+      <button id="export" class="primary" title="Export the active document as GSC">Export</button>
     </div>
   </header>
   <main>
     <aside class="library pane">
-      <h2 id="library-title">Block library</h2>
-      <div class="search"><input type="search" id="search" placeholder="Search blocks…" aria-label="Search blocks"></div>
-      <nav id="catalog" aria-label="Blocks"></nav>
+      <section id="graph-browser" aria-label="Graphs" hidden>
+        <h2 id="document-list-heading">Graphs</h2>
+        <div class="graph-browser-actions">
+          <button id="new-canvas">New graph</button>
+          <button id="new-subgraph" aria-haspopup="dialog" hidden>New reusable graph…</button>
+          <button id="import-subgraph" aria-haspopup="dialog" hidden>Import reusable graph…</button>
+          <button id="open-subgraph" aria-haspopup="dialog" hidden>Open reusable graph…</button>
+        </div>
+        <div class="graph-browser-lists">
+          <nav id="open-graphs" aria-labelledby="document-list-heading"></nav>
+        </div>
+      </section>
+      <section class="library-catalog" aria-labelledby="library-title">
+        <h2 id="library-title">Block library</h2>
+        <div class="search"><input type="search" id="search" placeholder="Search blocks…" aria-label="Search blocks"></div>
+        <nav id="catalog" aria-label="Blocks"></nav>
+      </section>
     </aside>
     <div class="split-view" id="split-view">
       <section class="workspace pane" id="workspace">
@@ -37,39 +49,46 @@
           <button id="graph-frame" title="Group the selection in a frame">Frame</button><button id="graph-comment" title="Add a canvas comment">Comment</button>
         </div><div class="tools"><button id="undo" title="Undo" aria-label="Undo">↶</button><button id="redo" title="Redo" aria-label="Redo">↷</button></div></div>
         <div class="document-head"><span class="sequence-mark" aria-hidden="true">⑂</span><input id="title" aria-label="Behaviour name" title="Rename behaviour">
-          <select id="graph-page" aria-label="Graph canvas" hidden></select><button id="edit-signature" hidden>Edit pins…</button>
+          <select id="document-mode" aria-label="Document game mode" title="Game mode for this document">
+            <option>Single player</option><option>Multiplayer</option><option selected>Zombies</option>
+          </select>
+          <button id="edit-signature" hidden>Graph pins…</button>
         </div>
-        <div id="outline" class="scroll"></div>
-        <div id="graph-view" hidden tabindex="0" aria-label="Node graph canvas">
+        <div id="graph-tabs" role="tablist" aria-label="Graph canvases" hidden></div>
+        <div id="empty-workspace" hidden></div>
+        <div id="outline" class="scroll" role="tabpanel"></div>
+        <div id="graph-view" hidden role="tabpanel" tabindex="0" aria-label="Node graph canvas">
           <div id="graph-surface"><div id="graph-world"><svg id="graph-wires" aria-hidden="true"></svg></div></div>
         </div>
       </section>
       <div id="splitter" role="separator" tabindex="0" aria-label="Behaviours pane width" aria-orientation="vertical" aria-controls="workspace" aria-valuenow="60" title="Drag to resize · Arrow keys to adjust · Double-click to reset"></div>
-      <section class="preview pane">
+      <section class="preview pane" id="gsc-preview">
         <div class="pane-head"><h2><span class="code-icon">&lt;/&gt;</span> Generated GSC</h2><button id="copy">Copy</button></div>
         <div id="code" class="code scroll" tabindex="0" aria-label="Generated GSC"></div>
         <div id="setup-splitter" role="separator" tabindex="0" aria-label="Map setup height" aria-orientation="horizontal" aria-controls="setup" title="Drag to resize Map setup · Arrow keys to adjust · Double-click to reset"></div>
-        <details class="setup"><summary>Map setup</summary><div id="setup"></div></details>
+        <details class="setup"><summary>Map setup</summary><div id="setup">
+          <label>Script filename <input id="filename" spellcheck="false"></label>
+        </div></details>
       </section>
     </div>
   </main>
-  <footer><span id="count"></span><span id="status" role="status"></span><button id="open-about" aria-haspopup="dialog">About</button></footer>
+  <footer><span id="count"></span><span id="status" role="status"></span><span id="app-version">v0.3.0</span><button id="open-about" aria-haspopup="dialog">About</button></footer>
   <dialog id="function-editor" class="app-dialog" aria-labelledby="function-heading">
-    <h2 id="function-heading">New function</h2>
+    <h2 id="function-heading">New graph</h2>
     <form id="signature-form">
-      <label>Function name <input id="function-name" required maxlength="40" autocomplete="off" spellcheck="false"></label>
+      <label>Graph name <input id="function-name" required maxlength="40" autocomplete="off" spellcheck="false"></label>
       <label id="copy-main-row"><input type="checkbox" id="copy-main"> Start with a copy of Main</label>
       <div class="signature-columns">
         <section><h3>Inputs</h3><div id="signature-inputs"></div><button type="button" id="add-input">+ Input</button></section>
         <section><h3>Outputs</h3><div id="signature-outputs"></div><button type="button" id="add-output">+ Output</button></section>
       </div>
       <div id="signature-error" role="alert"></div>
-      <div class="dialog-actions"><button type="button" id="remove-function">Delete function</button><button type="button" id="cancel-signature">Cancel</button><button class="primary" id="apply-signature">Apply</button></div>
+      <div class="dialog-actions"><button type="button" id="remove-function">Delete graph</button><button type="button" id="cancel-signature">Cancel</button><button class="primary" id="apply-signature">Apply</button></div>
     </form>
   </dialog>
   <dialog id="function-import" class="app-dialog" aria-labelledby="import-heading">
-    <h2 id="import-heading">Import a function</h2>
-    <label>Function <select id="import-choice"></select></label>
+    <h2 id="import-heading">Import a graph</h2>
+    <label>Graph <select id="import-choice"></select></label>
     <div class="dialog-actions"><button id="cancel-import">Cancel</button><button id="accept-import" class="primary">Import</button></div>
   </dialog>
   <input type="file" id="function-file" accept=".wawvs" hidden>
@@ -104,7 +123,7 @@
   </dialog>
   <dialog id="confirmation" class="app-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
     <h2 id="confirm-title"></h2>
-    <p id="confirm-message"></p>
+    <div id="confirm-message"></div>
     <form method="dialog" class="dialog-actions">
       <button id="confirm-cancel" value="cancel" autofocus>Cancel</button><button id="confirm-accept" class="primary" value="accept"></button>
     </form>

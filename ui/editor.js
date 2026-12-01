@@ -1,4 +1,4 @@
-import { accepts, blocks, chatterStates, groups, makeStep, newDocument, parseDocument, perkIds, referenceKinds, supportsMode, teamNames, valueFormats } from "./blocks.js";
+import { accepts, blocks, chatterStates, groups, makeStep, newDocument, perkIds, referenceKinds, supportsMode, teamNames, valueFormats } from "./blocks.js";
 import { compile } from "./compiler.js";
 import { confirmAction, pickFile } from "./file-picker.js";
 import { highlightGscLine } from "./gsc-highlight.js";
@@ -8,42 +8,28 @@ import { enableStarters } from "./starters.js";
 import { enableDialogResizing } from "./browser-ui.js";
 import { compileGraph, graphNodes, newGraph, parseEditorDocument } from "./graph.js";
 import { graphEditor } from "./graph-editor.js";
+import { documentCanvases, renderDocumentTabs } from "./graph-tabs.js";
 import { functionEditor } from "./function-editor.js";
 import { functionById, functionsOf } from "./graph-functions.js";
 
 const $ = id => document.getElementById(id);
 window.addEventListener("contextmenu", event => event.preventDefault(), {capture:true});
-const draftKey = "waw-visual-scripter.draft.v1";
-const graphDraftKey = "waw-visual-scripter.graph.v1";
-const tabKey = "waw-visual-scripter.workspace";
-const sessions = new Map();
-const inGraph = () => doc?.kind === "graph";
+const sessions = [];
+const lastCanvas = new Map();
+let graphWorkspace = true;
+let session = null;
+const inGraph = () => graphWorkspace;
+const activeMode = () => doc?.mode ?? "Zombies";
+const belongsToWorkspace = (entry, graph = inGraph()) => (entry.doc.kind === "graph") === graph;
 const invoke = window.__TAURI__?.core.invoke;
 let displayedMode;
-const history = [], future = [];
+let history = [], future = [];
 let doc, result, selected = null, position = { parent: null, after: null };
 let functionId = null;
-const currentFunction = () => functionById(doc, functionId);
+const currentFunction = () => doc && functionById(doc, functionId);
 const activeCanvas = () => currentFunction() ?? doc;
 const lineId = id => currentFunction() ? functionId + "/" + id : id;
-let dirty = false, busy = false, fieldSession = null;
-let behaviourFilename = "";
-const example = await fetch("./examples/escalator.wawvs").then(r => {
-  if (!r.ok) throw Error("Could not load the bundled example.");
-  return r.text();
-});
-let startupMessage = "";
-try {
-  const stored = localStorage.getItem(draftKey);
-  const draft = stored && JSON.parse(stored);
-  // Earlier builds stored just the document, without its saved state.
-  doc = parseDocument(draft?.document ? JSON.stringify(draft.document) : stored || example);
-  dirty = draft?.document ? draft.dirty !== false : !!stored;
-  if (typeof draft?.behaviourFilename === "string") behaviourFilename = draft.behaviourFilename;
-} catch {
-  doc = parseDocument(example);
-  startupMessage = "The previous draft could not be opened. Showing the example.";
-}
+let busy = false, fieldSession = null;
 
 function el(tag, cls, value) {
   const node = document.createElement(tag);
@@ -77,13 +63,20 @@ function checkpoint() {
   future.length = 0;
 }
 
-function storeDraft(hasChanges = true) {
-  dirty = hasChanges;
-  try {
-    localStorage.setItem(inGraph() ? graphDraftKey : draftKey, JSON.stringify({ document: doc, dirty, behaviourFilename }));
-  } catch {
-    $("status").textContent = "Draft storage is unavailable. Use Save as to keep your work.";
-  }
+function graphSnapshots(doc) {
+  return new Map(functionsOf(doc).map(graph => [graph.id, JSON.stringify(graph)]));
+}
+
+function updateDirtyState() {
+  const dirty = JSON.stringify(doc) !== session.savedSnapshot;
+  const dirtyGraphs = new Set([...graphSnapshots(doc)]
+    .filter(([id, snapshot]) => snapshot !== session.savedGraphs.get(id))
+    .map(([id]) => id));
+  const changed = dirty !== session.dirty || dirtyGraphs.size !== session.dirtyGraphs.size ||
+    [...dirtyGraphs].some(id => !session.dirtyGraphs.has(id));
+  session.dirty = dirty;
+  session.dirtyGraphs = dirtyGraphs;
+  if (changed) renderTabs();
 }
 
 function edit(action) {
@@ -91,18 +84,22 @@ function edit(action) {
   action();
   fieldSession = null;
   refresh();
-  storeDraft();
+  updateDirtyState();
 }
 
 function renderLibrary() {
   const query = $("search").value.trim().toLowerCase();
   const nav = $("catalog");
+  if (!doc) {
+    nav.replaceChildren();
+    return;
+  }
   const collapsed = new Set([...nav.querySelectorAll("details:not([open])")].map(d => d.dataset.category));
   const items = [];
   if (inGraph()) {
     const group = functionUI.library(query);
     if (group) {
-      group.open = !!query || !collapsed.has("Functions");
+      group.open = !!query || !collapsed.has(group.dataset.category);
       items.push(group);
     }
   }
@@ -120,6 +117,10 @@ function renderLibrary() {
     for (const [type, spec] of entries) {
       const b = button(spec.label, "Add " + spec.label + ". " + spec.tip, () => inGraph() ? canvas.insert(type) : insert(type));
       b.className = "lib-block";
+      if (inGraph()) {
+        canvas.makeDraggable(b, type);
+        b.title += " Drag onto the canvas to place it.";
+      }
       group.append(b);
     }
     items.push(group);
@@ -167,8 +168,22 @@ function select(id, scrollCode = true) {
   position = { parent: location.parent, after: id };
   for (const row of $("outline").querySelectorAll(".row")) row.classList.toggle("selected", row.dataset.id === id);
   for (const b of $("outline").querySelectorAll(".add.active")) b.classList.remove("active");
-  for (const l of $("code").querySelectorAll(".code-line")) l.classList.toggle("mark", l.dataset.id === id);
-  if (scrollCode) $("code").querySelector(".mark")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  markCode(scrollCode);
+}
+
+function markCode(scroll = false) {
+  const rows = [...$("code").querySelectorAll(".code-line")];
+  let primary;
+  let related;
+  for (const [index, row] of rows.entries()) {
+    const line = result.lines[index];
+    const direct = selected != null && line.id === selected;
+    const match = direct || (selected != null && line.owners?.includes(selected));
+    row.classList.toggle("mark", Boolean(match));
+    if (direct) primary ??= row;
+    if (match) related ??= row;
+  }
+  if (scroll) (primary ?? related)?.scrollIntoView({block: "nearest", inline: "nearest"});
 }
 
 function addSlot(parent) {
@@ -192,7 +207,8 @@ function inputChange(id, change) {
   }
   change();
   refreshPreview();
-  storeDraft();
+  updateDirtyState();
+  if (id === "title") renderTabs();
 }
 
 function field(step, f) {
@@ -291,6 +307,16 @@ function highlight(text, node) {
 }
 
 function refreshPreview() {
+  if (!doc) {
+    result = null;
+    $("code").replaceChildren();
+    $("count").textContent = $("status").textContent = "";
+    $("status").classList.remove("bad");
+    $("pre").textContent = $("post").textContent = "";
+    $("targetnames").hidden = true;
+    $("export").disabled = $("copy").disabled = $("undo").disabled = $("redo").disabled = true;
+    return;
+  }
   result = inGraph() ? compileGraph(doc) : compile(doc);
   const frag = document.createDocumentFragment();
   if (result.issues.length) {
@@ -299,7 +325,7 @@ function refreshPreview() {
     frag.append(issues);
   }
   result.lines.forEach(({ text, id }, i) => {
-    const line = el("div", "code-line" + (id && id === selected ? " mark" : ""));
+    const line = el("div", "code-line");
     if (id) line.dataset.id = id;
     line.append(el("span", "line-no", String(i + 1)));
     const content = el("span", "code-text");
@@ -308,9 +334,12 @@ function refreshPreview() {
     frag.append(line);
   });
   $("code").replaceChildren(frag);
+  markCode();
   for (const row of $("outline").querySelectorAll(".row")) row.classList.toggle("invalid", result.issues.some(i => i.id === row.dataset.id));
   $("pre").textContent = result.pre;
   $("post").textContent = result.post;
+  $("targetnames").hidden = !result.targetnames.length;
+  $("targetnames").textContent = "Radiant targetnames used by this script: " + result.targetnames.join(", ");
   $("export").disabled = busy || !!result.issues.length;
   $("copy").disabled = !!result.issues.length;
   $("undo").disabled = !history.length;
@@ -320,67 +349,82 @@ function refreshPreview() {
     canvas.mark(result.issues.filter(i => !prefix || i.id?.startsWith(prefix)).map(i => ({id: i.id?.slice(prefix.length)})));
   }
   $("count").textContent = inGraph() ? activeCanvas().nodes.length + " nodes" : countSteps(doc.steps) + " blocks";
-  $("status").textContent = result.issues[0]?.message || "Ready to export";
+  const fn = currentFunction();
+  const unused = fn && !result.functions.has(fn.id);
+  $("status").textContent = unused
+    ? "Connect a " + fn.name + " node to the flow from Main to include this graph in the script."
+    : result.issues[0]?.message || "Ready to export";
   $("status").classList.toggle("bad", !!result.issues.length);
 }
 
 function refresh() {
   const graph = inGraph();
-  if (!currentFunction()) functionId = null;
-  const layout = (graph ? "graph" : "behaviour") + doc.mode;
+  const missingGraph = functionId && !currentFunction();
+  if (missingGraph) {
+    functionId = null;
+    lastCanvas.set(graph, {session, graphId: null});
+  }
+  const layout = graph ? "graph" : "behaviour";
   if (displayedMode !== layout) {
     displayedMode = layout;
-    $("outline").hidden = graph;
-    $("graph-view").hidden = $("graph-controls").hidden = !graph;
-    $("undo").parentElement.hidden = graph;
     $("graph-tab").setAttribute("aria-pressed", String(graph));
     $("behaviour-tab").setAttribute("aria-pressed", String(!graph));
     $("workspace-title").textContent = graph ? "Graph" : "Behaviours";
+    $("document-list-heading").textContent = graph ? "Graphs" : "Behaviours";
+    $("new-canvas").textContent = graph ? "New graph" : "New behaviour";
+    $("graph-tabs").setAttribute("aria-label", graph ? "Graph canvases" : "Behaviour documents");
     $("title").setAttribute("aria-label",graph ? "Graph name" : "Behaviour name");
     $("title").title = graph ? "Rename graph" : "Rename behaviour";
-    $("document-mode").setAttribute("aria-label",graph ? "Graph game mode" : "Behaviour game mode");
+    $("document-mode").title = graph ? "Game mode for this document and its reusable graphs" : "Game mode for this behaviour";
     $("library-title").textContent = graph ? "Node library" : "Block library";
     $("search").placeholder = graph ? "Search nodes…" : "Search blocks…";
     $("search").setAttribute("aria-label", graph ? "Search nodes" : "Search blocks");
     $("catalog").setAttribute("aria-label", graph ? "Nodes" : "Blocks");
     $("splitter").setAttribute("aria-label", graph ? "Graph pane width" : "Behaviours pane width");
-    $("document-mode").value = doc.mode;
-    if (!graph) renderLibrary();
   }
-  $("filename").value = doc.filename;
-  $("title").value = doc.title;
-  $("notes").value = doc.notes;
-  $("graph-page").hidden = !graph;
-  $("edit-signature").hidden = !graph || !currentFunction();
-  if (graph) {
-    $("graph-page").replaceChildren(new Option("Main", ""), ...functionsOf(doc).map(fn => new Option(fn.name, fn.id)));
-    $("graph-page").value = functionId || "";
-    renderLibrary();
+  $("document-mode").value = activeMode();
+  $("outline").hidden = graph || !doc;
+  $("graph-view").hidden = $("graph-controls").hidden = !graph || !doc;
+  $("graph-browser").hidden = false;
+  $("new-subgraph").hidden = $("import-subgraph").hidden = !graph || !doc;
+  $("open-subgraph").hidden = !graph || !doc || !closedGraphs().length;
+  $("undo").parentElement.hidden = graph || !doc;
+  $("edit-signature").hidden = !currentFunction();
+  $("title").closest(".document-head").hidden = !doc;
+  $("empty-workspace").hidden = !!doc;
+  $("empty-workspace").textContent = graph ? "Create a graph, open a file, or choose a starter." : "Create a behaviour, open a file, or choose a starter.";
+  $("filename").value = doc?.filename ?? "";
+  $("title").value = doc?.title ?? "";
+  $("notes").value = doc?.notes ?? "";
+  $("save").disabled = $("filename").disabled = $("notes").disabled = !doc;
+  renderTabs();
+  renderLibrary();
+  if (graph && doc) {
     canvas.render();
+    if (missingGraph) showCanvasCamera();
   }
-  else renderOutline();
+  else {
+    canvas.closePopup();
+    if (doc) renderOutline();
+    else $("outline").replaceChildren();
+  }
   refreshPreview();
 }
 
-async function loadDocument(incoming, message, filename = "") {
-  const graph = incoming.kind === "graph";
-  const previous = inGraph();
-  if (graph !== previous) switchWorkspace(graph);
-  if (dirty && !await confirmAction("Replace current draft?", "This workspace has unsaved changes.", "Discard changes")) {
-    if (graph !== previous) switchWorkspace(previous);
+function loadDocument(incoming, message, fileName = "", filePath = "") {
+  const existing = filePath && sessions.find(item => item.filePath?.toLowerCase() === filePath.toLowerCase());
+  if (existing) {
+    activateCanvas(existing, null);
+    $("status").textContent = "Already open. Switched to " + existing.doc.title + ".";
     return;
   }
-  doc = incoming;
-  functionId = null;
-  behaviourFilename = filename;
-  selected = null;
-  position = { parent: null, after: null };
-  history.length = future.length = 0;
-  fieldSession = null;
-  refresh();
-  if (graph) canvas.fit();
-  storeDraft(false);
-  $("code").scrollTop = 0;
+  const draft = {
+    id: crypto.randomUUID(), doc: incoming, fileName, filePath, dirty: false,
+    savedSnapshot: JSON.stringify(incoming), savedGraphs: graphSnapshots(incoming), dirtyGraphs: new Set(),
+    history: [], future: [], openGraphs: new Set(), cameras: new Map(),
+  };
+  sessions.push(draft);
+  activateCanvas(draft, null);
   $("status").textContent = message;
 }
 
@@ -389,11 +433,11 @@ async function fileAction(action) {
   busy = true;
   try { await action(); }
   catch (err) { $("status").textContent = err.message || String(err); }
-  finally { busy = false; $("export").disabled = !!result.issues.length; }
+  finally { busy = false; $("export").disabled = !result || !!result.issues.length; }
 }
 
 async function save(script) {
-  if (script && result.issues.length) return;
+  if (!doc || (script && result.issues.length)) return;
   const snapshot = JSON.stringify(doc);
   const contents = script ? result.source : JSON.stringify(doc, null, 2) + "\n";
   const stem = /^[a-z][a-z0-9_]{0,63}$/i.test(doc.filename) ? doc.filename : "behaviour";
@@ -402,11 +446,14 @@ async function save(script) {
   if (invoke) {
     const chosen = await pickFile(invoke, {
       action: script ? "Export" : "Save", documentKind: inGraph() ? "graph" : "behaviour",
-      suggested: script ? name : behaviourFilename || name, stem, contents,
+      suggested: script ? name : session.fileName || name, stem, contents,
     });
     if (!chosen) return;
     destination = chosen.path;
-    if (!script) behaviourFilename = chosen.name;
+    if (!script) {
+      session.fileName = chosen.name;
+      session.filePath = chosen.path;
+    }
   } else {
     const url = URL.createObjectURL(new Blob([contents], { type: "text/plain;charset=utf-8" }));
     const a = el("a");
@@ -415,49 +462,74 @@ async function save(script) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  if (!script && JSON.stringify(doc) === snapshot) storeDraft(false);
+  if (!script && JSON.stringify(doc) === snapshot) {
+    session.savedSnapshot = snapshot;
+    session.savedGraphs = graphSnapshots(doc);
+    updateDirtyState();
+    renderTabs();
+  }
   $("status").textContent = (script ? "Exported " : "Saved ") + destination;
 }
 
 function restore(from, to) {
   if (!from.length) return;
   to.push(JSON.stringify(doc));
-  doc = JSON.parse(from.pop());
+  const previousCanvas = functionId;
+  if (inGraph()) session.cameras.set(previousCanvas, canvas.cameraState());
+  session.doc = doc = JSON.parse(from.pop());
+  for (const graphId of session.openGraphs) {
+    if (!functionById(doc, graphId)) session.openGraphs.delete(graphId);
+  }
   selected = null;
   position = { parent: null, after: null };
   fieldSession = null;
   refresh();
-  storeDraft();
+  updateDirtyState();
 }
 
 $("undo").onclick = () => restore(history, future);
 $("redo").onclick = () => restore(future, history);
 $("save").onclick = () => fileAction(() => save(false));
 $("export").onclick = () => fileAction(() => save(true));
-$("new").onclick = () => fileAction(() => loadDocument(inGraph() ? newGraph(doc.mode) : newDocument(doc.mode),
-  inGraph() ? "Add a node, then connect Main to its Run input." : "Choose a block from the library."));
-$("document-mode").onchange = () => edit(() => { doc.mode = $("document-mode").value; });
+$("new").onclick = $("new-canvas").onclick = () => fileAction(() => loadDocument(
+  inGraph() ? newGraph(activeMode()) : newDocument(activeMode()),
+  inGraph() ? "Add a node, then connect Main to its Run input." : "Choose a block from the library.",
+));
+$("document-mode").onchange = () => {
+  const mode = $("document-mode").value;
+  if (doc) edit(() => { doc.mode = mode; });
+};
 $("open").onclick = () => fileAction(async () => {
   if (!invoke) { $("file").click(); return; }
   const chosen = await pickFile(invoke, { action: "Open" });
-  if (chosen) await loadDocument(chosen.document, "Opened " + chosen.path, chosen.name);
+  if (chosen) loadDocument(chosen.document, "Opened " + chosen.path, chosen.name, chosen.path);
 });
 $("file").onchange = () => fileAction(async () => {
   const file = $("file").files[0];
   $("file").value = "";
   if (file && file.size > 1_000_000) throw Error("This document exceeds 1 MB.");
-  if (file) await loadDocument(parseEditorDocument(await file.text()), "Opened " + file.name, file.name);
+  if (file) loadDocument(parseEditorDocument(await file.text()), "Opened " + file.name, file.name);
 });
 $("copy").onclick = () => fileAction(async () => {
+  if (!result) return;
   await navigator.clipboard.writeText(result.source);
   $("status").textContent = "Copied generated GSC.";
 });
 $("search").oninput = renderLibrary;
+function setPreviewHidden(hidden) {
+  $("gsc-preview").hidden = $("splitter").hidden = hidden;
+  $("split-view").classList.toggle("preview-hidden", hidden);
+  $("toggle-preview").textContent = hidden ? "Show GSC" : "Hide GSC";
+  $("toggle-preview").setAttribute("aria-expanded", String(!hidden));
+}
+$("toggle-preview").onclick = () => {
+  setPreviewHidden(!$("gsc-preview").hidden);
+};
 const notes = el("textarea");
 notes.id = "notes";
-const notesLabel = el("label", "", "Radiant setup notes (included in export)");
+const notesLabel = el("label", "", "Designer notes (saved in the document)");
 notesLabel.append(notes);
-for (const id of ["pre", "post"]) { const p = el("p"); p.id = id; $("setup").append(p); }
+for (const id of ["pre", "post", "targetnames"]) { const p = el("p"); p.id = id; $("setup").append(p); }
 $("setup").append(notesLabel);
 for (const [id, key] of [["title", "title"], ["filename", "filename"], ["notes", "notes"]]) {
   $(id).oninput = () => inputChange(id, () => { doc[key] = $(id).value; });
@@ -472,62 +544,153 @@ document.addEventListener("keydown", e => {
 });
 enablePaneResizing($("split-view"), $("splitter"));
 $("open-about").onclick = () => $("about").showModal();
-enableReference(() => doc.mode);
-enableStarters(() => doc.mode, inGraph, starter => fileAction(() =>
+enableReference(activeMode);
+enableStarters(activeMode, inGraph, starter => fileAction(() =>
   loadDocument(starter, "Opened starter. See Map setup for instructions.")));
 for (const dialog of document.querySelectorAll(".browser-dialog")) enableDialogResizing(dialog);
 enableSetupResizing(document.querySelector(".preview"), $("setup-splitter"));
-function openFunction(id) {
-  functionId = id;
+function showCanvasCamera() {
+  const saved = session.cameras.get(functionId);
+  if (saved) canvas.setCamera(saved);
+  else canvas.fit();
+}
+
+function renderTabs() {
+  return renderDocumentTabs(sessions.filter(entry => belongsToWorkspace(entry)), session, functionId, {
+    activate: activateCanvas, close: closeCanvas,
+  });
+}
+
+function closedGraphs() {
+  return doc ? functionsOf(doc).filter(graph => !session.openGraphs.has(graph.id)) : [];
+}
+
+function activateCanvas(entry, graphId, focusTab = false) {
+  if (entry && graphId && !functionById(entry.doc, graphId)) return;
+  if (session && inGraph()) session.cameras.set(functionId, canvas.cameraState());
+  if (entry) {
+    if (graphId) entry.openGraphs.add(graphId);
+    graphWorkspace = entry.doc.kind === "graph";
+  }
+  session = entry;
+  doc = entry?.doc;
+  functionId = graphId;
+  history = entry?.history ?? [];
+  future = entry?.future ?? [];
+  lastCanvas.set(inGraph(), {session, graphId});
+  position = { parent: null, after: null };
   selected = fieldSession = null;
+  $("search").value = "";
   refresh();
-  canvas.fit();
+  if (doc && inGraph()) showCanvasCamera();
+  if (focusTab) $("graph-tabs").querySelector('[aria-selected="true"]')?.focus({preventScroll: true});
+  else if (doc && inGraph()) canvas.focus();
+  $("code").scrollTop = 0;
   if (currentFunction()) {
     const entry = currentFunction().nodes.find(n => n.type === "entry");
-    const target = lineId(entry.id);
-    [...$("code").querySelectorAll(".code-line")].find(line => line.dataset.id === target)?.scrollIntoView({block: "nearest"});
+    selected = lineId(entry.id);
+    markCode(true);
+  }
+}
+
+function openFunction(id) {
+  activateCanvas(session, id);
+}
+
+function fallbackDocument() {
+  return sessions.findLast(entry => belongsToWorkspace(entry)) ?? null;
+}
+
+function activateFallback(preferred) {
+  const next = preferred ?? fallbackDocument();
+  activateCanvas(next, null, true);
+  if (!next) $("new-canvas").focus();
+}
+
+function closeCanvas(closed) {
+  return fileAction(async () => {
+    const {session: entry, graphId, name} = closed;
+    const dirty = graphId ? entry.dirtyGraphs.has(graphId) : entry.dirty;
+    if (dirty) {
+      const workspace = entry.doc.kind === "graph" ? "Graphs" : "Behaviours";
+      const message = graphId
+        ? name + " has unsaved changes. Closing this tab keeps them in " + documentCanvases(entry)[0].name + "."
+        : name + " in " + workspace + " has unsaved changes.";
+      if (!await confirmAction("Close " + name + "?", message, graphId ? "Close tab" : "Discard and close")) return;
+    }
+    if (graphId) {
+      entry.openGraphs.delete(graphId);
+      if (entry === session) $("open-subgraph").hidden = false;
+    } else sessions.splice(sessions.indexOf(entry), 1);
+    if (entry === session && (!graphId || graphId === functionId)) activateFallback(graphId ? entry : undefined);
+    else renderTabs()?.focus({preventScroll: true});
+  });
+}
+
+function switchWorkspace(graph) {
+  if (inGraph() === graph) return;
+  if (session && inGraph()) session.cameras.set(functionId, canvas.cameraState());
+  session = null;
+  graphWorkspace = graph;
+  const previous = lastCanvas.get(graph);
+  const saved = previous?.session && sessions.includes(previous.session) &&
+    (!previous.graphId || previous.session.openGraphs.has(previous.graphId));
+  if (saved) {
+    activateCanvas(previous.session, previous.graphId);
+  } else {
+    activateCanvas(fallbackDocument(), null);
   }
 }
 const functionUI = functionEditor({root: () => doc, current: currentFunction, open: openFunction,
-  edit, invoke, run: fileAction, status: msg => { $("status").textContent = msg; }, insert: id => canvas.insert("call", id)});
+  closedGraphs, edit, invoke, run: fileAction, status: msg => { $("status").textContent = msg; },
+  insert: id => canvas.insert("call", id), makeDraggable: (button, id) => canvas.makeDraggable(button, "call", id)});
 const canvas = graphEditor({getDocument: activeCanvas, getRoot: () => doc, openFunction, edit, fieldChange: inputChange,
   endField: () => { fieldSession = null; }, status: message => { $("status").textContent = message; },
   selectNode: id => {
     id = lineId(id);
     if (id === selected) return;
     selected = id;
-    for (const line of $("code").querySelectorAll(".code-line")) line.classList.toggle("mark",line.dataset.id === id);
-    $("code").querySelector(".mark")?.scrollIntoView({block:"nearest"});
+    markCode(true);
   },
 });
 
-function switchWorkspace(graph) {
-  if (inGraph() === graph) return;
-  sessions.set(inGraph(), {doc, dirty, behaviourFilename, history: history.splice(0), future: future.splice(0)});
-  let session = sessions.get(graph);
-  if (!session) {
-    session = {doc: newGraph(doc.mode), dirty: false, behaviourFilename: "", history: [], future: []};
-    try {
-      const draft = JSON.parse(localStorage.getItem(graphDraftKey));
-      if (draft) {
-        const restored = parseEditorDocument(JSON.stringify(draft.document));
-        if (restored.kind !== "graph") throw Error("Expected a graph draft.");
-        Object.assign(session, {doc: restored, dirty: !!draft.dirty, behaviourFilename: draft.behaviourFilename || ""});
-      }
-    } catch { startupMessage = "Graph draft unavailable. Open a saved graph or choose a starter."; }
-  }
-  ({doc, dirty, behaviourFilename} = session);
-  history.push(...session.history);
-  future.push(...session.future);
-  selected = fieldSession = null;
-  position = {parent:null, after:null};
-  $("search").value = "";
-  refresh();
-  if (graph) canvas.fit();
-  try { localStorage.setItem(tabKey,graph ? "graph" : "behaviours"); } catch {}
-}
-$("graph-tab").onclick = () => { if (!busy) switchWorkspace(true); };
+$("graph-tab").onclick = () => {
+  if (busy) return;
+  switchWorkspace(true);
+  if (doc) canvas.focus();
+};
 $("behaviour-tab").onclick = () => { if (!busy) switchWorkspace(false); };
+
+function unsavedDocumentsMessage(entries) {
+  const message = document.createDocumentFragment();
+  message.append(el("p", "", "The following documents have unsaved changes."));
+  for (const [graph, label] of [[false, "Behaviours"], [true, "Graphs"]]) {
+    const documents = entries.filter(entry => belongsToWorkspace(entry, graph));
+    if (!documents.length) continue;
+    const list = el("ul");
+    for (const entry of documents) list.append(el("li", "", documentCanvases(entry)[0].name));
+    message.append(el("h3", "", label), list);
+  }
+  return message;
+}
+
+let closingWindow = false;
+const mainWindow = window.__TAURI__?.window.getCurrentWindow();
+await mainWindow?.onCloseRequested(async event => {
+  if (closingWindow || busy || $("confirmation").open) {
+    event.preventDefault();
+    return;
+  }
+  const unsaved = sessions.filter(entry => entry.dirty);
+  if (!unsaved.length) return;
+  closingWindow = true;
+  try {
+    const confirmed = await confirmAction("Close WaW Visual Scripter?", unsavedDocumentsMessage(unsaved), "Discard and close");
+    if (!confirmed) event.preventDefault();
+  } catch {
+    event.preventDefault();
+  } finally {
+    closingWindow = false;
+  }
+});
 refresh();
-try { if (localStorage.getItem(tabKey) === "graph") switchWorkspace(true); } catch {}
-if (startupMessage) $("status").textContent = startupMessage;

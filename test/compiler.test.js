@@ -333,11 +333,20 @@ test("the power puzzle compiles independent listeners and reads existing flag st
 });
 
 test("FX is precached once and documents the two call sites", () => {
-  const r = compile(documentWith(step("find"), step("fx"), step("fx")));
+  const doc = documentWith(step("find"), step("fx"), step("fx"));
+  const [find, first, second] = doc.steps;
+  const r = compile(doc);
   assert.deepEqual(r.issues, []);
   assert.equal((r.source.match(/= loadFX/g) || []).length, 1);
   assert.match(r.pre, /preCacheMyFX.*maps\\my_behaviour::init\(\)/);
   assert.match(r.post, /maps\\my_behaviour::main\(\)/);
+  assert.deepEqual(r.lines.find(line => line.text.includes("= loadFX")).owners, [first.id, second.id]);
+  assert.deepEqual(r.targetnames, [find.values.target]);
+  doc.steps = [find];
+  assert.match(compile(doc).pre, /No precache call/);
+  doc.steps = [];
+  assert.equal(compile(doc).source, "");
+  assert.doesNotMatch(compile(doc).post, /main\(\)/);
 });
 
 test("invalid drafts cannot export; imported documents cannot inject script", () => {
@@ -347,6 +356,7 @@ test("invalid drafts cannot export; imported documents cannot inject script", ()
   assert.throws(() => parseDocument(example.replace('"findAll"', '"unsupported"')));
   assert.throws(() => parseDocument(example.replace('"id": "loop"', '"id": "follow"')));
   const doc = documentWith(step("wait"));
+  const source = compile(doc).source;
   doc.notes = "A map note\nreturn;";
-  assert.match(compile(doc).source, /\/\/ return;/);
+  assert.equal(compile(doc).source, source);
 });

@@ -39,7 +39,7 @@ async function launch(profile, check) {
     assert.ok(browser, "Could not connect to the packaged app's WebView2.");
     const context = browser.contexts()[0];
     const page = context.pages()[0] || await context.waitForEvent("page");
-    await page.waitForFunction(() => document.querySelector("#count")?.textContent === "6 blocks");
+    await page.waitForFunction(() => !document.querySelector("#empty-workspace")?.hidden && document.querySelector("#graph-tab")?.getAttribute("aria-pressed") === "true");
     await check(page);
   } finally {
     try { await browser?.close(); }
@@ -66,7 +66,11 @@ async function verify() {
   const documentPath = path.join(folder, name);
   const speed = page => page.getByLabel("Follow path Units/s");
   let expectedGsc;
-  await launch("first-profile", async page => {
+  await launch("profile", async page => {
+    await page.locator("#behaviour-tab").click();
+    await page.locator("#open-starters").click();
+    await page.locator('[data-filename="escalator"]').click();
+    await page.locator("#use-starter").click();
     await speed(page).fill("67");
     await pick(page, "save", name);
     await page.locator("#file-picker").waitFor({ state: "hidden" });
@@ -82,8 +86,10 @@ async function verify() {
     const lines = await page.locator("#code .code-text").allTextContents();
     expectedGsc = lines.join("\n") + "\n";
   });
-  // A fresh profile has no autosaved draft. The reopened values must come from disk.
-  await launch("second-profile", async page => {
+  // Relaunch with the same profile. Documents must be reopened explicitly.
+  await launch("profile", async page => {
+    assert.equal(await page.locator("#graph-tabs [role=tab]").count(), 0);
+    assert.equal(await page.locator("#open-graphs button").count(), 0);
     await pick(page, "open", name);
     await page.locator("#file-picker").waitFor({ state: "hidden" });
     assert.equal(await speed(page).inputValue(), "71");

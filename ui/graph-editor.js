@@ -1,7 +1,9 @@
 import { canvasControls } from "./graph-canvas.js";
-import { groups, referenceKinds } from "./blocks.js";
+import { blocks, groups, referenceKinds, supportsMode } from "./blocks.js";
+import { callableFunctions } from "./graph-functions.js";
 import { comparisons } from "./graph-primitives.js";
-import { connect, createNode, flowPorts, nodeSpec, pins } from "./graph.js";
+import { connect, createNode, flowPorts, graphNodes, nodeSpec, pins } from "./graph.js";
+import { validCoordinate } from "./graph-layout.js";
 
 const $ = (id) => document.getElementById(id);
 const svgNS = "http://www.w3.org/2000/svg";
@@ -21,6 +23,11 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
   let pending = null,
     pointer = null,
     frame = 0;
+  let libraryDrag;
+  const dropMarker = element("div", "node-drop-marker");
+  dropMarker.hidden = true;
+  dropMarker.setAttribute("aria-hidden", "true");
+  view.append(dropMarker);
   const cards = new Map(),
     sockets = new Map();
   const key = (id, port, direction) => JSON.stringify([id, port, direction]);
@@ -35,6 +42,8 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
     status,
     redraw,
     cancelWire: cancel,
+    nodeOptions,
+    itemActions,
     fieldChange,
     endField,
   });
@@ -147,6 +156,35 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
         doc.wires = rest;
       });
   }
+  function nodeOptions(point) {
+    const root = getRoot();
+    const builtIn = Object.entries(graphNodes)
+      .filter(([type]) => type !== "entry" && (!blocks[type] || supportsMode(type, root.mode)))
+      .map(([type, spec]) => ({
+        label: spec.label,
+        detail: spec.category,
+        search: (spec.label + " " + spec.category + " " + spec.tip).toLowerCase(),
+        run: () => insert(type, undefined, point),
+      }));
+    const functions = callableFunctions(root, owner()).map(fn => ({
+      label: fn.name,
+      detail: "Reusable graph",
+      search: (fn.name + " " + fn.name.replaceAll("_", " ") + " reusable graph").toLowerCase(),
+      run: () => insert("call", fn.id, point),
+    }));
+    return [...builtIn, ...functions];
+  }
+  function itemActions(node, target) {
+    if (!node) return [];
+    const actions = [];
+    if (node.type === "call") actions.push({ label: "Open graph", run: () => openFunction(node.functionId) });
+    const socket = target?.closest(".socket-row")?.querySelector(".socket.connected");
+    if (socket) {
+      const { port, dir } = socket.dataset;
+      actions.push({ label: "Disconnect pin", detail: "Alt+click", run: () => disconnect(node, port, dir) });
+    }
+    return actions;
+  }
   function pin(n, port, dir, label, flow) {
     const row = element("div", "socket-row " + dir);
     const socket = element("button", "socket " + (flow ? "flow" : "data"));
@@ -223,8 +261,16 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
     const head = element("header", "node-head");
     head.append(element("span", "node-icon", symbol), element("strong", "", spec.label));
     if (n.type === "call") {
-      head.title = "Double-click to edit this function";
+      card.classList.add("subgraph-node");
+      head.title = "Double-click to open the reusable graph";
       head.ondblclick = () => openFunction(n.functionId);
+      const open = element("button", "open-node-graph", "Open graph ↗");
+      open.type = "button";
+      open.setAttribute("aria-label", "Open " + spec.label + " graph");
+      open.onclick = () => openFunction(n.functionId);
+      const kind = element("div", "subgraph-kind", "Reusable graph");
+      kind.append(open);
+      card.append(head, kind);
     }
     const grid = element("div", "pin-grid");
     const left = element("div"),
@@ -238,7 +284,8 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
     }
     for (const p of ports.outputs) right.append(pin(n, p.key, "out", p.label, false));
     grid.append(left, right);
-    card.append(head, grid);
+    if (n.type !== "call") card.append(head);
+    card.append(grid);
     for (const f of spec.fields) {
       if (referenceKinds.has(f.kind)) continue;
       if (
@@ -283,7 +330,7 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
     navigation.rendered();
     draw();
   }
-  function insert(type, functionId, point) {
+  function insert(type, functionId, point, {exact = false} = {}) {
     const doc = getDocument();
     if (doc.nodes.length >= 250) {
       status("Graph limit reached (250 nodes).");
@@ -292,30 +339,111 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
     const p = point ?? navigation.center();
     let x = Math.round(p.x - width / 2),
       y = Math.round(p.y - 48);
-    while (doc.nodes.some((n) => Math.abs(n.x - x) < width / 2 && Math.abs(n.y - y) < 40)) {
+    while (!exact && doc.nodes.some((n) => Math.abs(n.x - x) < width / 2 && Math.abs(n.y - y) < 40)) {
       x += 32;
       y += 48;
     }
+    if (!validCoordinate(x) || !validCoordinate(y)) {
+      status("This placement is outside the graph coordinate range.");
+      return;
+    }
     const n = type === "call" ? {id: crypto.randomUUID(), type, functionId, x, y, values: {}}
       : createNode(type, { nodes: doc.nodes, mode: getRoot().mode }, x, y);
-    n.parent = navigation.parentFor({ x, y, w: width, h: 90 }, new Set());
+    const box = { x, y, w: width, h: 90 };
+    if (exact && doc.frames?.length) {
+      // Match the frame's containment check to the actual node, including its fields.
+      const preview = cardFor(n);
+      preview.style.visibility = "hidden";
+      world.append(preview);
+      box.w = preview.offsetWidth;
+      box.h = preview.offsetHeight;
+      preview.remove();
+    }
+    n.parent = navigation.parentFor(box, new Set());
     edit(() => doc.nodes.push(n));
     navigation.selectAfter([n.id]);
   }
-  view.ondragover = e => {
-    if (e.dataTransfer.types.includes("application/x-waw-function")) e.preventDefault();
-  };
-  view.ondrop = e => {
-    const id = e.dataTransfer.getData("application/x-waw-function");
-    if (!id) return;
-    e.preventDefault();
-    if (![...document.querySelectorAll("[data-call-function]")].some(b => b.dataset.callFunction === id)) return;
-    const bounds = view.getBoundingClientRect();
-    insert("call", id, navigation.scene({x: e.clientX - bounds.left, y: e.clientY - bounds.top}));
-  };
+
+  function makeDraggable(button, type, functionId) {
+    button.classList.add("graph-library-node");
+    let suppressClick = false;
+    // Pointer capture keeps the drag inside the editor instead of asking WebView2
+    // to hand a native Windows drag back to the same window.
+    button.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || !event.isPrimary || libraryDrag) return;
+      suppressClick = false;
+      libraryDrag = {
+        button, type, functionId, graph: getDocument(), pointerId: event.pointerId,
+        startX: event.clientX, startY: event.clientY, moved: false,
+      };
+      button.setPointerCapture(event.pointerId);
+    });
+    button.addEventListener("pointermove", event => {
+      const drag = libraryDrag;
+      if (drag?.button !== button || drag.pointerId !== event.pointerId) return;
+      if (!drag.moved) {
+        if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 5) return;
+        drag.moved = suppressClick = true;
+        cancel();
+        button.classList.add("dragging");
+        dropMarker.textContent = button.textContent;
+      }
+      const point = libraryDropPoint(event, drag.graph);
+      dropMarker.hidden = !point;
+      if (point) {
+        dropMarker.style.left = point.x + "px";
+        dropMarker.style.top = point.y + "px";
+      }
+    });
+    button.addEventListener("pointerup", event => {
+      const drag = libraryDrag;
+      if (drag?.button !== button || drag.pointerId !== event.pointerId) return;
+      const point = drag.moved && libraryDropPoint(event, drag.graph);
+      endLibraryDrag();
+      if (point) insert(drag.type, drag.functionId, navigation.scene(point), {exact: true});
+    });
+    for (const name of ["pointercancel", "lostpointercapture"]) {
+      button.addEventListener(name, event => {
+        if (libraryDrag?.button === button && event.pointerId === libraryDrag.pointerId) endLibraryDrag();
+      });
+    }
+    button.addEventListener("click", event => {
+      if (suppressClick && event.detail) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, {capture: true});
+  }
+
+  function libraryDropPoint(event, graph) {
+    if (view.hidden || graph !== getDocument() || document.querySelector("dialog[open]")) return null;
+    const {left, top, right, bottom} = view.getBoundingClientRect();
+    const {clientX, clientY} = event;
+    if (clientX < left || clientX >= right || clientY < top || clientY >= bottom) return null;
+    return {x: clientX - left, y: clientY - top};
+  }
+
+  function endLibraryDrag() {
+    libraryDrag?.button.classList.remove("dragging");
+    libraryDrag = null;
+    dropMarker.hidden = true;
+  }
+
+  window.addEventListener("blur", endLibraryDrag);
+  document.addEventListener("keydown", event => {
+    if (libraryDrag?.moved && event.key === "Escape") {
+      endLibraryDrag();
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, {capture: true});
   function mark(issues) {
     const ids = new Set(issues.map((i) => i.id));
     for (const [id, card] of cards) card.classList.toggle("invalid", ids.has(id));
   }
-  return { render, insert, fit: navigation.fit, mark };
+  return {
+    render, insert, makeDraggable, mark,
+    fit: navigation.fit, closePopup: navigation.closePopup, focus: navigation.focus,
+    cameraState: navigation.cameraState, setCamera: navigation.setCamera,
+  };
 }

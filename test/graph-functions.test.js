@@ -10,6 +10,7 @@ import {
   reconcileFunctionWires,
 } from "../ui/graph.js";
 import { importFunction, newFunction } from "../ui/graph-functions.js";
+import { deleteGroup } from "../ui/graph-layout.js";
 
 const starter = () =>
   parseEditorDocument(readFileSync(new URL("../ui/graphs/count_group.wawvs", import.meta.url), "utf8"));
@@ -40,6 +41,10 @@ test("two caller instances share one definition and keep independent typed outpu
   assert.match(source, /map_count_2 = _fn_count_group\(map_members\);/);
   assert.equal(source.match(/^_fn_count_group\(/gm).length, 1);
   assert.match(source, /return map_length;/);
+  deleteGroup(doc, ["again", "message"]);
+  assert.match(compileGraph(doc).source, /^_fn_count_group\(/m);
+  deleteGroup(doc, ["count"]);
+  assert.doesNotMatch(compileGraph(doc).source, /_fn_count_group/);
 });
 
 test("multiple outputs pack and unpack once; pin and function renames preserve all wires", () => {
@@ -62,6 +67,32 @@ test("multiple outputs pack and unpack once; pin and function renames preserve a
   reconcileFunctionWires(doc);
   assert.ok(!doc.wires.some((w) => w.input === "pin_items"));
   assert.ok(compileGraph(doc).issues.length);
+});
+
+test("Count a group generates only reachable nodes and identifies the owners of the function code", () => {
+  const doc = starter();
+  const fn = doc.functions[0];
+  const initial = compileGraph(doc);
+  const signature = initial.lines.find(line => line.text.startsWith("_fn_count_group("));
+  const implementation = initial.lines.find(line => line.text.includes("map_items.size"));
+  assert.equal(signature.id, fn.id + "/start");
+  assert.equal(implementation.id, fn.id + "/length");
+  assert.deepEqual(signature.owners, ["count"]);
+  assert.deepEqual(implementation.owners, ["count"]);
+  assert.deepEqual(initial.targetnames, ["group_member"]);
+
+  // An unattached call can stay in the draft without keeping its definition in the output.
+  doc.wires = doc.wires.filter(w => !(w.to === "count" && w.input === "exec"));
+  const detached = compileGraph(doc);
+  assert.doesNotMatch(detached.source, /_fn_count_group|Group size/);
+  assert.deepEqual(detached.targetnames, ["group_member"]);
+
+  doc.nodes = doc.nodes.filter(n => n.type === "entry");
+  doc.wires = [];
+  const empty = compileGraph(roundTrip(doc));
+  assert.equal(empty.source, "");
+  assert.deepEqual(empty.targetnames, []);
+  assert.equal(doc.functions.length, 1);
 });
 
 test("dependency imports carry nested calls, resolve local name conflicts and reject indirect recursion", () => {
@@ -127,6 +158,11 @@ test("function calls in workers capture arguments; function assets enter the sha
   assert.deepEqual(issues, []);
   assert.match(source, /thread _sequence_1\(map_recipient, map_members\);/);
   assert.match(source, /precacheItem\("zombie_colt"\);/);
+  doc.nodes = doc.nodes.filter(n => n.id !== "count" && n.id !== "message");
+  doc.wires = doc.wires.filter(w => !["count", "message"].includes(w.from) && !["count", "message"].includes(w.to));
+  const unused = compileGraph(doc);
+  assert.doesNotMatch(unused.source, /_fn_count_group|precacheItem/);
+  assert.match(unused.pre, /No precache call/);
 });
 
 test("a literal argument can control the duration of a reusable wait", () => {

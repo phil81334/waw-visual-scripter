@@ -18,17 +18,17 @@ export const symbolFor = (fn) => "_fn_" + fn.name.toLowerCase();
 export function validateSignature(fn, others) {
   if (!validId(fn.id) || !namePattern.test(fn.name) || typeof fn.name !== "string")
     throw Error(
-      "Give the function a name starting with a letter (up to 40 letters, digits or underscores).",
+      "Give the graph a name starting with a letter (up to 40 letters, digits or underscores).",
     );
   if (others.some((other) => other.id !== fn.id && other.name.toLowerCase() === fn.name.toLowerCase()))
-    throw Error("A function already uses that name.");
+    throw Error("A graph already uses that name.");
   const ids = new Set();
   for (const ports of [fn.inputs, fn.outputs]) {
     if (!Array.isArray(ports) || ports.length > 16) throw Error("Use up to 16 pins per side.");
     const names = new Set();
     for (const p of ports) {
       if (!p || !validId(p.id) || ids.has(p.id) || !portTypes.has(p.kind))
-        throw Error("Invalid function pin.");
+        throw Error("Invalid graph pin.");
       if (typeof p.name !== "string" || !namePattern.test(p.name) || names.has(p.name.toLowerCase()))
         throw Error(
           "Give each pin on this side a unique name starting with a letter (up to 40 characters).",
@@ -74,13 +74,17 @@ export function dependencies(doc, fn) {
   return found;
 }
 
+export function callableFunctions(doc, owner) {
+  return functionsOf(doc).filter(fn => !owner || !dependencies(doc, fn).has(owner.id));
+}
+
 // A library import is a snapshot. Remap the whole dependency closure together,
 // including calls inside other functions. The destination remains portable.
 export function importFunction(source, id, destination) {
   const fn = functionById(source, id);
-  if (!fn) throw Error("Choose a function to import.");
+  if (!fn) throw Error("Choose a graph to import.");
   const ids = dependencies(source, fn);
-  if (ids.size + functionsOf(destination).length > 64) throw Error("Use up to 64 functions per document.");
+  if (ids.size + functionsOf(destination).length > 64) throw Error("Use up to 64 reusable graphs per document.");
   const remap = new Map([...ids].map((old) => [old, crypto.randomUUID()]));
   const names = new Set(functionsOf(destination).map((f) => f.name.toLowerCase()));
   const copies = [...ids].map((old) => {
