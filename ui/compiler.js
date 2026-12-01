@@ -1,7 +1,11 @@
 import { accepts, blocks, chatterStates, listItemType, perkIds, referenceKinds, supportsMode, teamNames } from "./blocks.js";
-import { dataReference, emitDataBlock, messageParts, validateDataField, validateMessage } from "./data-blocks.js";
+import { dataReference, emitDataBlock, messageParts, safeText, validateDataField, validateMessage } from "./data-blocks.js";
 import { emitGameAction } from "./game-actions.js";
 import { createPath, followPath } from "./path-helpers.js";
+import { comparisons, graphPrimitives, numericLiteral } from "./graph-primitives.js";
+import { symbolFor } from "./graph-functions.js";
+
+const operations = { ...blocks, ...graphPrimitives };
 
 const identifier = /^[a-z][a-z0-9_]{0,63}$/i;
 const literal = /^[a-z0-9_./ -]{1,160}$/i;
@@ -11,6 +15,7 @@ const variable = name => "map_" + name.toLowerCase();
 const quoted = value => '"' + value + '"';
 const utility = String.raw`common_scripts\utility::`;
 const lookupTypes = {
+  size: "number", numberValue: "number", textValue: "string",
   teamScore: "scalar",
   find: "entity", findAll: "array", players: "array", host: "entity", playerName: "string", trigger: "entity", loopPath: "path",
   weaponList: "weapon-array", weaponKeys: "weapon-array", spawnModel: "entity", spawnOrigin: "entity",
@@ -18,7 +23,7 @@ const lookupTypes = {
 };
 
 // Generate the preview, export text and line-to-block mapping in one pass.
-export function compile(doc) {
+export function compile(doc, functions = []) {
   const mode = doc.mode ?? "Zombies";
   const multiplayer = mode === "Multiplayer";
   const issues = [];
@@ -38,11 +43,46 @@ export function compile(doc) {
 
   function emitSteps(steps, scope, out, depth) {
     for (const [index, step] of steps.entries()) {
-      const { type, values: v, id } = step;
-      const spec = blocks[type];
+      const { type, id } = step;
+      const v = step.numericInputs ? { ...step.values } : step.values;
+      const spec = operations[type];
       scopes.set(id, new Map(scope));
+      if (type === "call" || type === "return") {
+        const returning = type === "return";
+        const ports = returning ? step.fn.outputs : step.fn.inputs;
+        const valid = ports.every((p, i) => accepts(p.kind, scope.get(step.args[i].toLowerCase())));
+        if (!valid) {
+          issue(id, step.fn.name + " · Wire each " + (returning ? "return value" : "argument") + " to an earlier value of its declared type.");
+          continue;
+        }
+        const line = text => out.push({ text: "    ".repeat(depth) + text, id });
+        const args = step.args.map(variable);
+        if (index) out.push({text: "", id});
+        if (returning) {
+          if (args.length > 1) {
+            line("// GSC returns one value. Pack the named outputs in their pin order.");
+            line("function_outputs = [];");
+            args.forEach((arg, i) => line("function_outputs[" + i + "] = " + arg + ";"));
+            line("return function_outputs;");
+          } else line(args.length ? "return " + args[0] + ";" : "return;");
+        } else {
+          const results = step.results.map(variable);
+          const call = symbolFor(step.fn) + "(" + args.join(", ") + ");";
+          line("// Run " + step.fn.name + " here, then continue with the next node.");
+          const result = results.length > 1 ? "function_result" : results[0];
+          line(result ? result + " = " + call : call);
+          if (result) {
+            line("// A guard inside the function can end it early without returning a value.");
+            line("if (!isDefined(" + result + "))");
+            line("    return;");
+          }
+          if (results.length > 1) results.forEach((name, i) => line(name + " = function_result[" + i + "];"));
+          step.results.forEach((name, i) => scope.set(name.toLowerCase(), step.fn.outputs[i].kind));
+        }
+        continue;
+      }
       const errorCount = issues.length;
-      if (!supportsMode(type, mode)) {
+      if (blocks[type] && !supportsMode(type, mode)) {
         issue(id, spec.label + " is unavailable in " + mode + ". Remove this block or change the behaviour game mode.");
         continue;
       }
@@ -55,6 +95,11 @@ export function compile(doc) {
           else if (scope.has(value.toLowerCase())) error = "this name is already in use";
         } else if (referenceKinds.has(f.kind)) {
           if (!accepts(f.kind, scope.get(value.toLowerCase()))) error = "choose an earlier " + f.kind + " in this sequence";
+        } else if (f.kind === "operand") {
+          if (!numericLiteral.test(value) && !accepts("scalar", scope.get(value.toLowerCase())))
+            error = "wire a scalar value or enter a number";
+        } else if (f.kind === "comparison") {
+          if (!comparisons.includes(value)) error = "choose a comparison operator";
         } else if (f.kind === "message") {
           error = validateMessage(value, scope);
         } else if (["value-format", "member", "stored-value", "string-key"].includes(f.kind)) {
@@ -75,6 +120,14 @@ export function compile(doc) {
           if (!/^(0|[1-9]\d{0,4})$/.test(value)) error = "enter a whole number from 0 to 99999";
         } else if (f.kind === "perk-id") {
           if (!perkIds.includes(value)) error = "choose a supported stock perk";
+        } else if (f.kind === "numeric-literal") {
+          if (!numericLiteral.test(value) || !Number.isFinite(Number(value))) error = "enter a finite number";
+        } else if (f.kind === "text-literal") {
+          if (!safeText(value)) error = "enter up to 255 characters without double quotes, backslashes or line breaks";
+        } else if (["positive", "angle"].includes(f.kind) && step.numericInputs?.[f.key] !== undefined) {
+          const name = step.numericInputs[f.key];
+          if (scope.get(name.toLowerCase()) !== "number") error = "wire an earlier Number";
+          else v[f.key] = variable(name);
         } else if (f.kind === "positive") {
           if (!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value) || !(Number(value) > 0 && Number(value) <= 1000000))
             error = "use a positive number up to 1000000";
@@ -93,7 +146,38 @@ export function compile(doc) {
       const result = v.as && variable(v.as);
       const flagCall = (fn) => utility + fn + "(" + quoted(v.flag) + ")";
       if (index) line();
+      for (const f of spec.fields.filter(f => step.numericInputs?.[f.key] !== undefined && ["positive", "angle"].includes(f.kind))) {
+        const value = v[f.key];
+        const outside = f.kind === "angle" ? value + " == 0 || " + value + " < -360 || " + value + " > 360"
+          : value + " <= 0 || " + value + " > 1000000";
+        comment("Check the supplied " + f.label.toLowerCase() + " before running this action.");
+        line("if (" + outside + ")");
+        line("return;", 1);
+      }
       switch (type) {
+        case "numberValue":
+        case "textValue":
+          line(result + " = " + (type === "textValue" ? quoted(v.literal) : v.literal) + ";");
+          break;
+        case "size":
+          comment("Count the items in the array at this point in the sequence.");
+          line(result + " = " + variable(v.array) + ".size;");
+          break;
+        case "branch": {
+          const operand = value => numericLiteral.test(value) ? value : variable(value);
+          comment("Choose a path using the current values. Continue after the comparison once that path finishes.");
+          line("if (" + operand(v.left) + " " + v.operator + " " + operand(v.right) + ")");
+          line("{");
+          emitSteps(step.steps, new Map(scope), out, depth + 1);
+          line("}");
+          if (step.otherwise?.length) {
+            line("else");
+            line("{");
+            emitSteps(step.otherwise, new Map(scope), out, depth + 1);
+            line("}");
+          }
+          break;
+        }
         case "find":
           comment("Find the one Radiant entity named " + quoted(v.target) + ". Its script variable is " + result + ".");
           line(result + " = getEnt(" + quoted(v.target) + ', "targetname");');
@@ -329,7 +413,13 @@ export function compile(doc) {
             const referenced = new Set();
             function collect(nodes) {
               for (const node of nodes) {
-                for (const f of blocks[node.type].fields) {
+                for (const name of Object.values(node.numericInputs ?? {})) referenced.add(name.toLowerCase());
+                if (node.type === "call" || node.type === "return") {
+                  for (const arg of node.args) referenced.add(arg.toLowerCase());
+                  continue;
+                }
+                for (const f of operations[node.type].fields) {
+                  if (f.kind === "operand") referenced.add(node.values[f.key].toLowerCase());
                   if (referenceKinds.has(f.kind)) referenced.add(node.values[f.key].toLowerCase());
                   const ref = dataReference(f.kind, node.values);
                   if (ref) referenced.add(ref.toLowerCase());
@@ -341,6 +431,7 @@ export function compile(doc) {
                   if (f.kind === "weapon" && node.values[f.key].startsWith("$")) referenced.add(node.values[f.key].slice(1).toLowerCase());
                 }
                 if (node.steps) collect(node.steps);
+                if (node.otherwise) collect(node.otherwise);
               }
             }
             collect(step.steps);
@@ -366,13 +457,22 @@ export function compile(doc) {
           if (type === "give" && result) scope.set(v.as.toLowerCase(), "weapon-name");
         }
       }
-      if (spec.container && !step.steps.length) issue(id, "Add a step inside " + spec.label + ".");
+      if (spec.container && !step.steps.length && !step.otherwise?.length) issue(id, "Add a step inside " + spec.label + ".");
       if (lookupTypes[type]) scope.set(v.as.toLowerCase(), lookupTypes[type]);
     }
   }
 
   const body = [];
   emitSteps(doc.steps, new Map(), body, 1);
+  for (const {fn, steps} of functions) {
+    const definition = [];
+    const args = fn.inputs.map(p => variable(p.name)).join(", ");
+    helpers.push({ name: symbolFor(fn) + "(" + args + ")", body: definition, id: fn.id + "/" + fn.nodes.find(n => n.type === "entry").id });
+    const scope = new Map(fn.inputs.map(p => [p.name.toLowerCase(), p.kind]));
+    const firstIssue = issues.length;
+    emitSteps(steps, scope, definition, 1);
+    for (const issue of issues.slice(firstIssue)) issue.message = fn.name + " · " + issue.message;
+  }
   const add = (s = "", id = null) => lines.push({ text: s, id });
   const folder = multiplayer ? "maps\\mp" : "maps";
   const mapCall = folder + "\\" + doc.filename + "::";

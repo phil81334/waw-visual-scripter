@@ -3,7 +3,7 @@ import { accepts, valueFormats } from "./blocks.js";
 // Field names appear directly after a dot in GSC. Keys and text values are quoted.
 const reserved = new Set(("anim animation animtree break case continue default do else endon false for foreach function game " +
   "if in level notify return self size switch thread true undefined wait waittill waittillframeend waittillmatch while").split(" "));
-const safeText = value => value.length <= 255 && !/["\\\x00-\x1f\x7f\u2028\u2029]/.test(value);
+export const safeText = value => value.length <= 255 && !/["\\\x00-\x1f\x7f\u2028\u2029]/.test(value);
 const number = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/;
 
 // Keep literal text separate from bindings so the exporter only emits validated variables.

@@ -3927,12 +3927,13 @@ dependencies = [
 
 [[package]]
 name = "waw-visual-scripter"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "tauri",
  "tauri-build",
  "tempfile",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

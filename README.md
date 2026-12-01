@@ -12,9 +12,36 @@ WaW Visual Scripter is not affiliated with Treyarch, Activision or any modding c
 
 1. On Windows x64, download **waw-visual-scripter.exe** under **Assets** on the [latest GitHub release](https://github.com/phil81334/waw-visual-scripter/releases/latest).
 2. Run it from any folder. If Windows needs the web runtime, install the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download-section).
-3. Choose a game mode and open **Starters…**, or open **Reference…** to look up a function offline. The executable includes 41 editable starters and the reference for 458 engine functions and 180 utility functions.
+3. Choose a game mode and open **Starters…**, or open **Reference…** to look up a function offline. The executable includes 41 behaviour starters, three graph starters and the reference for 458 engine functions and 180 utility functions.
 
 The editor runs independently of the game and Modtools. **Save as…** writes an editable `.wawvs` behaviour. **Export .gsc** writes a script for inclusion in your mod. Follow **Map setup** to connect it to your map, then build and playtest with your normal WaW tools. The editor checks block inputs and variable references. Asset availability, Radiant targetnames and gameplay still need checking in your map.
+
+## Graph workspace
+
+Select **Graph** in the toolbar to open a node canvas alongside the live GSC preview. Behaviours and Graph each keep their own draft and undo history. **Open…** recognises either kind of `.wawvs` document. **Save as…** saves the editable graph, including node positions and wires. **Export .gsc** writes the script shown in the preview.
+
+In **Graph → Starters…**, select an example, then **Open in Graph**:
+
+- [Random player weapon](ui/graphs/random_player_weapon.wawvs) (Zombies) waits for the starting players, checks the list length and selects one player. The same winner feeds the loadout, weapon and name nodes. Change the weapon ID in **Give weapon** or the announcement in **Show message**.
+- [Escalator](ui/graphs/escalator.wawvs) (all three modes) builds a rounded path between two Radiant markers. **For each** starts a worker for each tread. Change the marker targetnames, turn radius or travel speed. **Map setup** lists the required entities.
+- [Count a group](ui/graphs/count_group.wawvs) (all three modes) passes a list of Radiant entities into a custom function and prints the count it returns. Double-click the **count_group** call to see how it works.
+
+Click the node library to add an operation. Connect pins by clicking them in turn or dragging between them. Gold pins control execution from **Main**. Green pins pass values and support multiple consumers. Alt-click a pin to disconnect it. **Branch** has True and False paths and a shared Next output. **For each** exposes its item inside Body and continues at Next. A node must run before another node can use its value.
+
+Scroll to zoom at the pointer and drag with the right mouse button to pan. Left-click selects an item. Drag on empty space to box-select, or Shift/Ctrl-click to change the selection. Drag selected nodes together. **F** fits the selection or the whole graph. Use **Ctrl+A**, **Ctrl+C/X/V**, **Ctrl+D**, **Delete**, **Ctrl+Z** and **Ctrl+Y** on the canvas. Inside text fields the usual text-editing shortcuts apply.
+
+Choose **Frame** to enclose selected items, or create an empty frame and drag nodes into it. Drag the title bar to move its contents together, double-click the title to rename it, and drag the bottom corner to resize. Moving an item out releases it. Deleting just the frame keeps its contents. Choose **Comment** to add an editable note. Frames, comments and group membership are saved in the graph document. The live preview and exported GSC use the executable nodes and wires.
+
+### Reusable function graphs
+
+1. In the Graph node library choose **Functions → New function…**. Name the function and add the named, typed inputs and outputs you need. Choose **Start with a copy of Main** to turn an existing graph into a function.
+2. Inside the function, the entry node supplies the inputs. Wire its execution path through the work and on to **Return**. Connect each result to its matching Return pin. **Edit pins…** changes the interface. Renaming a pin keeps its wires.
+3. Choose **Main** in the canvas selector. Click the function in the library or drag it onto the canvas. Wire its **Run**, **Next**, and data pins like any other node. Each placement calls the same GSC function. Double-click a call to edit its shared definition.
+4. To reuse it in a different document, save the original graph. In the other graph choose **Functions → Import from graph…**, open the saved file, and pick the function. The destination embeds an independent copy and its dependencies. Later edits to either document stay local to that document.
+
+Use a **Number** or **Text** node to supply a literal argument. For example, give a function a Number input called `duration` and wire it to **Wait → Seconds**. The calling graph then controls the delay.
+
+Calls run synchronously, so a wait inside a function also pauses its caller. Put the call in **Start sequence** when it should run in parallel. A function can return nothing, one value directly, or multiple named values. For multiple outputs the exporter packs the values into one GSC array and unpacks them at the call node. Calls between functions are supported. Recursive calls are excluded.
 
 ## Starter behaviours
 
@@ -134,7 +161,7 @@ Download the source ZIP from the release, extract it, and open the folder contai
 | `npm run build` | Build the Windows executable and package the versioned EXE, source ZIP and checksums. An existing archived version is preserved. |
 | `py -m http.server 8080 --bind 127.0.0.1 --directory ui` | With Python installed, preview the browser UI at `http://127.0.0.1:8080/`. The browser uses uploads and downloads for files. |
 
-After building, run **`release/v0.2.0/waw-visual-scripter.exe`**. Each version has its own folder under `release/`. The source ZIP and checksums go in `.local/release-artifacts/` under the same version.
+After building, run **`release/v0.3.0/waw-visual-scripter.exe`**. Each version has its own folder under `release/`. The source ZIP and checksums go in `.local/release-artifacts/` under the same version.
 
 To run the automated checks:
 

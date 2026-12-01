@@ -1,7 +1,23 @@
-import { blocks, parseDocument } from "./blocks.js";
+import { blocks, gameModes, parseDocument } from "./blocks.js";
 import { codeBlock, element, readAsset, words } from "./browser-ui.js";
 import { compile } from "./compiler.js";
 import { starterCatalog } from "./starter-catalog.js";
+import { compileGraph, nodeSpec, parseEditorDocument } from "./graph.js";
+
+const graphCatalog = [
+  {filename:"random_player_weapon", section:"Players", modes:["Zombies"]},
+  {filename:"escalator", section:"Movement", modes:gameModes},
+  {filename:"count_group", section:"Functions", modes:gameModes},
+];
+
+async function loadGraphs() {
+  return Promise.all(graphCatalog.map(async entry => {
+    const data = await readAsset("./graphs/" + entry.filename + ".wawvs");
+    const doc = parseEditorDocument(JSON.stringify(data));
+    const search = words([doc.title, doc.filename, entry.section, doc.notes, ...doc.nodes.map(n=>nodeSpec(n,doc).label)].join(" ")).join(" ");
+    return {...entry,doc,search};
+  }));
+}
 
 async function loadStarters() {
   return Promise.all(starterCatalog.map(async entry => {
@@ -20,7 +36,7 @@ async function loadStarters() {
   }));
 }
 
-export function enableStarters(documentMode, openStarter) {
+export function enableStarters(documentMode, inGraph, openStarter) {
   const byId = id => document.getElementById(id);
   const dialog = byId("starters");
   const mode = byId("starter-mode");
@@ -28,14 +44,16 @@ export function enableStarters(documentMode, openStarter) {
   const list = byId("starter-results");
   const detail = byId("starter-detail");
   const open = byId("use-starter");
-  let pending, entries = [], selected, preview;
+  const catalogs = new Map();
+  let entries = [], selected, preview;
 
   function select(entry, button) {
     selected = entry;
     list.querySelector("[aria-current]")?.removeAttribute("aria-current");
     button.setAttribute("aria-current", "true");
     preview = { ...entry.doc, mode: mode.value };
-    detail.replaceChildren(element("h3", entry.doc.title), codeBlock(compile(preview).source));
+    const result = preview.kind === "graph" ? compileGraph(preview) : compile(preview);
+    detail.replaceChildren(element("h3", entry.doc.title), codeBlock(result.source));
     detail.scrollTop = 0;
     open.disabled = false;
   }
@@ -66,16 +84,26 @@ export function enableStarters(documentMode, openStarter) {
   }
 
   byId("open-starters").onclick = async () => {
+    const graph = inGraph();
+    byId("starters-title").textContent = graph ? "Starter graphs" : "Starter behaviours";
+    open.textContent = graph ? "Open in Graph" : "Open in Behaviours";
+    open.disabled = true;
+    preview = null;
+    entries = [];
+    list.replaceChildren();
+    detail.replaceChildren();
     mode.value = documentMode();
     dialog.showModal();
     query.focus();
     byId("starter-count").textContent = "Loading starters…";
     try {
-      pending ??= loadStarters();
-      entries = await pending;
+      if (!catalogs.has(graph)) catalogs.set(graph,graph ? loadGraphs() : loadStarters());
+      const loaded = await catalogs.get(graph);
+      if (!dialog.open || graph !== inGraph()) return;
+      entries = loaded;
       render();
     } catch (error) {
-      pending = null;
+      catalogs.delete(graph);
       byId("starter-count").textContent = error.message;
     }
   };

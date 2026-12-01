@@ -30,7 +30,7 @@ export const perkIds = ["specialty_fastreload", "specialty_rof", "specialty_quic
 export const referenceKinds = new Set(["entity", "player", "array", "list", "path", "record", "table", "scalar"]);
 export function accepts(kind, type) {
   if (kind === "list") return listItems.has(type);
-  if (kind === "scalar") return ["scalar", "string", "weapon-name"].includes(type);
+  if (kind === "scalar") return ["scalar", "number", "string", "weapon-name"].includes(type);
   if (kind === "player") return type === "entity"; // Trigger activators are checked in GSC.
   return type === kind;
 }

@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "mode": "Zombies",
+  "kind": "graph",
+  "title": "Give one random player a weapon",
+  "filename": "random_player_weapon",
+  "notes": "No Radiant setup is needed. Set the weapon ID in Give weapon and include that weapon in your mod. Once the chosen player's loadout is ready, they receive the reward. Everyone sees the winner's name and the same weapon ID. Edit the wording in Show message. In solo play, the only connected player receives it.",
+  "nodes": [
+    {
+      "id": "main",
+      "type": "entry",
+      "x": 28,
+      "y": 28,
+      "values": {}
+    },
+    {
+      "id": "ready",
+      "type": "waitFlag",
+      "x": 274,
+      "y": 28,
+      "values": {
+        "flag": "all_players_connected"
+      }
+    },
+    {
+      "id": "players",
+      "type": "players",
+      "x": 520,
+      "y": 28,
+      "values": {
+        "as": "players"
+      }
+    },
+    {
+      "id": "size",
+      "type": "size",
+      "x": 28,
+      "y": 221,
+      "values": {
+        "array": "",
+        "as": "player_count"
+      }
+    },
+    {
+      "id": "branch",
+      "type": "branch",
+      "x": 274,
+      "y": 221,
+      "values": {
+        "left": "0",
+        "operator": ">",
+        "right": "0"
+      }
+    },
+    {
+      "id": "winner",
+      "type": "pick",
+      "x": 520,
+      "y": 221,
+      "values": {
+        "array": "items",
+        "as": "winner"
+      }
+    },
+    {
+      "id": "loadout",
+      "type": "waitLoadout",
+      "x": 28,
+      "y": 414,
+      "values": {
+        "player": "player"
+      }
+    },
+    {
+      "id": "reward",
+      "type": "give",
+      "x": 274,
+      "y": 414,
+      "values": {
+        "player": "player",
+        "weapon": "zombie_m1carbine",
+        "as": "reward"
+      }
+    },
+    {
+      "id": "name",
+      "type": "playerName",
+      "x": 520,
+      "y": 414,
+      "values": {
+        "player": "player",
+        "as": "winner_name"
+      }
+    },
+    {
+      "id": "announce",
+      "type": "showMessage",
+      "x": 520,
+      "y": 607,
+      "values": {
+        "message": "{first} received {second}."
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": "main",
+      "out": "next",
+      "to": "ready",
+      "input": "exec"
+    },
+    {
+      "from": "ready",
+      "out": "next",
+      "to": "players",
+      "input": "exec"
+    },
+    {
+      "from": "players",
+      "out": "next",
+      "to": "size",
+      "input": "exec"
+    },
+    {
+      "from": "size",
+      "out": "next",
+      "to": "branch",
+      "input": "exec"
+    },
+    {
+      "from": "branch",
+      "out": "body",
+      "to": "winner",
+      "input": "exec"
+    },
+    {
+      "from": "winner",
+      "out": "next",
+      "to": "loadout",
+      "input": "exec"
+    },
+    {
+      "from": "loadout",
+      "out": "next",
+      "to": "reward",
+      "input": "exec"
+    },
+    {
+      "from": "reward",
+      "out": "next",
+      "to": "name",
+      "input": "exec"
+    },
+    {
+      "from": "name",
+      "out": "next",
+      "to": "announce",
+      "input": "exec"
+    },
+    {
+      "from": "players",
+      "out": "value",
+      "to": "size",
+      "input": "array"
+    },
+    {
+      "from": "size",
+      "out": "value",
+      "to": "branch",
+      "input": "left"
+    },
+    {
+      "from": "players",
+      "out": "value",
+      "to": "winner",
+      "input": "array"
+    },
+    {
+      "from": "winner",
+      "out": "value",
+      "to": "loadout",
+      "input": "player"
+    },
+    {
+      "from": "winner",
+      "out": "value",
+      "to": "reward",
+      "input": "player"
+    },
+    {
+      "from": "winner",
+      "out": "value",
+      "to": "name",
+      "input": "player"
+    },
+    {
+      "from": "name",
+      "out": "value",
+      "to": "announce",
+      "input": "first"
+    },
+    {
+      "from": "reward",
+      "out": "value",
+      "to": "announce",
+      "input": "second"
+    }
+  ]
+}

@@ -6,13 +6,26 @@ import { enablePaneResizing, enableSetupResizing } from "./splitter.js";
 import { enableReference } from "./reference.js";
 import { enableStarters } from "./starters.js";
 import { enableDialogResizing } from "./browser-ui.js";
+import { compileGraph, graphNodes, newGraph, parseEditorDocument } from "./graph.js";
+import { graphEditor } from "./graph-editor.js";
+import { functionEditor } from "./function-editor.js";
+import { functionById, functionsOf } from "./graph-functions.js";
 
 const $ = id => document.getElementById(id);
+window.addEventListener("contextmenu", event => event.preventDefault(), {capture:true});
 const draftKey = "waw-visual-scripter.draft.v1";
+const graphDraftKey = "waw-visual-scripter.graph.v1";
+const tabKey = "waw-visual-scripter.workspace";
+const sessions = new Map();
+const inGraph = () => doc?.kind === "graph";
 const invoke = window.__TAURI__?.core.invoke;
 let displayedMode;
 const history = [], future = [];
 let doc, result, selected = null, position = { parent: null, after: null };
+let functionId = null;
+const currentFunction = () => functionById(doc, functionId);
+const activeCanvas = () => currentFunction() ?? doc;
+const lineId = id => currentFunction() ? functionId + "/" + id : id;
 let dirty = false, busy = false, fieldSession = null;
 let behaviourFilename = "";
 const example = await fetch("./examples/escalator.wawvs").then(r => {
@@ -67,7 +80,7 @@ function checkpoint() {
 function storeDraft(hasChanges = true) {
   dirty = hasChanges;
   try {
-    localStorage.setItem(draftKey, JSON.stringify({ document: doc, dirty, behaviourFilename }));
+    localStorage.setItem(inGraph() ? graphDraftKey : draftKey, JSON.stringify({ document: doc, dirty, behaviourFilename }));
   } catch {
     $("status").textContent = "Draft storage is unavailable. Use Save as to keep your work.";
   }
@@ -86,8 +99,15 @@ function renderLibrary() {
   const nav = $("catalog");
   const collapsed = new Set([...nav.querySelectorAll("details:not([open])")].map(d => d.dataset.category));
   const items = [];
+  if (inGraph()) {
+    const group = functionUI.library(query);
+    if (group) {
+      group.open = !!query || !collapsed.has("Functions");
+      items.push(group);
+    }
+  }
   for (const [category, [symbol, colour]] of Object.entries(groups)) {
-    const entries = Object.entries(blocks).filter(([type, b]) => supportsMode(type, doc.mode)
+    const entries = Object.entries(inGraph() ? graphNodes : blocks).filter(([type, b]) => type !== "entry" && (!blocks[type] || supportsMode(type, doc.mode))
       && b.category === category && (b.label + " " + category).toLowerCase().includes(query));
     if (!entries.length) continue;
     const group = el("details");
@@ -98,13 +118,13 @@ function renderLibrary() {
     summary.append(el("span", "icon", symbol), category);
     group.append(summary);
     for (const [type, spec] of entries) {
-      const b = button(spec.label, "Add " + spec.label + ". " + spec.tip, () => insert(type));
+      const b = button(spec.label, "Add " + spec.label + ". " + spec.tip, () => inGraph() ? canvas.insert(type) : insert(type));
       b.className = "lib-block";
       group.append(b);
     }
     items.push(group);
   }
-  nav.replaceChildren(...(items.length ? items : [el("p", "search", "No matching blocks.")]));
+  nav.replaceChildren(...(items.length ? items : [el("p", "search", "No matches.")]));
 }
 
 function insert(type) {
@@ -271,7 +291,7 @@ function highlight(text, node) {
 }
 
 function refreshPreview() {
-  result = compile(doc);
+  result = inGraph() ? compileGraph(doc) : compile(doc);
   const frag = document.createDocumentFragment();
   if (result.issues.length) {
     const issues = el("div", "issues");
@@ -295,34 +315,70 @@ function refreshPreview() {
   $("copy").disabled = !!result.issues.length;
   $("undo").disabled = !history.length;
   $("redo").disabled = !future.length;
-  $("count").textContent = countSteps(doc.steps) + " blocks";
+  if (inGraph()) {
+    const prefix = currentFunction() ? functionId + "/" : "";
+    canvas.mark(result.issues.filter(i => !prefix || i.id?.startsWith(prefix)).map(i => ({id: i.id?.slice(prefix.length)})));
+  }
+  $("count").textContent = inGraph() ? activeCanvas().nodes.length + " nodes" : countSteps(doc.steps) + " blocks";
   $("status").textContent = result.issues[0]?.message || "Ready to export";
   $("status").classList.toggle("bad", !!result.issues.length);
 }
 
 function refresh() {
-  if (displayedMode !== doc.mode) {
-    displayedMode = doc.mode;
+  const graph = inGraph();
+  if (!currentFunction()) functionId = null;
+  const layout = (graph ? "graph" : "behaviour") + doc.mode;
+  if (displayedMode !== layout) {
+    displayedMode = layout;
+    $("outline").hidden = graph;
+    $("graph-view").hidden = $("graph-controls").hidden = !graph;
+    $("undo").parentElement.hidden = graph;
+    $("graph-tab").setAttribute("aria-pressed", String(graph));
+    $("behaviour-tab").setAttribute("aria-pressed", String(!graph));
+    $("workspace-title").textContent = graph ? "Graph" : "Behaviours";
+    $("title").setAttribute("aria-label",graph ? "Graph name" : "Behaviour name");
+    $("title").title = graph ? "Rename graph" : "Rename behaviour";
+    $("document-mode").setAttribute("aria-label",graph ? "Graph game mode" : "Behaviour game mode");
+    $("library-title").textContent = graph ? "Node library" : "Block library";
+    $("search").placeholder = graph ? "Search nodes…" : "Search blocks…";
+    $("search").setAttribute("aria-label", graph ? "Search nodes" : "Search blocks");
+    $("catalog").setAttribute("aria-label", graph ? "Nodes" : "Blocks");
+    $("splitter").setAttribute("aria-label", graph ? "Graph pane width" : "Behaviours pane width");
     $("document-mode").value = doc.mode;
-    renderLibrary();
+    if (!graph) renderLibrary();
   }
   $("filename").value = doc.filename;
   $("title").value = doc.title;
   $("notes").value = doc.notes;
-  result = compile(doc);
-  renderOutline();
+  $("graph-page").hidden = !graph;
+  $("edit-signature").hidden = !graph || !currentFunction();
+  if (graph) {
+    $("graph-page").replaceChildren(new Option("Main", ""), ...functionsOf(doc).map(fn => new Option(fn.name, fn.id)));
+    $("graph-page").value = functionId || "";
+    renderLibrary();
+    canvas.render();
+  }
+  else renderOutline();
   refreshPreview();
 }
 
 async function loadDocument(incoming, message, filename = "") {
-  if (dirty && !await confirmAction("Replace current draft?", "Your current behaviour has unsaved changes.", "Discard changes")) return;
+  const graph = incoming.kind === "graph";
+  const previous = inGraph();
+  if (graph !== previous) switchWorkspace(graph);
+  if (dirty && !await confirmAction("Replace current draft?", "This workspace has unsaved changes.", "Discard changes")) {
+    if (graph !== previous) switchWorkspace(previous);
+    return;
+  }
   doc = incoming;
+  functionId = null;
   behaviourFilename = filename;
   selected = null;
   position = { parent: null, after: null };
   history.length = future.length = 0;
   fieldSession = null;
   refresh();
+  if (graph) canvas.fit();
   storeDraft(false);
   $("code").scrollTop = 0;
   $("status").textContent = message;
@@ -345,7 +401,8 @@ async function save(script) {
   let destination = name;
   if (invoke) {
     const chosen = await pickFile(invoke, {
-      action: script ? "Export" : "Save", suggested: script ? name : behaviourFilename || name, stem, contents,
+      action: script ? "Export" : "Save", documentKind: inGraph() ? "graph" : "behaviour",
+      suggested: script ? name : behaviourFilename || name, stem, contents,
     });
     if (!chosen) return;
     destination = chosen.path;
@@ -377,7 +434,8 @@ $("undo").onclick = () => restore(history, future);
 $("redo").onclick = () => restore(future, history);
 $("save").onclick = () => fileAction(() => save(false));
 $("export").onclick = () => fileAction(() => save(true));
-$("new").onclick = () => fileAction(() => loadDocument(newDocument(doc.mode), "Choose a block from the library."));
+$("new").onclick = () => fileAction(() => loadDocument(inGraph() ? newGraph(doc.mode) : newDocument(doc.mode),
+  inGraph() ? "Add a node, then connect Main to its Run input." : "Choose a block from the library."));
 $("document-mode").onchange = () => edit(() => { doc.mode = $("document-mode").value; });
 $("open").onclick = () => fileAction(async () => {
   if (!invoke) { $("file").click(); return; }
@@ -388,7 +446,7 @@ $("file").onchange = () => fileAction(async () => {
   const file = $("file").files[0];
   $("file").value = "";
   if (file && file.size > 1_000_000) throw Error("This document exceeds 1 MB.");
-  if (file) await loadDocument(parseDocument(await file.text()), "Opened " + file.name, file.name);
+  if (file) await loadDocument(parseEditorDocument(await file.text()), "Opened " + file.name, file.name);
 });
 $("copy").onclick = () => fileAction(async () => {
   await navigator.clipboard.writeText(result.source);
@@ -415,9 +473,61 @@ document.addEventListener("keydown", e => {
 enablePaneResizing($("split-view"), $("splitter"));
 $("open-about").onclick = () => $("about").showModal();
 enableReference(() => doc.mode);
-enableStarters(() => doc.mode, starter => fileAction(() =>
+enableStarters(() => doc.mode, inGraph, starter => fileAction(() =>
   loadDocument(starter, "Opened starter. See Map setup for instructions.")));
 for (const dialog of document.querySelectorAll(".browser-dialog")) enableDialogResizing(dialog);
 enableSetupResizing(document.querySelector(".preview"), $("setup-splitter"));
+function openFunction(id) {
+  functionId = id;
+  selected = fieldSession = null;
+  refresh();
+  canvas.fit();
+  if (currentFunction()) {
+    const entry = currentFunction().nodes.find(n => n.type === "entry");
+    const target = lineId(entry.id);
+    [...$("code").querySelectorAll(".code-line")].find(line => line.dataset.id === target)?.scrollIntoView({block: "nearest"});
+  }
+}
+const functionUI = functionEditor({root: () => doc, current: currentFunction, open: openFunction,
+  edit, invoke, run: fileAction, status: msg => { $("status").textContent = msg; }, insert: id => canvas.insert("call", id)});
+const canvas = graphEditor({getDocument: activeCanvas, getRoot: () => doc, openFunction, edit, fieldChange: inputChange,
+  endField: () => { fieldSession = null; }, status: message => { $("status").textContent = message; },
+  selectNode: id => {
+    id = lineId(id);
+    if (id === selected) return;
+    selected = id;
+    for (const line of $("code").querySelectorAll(".code-line")) line.classList.toggle("mark",line.dataset.id === id);
+    $("code").querySelector(".mark")?.scrollIntoView({block:"nearest"});
+  },
+});
+
+function switchWorkspace(graph) {
+  if (inGraph() === graph) return;
+  sessions.set(inGraph(), {doc, dirty, behaviourFilename, history: history.splice(0), future: future.splice(0)});
+  let session = sessions.get(graph);
+  if (!session) {
+    session = {doc: newGraph(doc.mode), dirty: false, behaviourFilename: "", history: [], future: []};
+    try {
+      const draft = JSON.parse(localStorage.getItem(graphDraftKey));
+      if (draft) {
+        const restored = parseEditorDocument(JSON.stringify(draft.document));
+        if (restored.kind !== "graph") throw Error("Expected a graph draft.");
+        Object.assign(session, {doc: restored, dirty: !!draft.dirty, behaviourFilename: draft.behaviourFilename || ""});
+      }
+    } catch { startupMessage = "Graph draft unavailable. Open a saved graph or choose a starter."; }
+  }
+  ({doc, dirty, behaviourFilename} = session);
+  history.push(...session.history);
+  future.push(...session.future);
+  selected = fieldSession = null;
+  position = {parent:null, after:null};
+  $("search").value = "";
+  refresh();
+  if (graph) canvas.fit();
+  try { localStorage.setItem(tabKey,graph ? "graph" : "behaviours"); } catch {}
+}
+$("graph-tab").onclick = () => { if (!busy) switchWorkspace(true); };
+$("behaviour-tab").onclick = () => { if (!busy) switchWorkspace(false); };
 refresh();
+try { if (localStorage.getItem(tabKey) === "graph") switchWorkspace(true); } catch {}
 if (startupMessage) $("status").textContent = startupMessage;

@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod files;
+#[cfg(windows)]
+mod menus;
 
 // Keep the copyable calls in the header in sync with a Save As filename.
 fn rename_setup_calls(source: &str, original: &str, filename: &str) -> String {
@@ -37,6 +39,11 @@ mod tests {
 
 fn main() {
     tauri::Builder::default()
+        .setup(|app| {
+            #[cfg(windows)]
+            menus::disable_defaults(app)?;
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             files::locations,
             files::list_folder,

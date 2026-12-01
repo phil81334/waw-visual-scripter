@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "mode": "Zombies",
+  "kind": "graph",
+  "title": "Count a group",
+  "filename": "count_group",
+  "notes": "Give several Radiant entities the targetname group_member. Main passes their list into the count_group function and prints the number it returns.",
+  "nodes": [
+    {
+      "id": "main",
+      "type": "entry",
+      "x": 30,
+      "y": 40,
+      "values": {}
+    },
+    {
+      "id": "group",
+      "type": "findAll",
+      "x": 300,
+      "y": 60,
+      "values": {
+        "target": "group_member",
+        "as": "members"
+      }
+    },
+    {
+      "id": "count",
+      "type": "call",
+      "functionId": "count_group",
+      "x": 570,
+      "y": 60,
+      "values": {}
+    },
+    {
+      "id": "message",
+      "type": "showMessage",
+      "x": 840,
+      "y": 60,
+      "values": {
+        "message": "Group size: {first}"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": "main",
+      "out": "next",
+      "to": "group",
+      "input": "exec"
+    },
+    {
+      "from": "group",
+      "out": "next",
+      "to": "count",
+      "input": "exec"
+    },
+    {
+      "from": "count",
+      "out": "next",
+      "to": "message",
+      "input": "exec"
+    },
+    {
+      "from": "group",
+      "out": "value",
+      "to": "count",
+      "input": "pin_items"
+    },
+    {
+      "from": "count",
+      "out": "pin_count",
+      "to": "message",
+      "input": "first"
+    }
+  ],
+  "functions": [
+    {
+      "id": "count_group",
+      "name": "count_group",
+      "inputs": [
+        {
+          "id": "items",
+          "name": "items",
+          "kind": "array"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "count",
+          "name": "count",
+          "kind": "number"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "type": "entry",
+          "x": 25,
+          "y": 60,
+          "values": {}
+        },
+        {
+          "id": "length",
+          "type": "size",
+          "x": 300,
+          "y": 60,
+          "values": {
+            "array": "",
+            "as": "length"
+          }
+        },
+        {
+          "id": "end",
+          "type": "return",
+          "x": 575,
+          "y": 60,
+          "values": {}
+        }
+      ],
+      "wires": [
+        {
+          "from": "start",
+          "out": "next",
+          "to": "length",
+          "input": "exec"
+        },
+        {
+          "from": "length",
+          "out": "next",
+          "to": "end",
+          "input": "exec"
+        },
+        {
+          "from": "start",
+          "out": "pin_items",
+          "to": "length",
+          "input": "array"
+        },
+        {
+          "from": "length",
+          "out": "value",
+          "to": "end",
+          "input": "pin_count"
+        }
+      ]
+    }
+  ]
+}

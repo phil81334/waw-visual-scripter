@@ -1,4 +1,4 @@
-import { parseDocument } from "./blocks.js";
+import { parseEditorDocument as parseDocument } from "./graph.js";
 
 const byId = id => document.getElementById(id);
 const childPath = (folder, name) => folder.replace(/[\\/]+$/, "") + "\\" + name;
@@ -18,7 +18,7 @@ export function confirmAction(title, message, action) {
 
 // The embedded UI owns navigation and confirmations. Rust lists and accesses
 // files only when the user chooses a folder or submits a filename.
-export function pickFile(invoke, { action, suggested = "", stem, contents }) {
+export function pickFile(invoke, { action, suggested = "", stem, contents, documentKind = "behaviour" }) {
   const opening = action === "Open";
   const script = action === "Export";
   const extension = script ? ".gsc" : ".wawvs";
@@ -158,7 +158,7 @@ export function pickFile(invoke, { action, suggested = "", stem, contents }) {
     }
   }
 
-  byId("picker-title").textContent = script ? "Export GSC" : action + " behaviour";
+  byId("picker-title").textContent = script ? "Export GSC" : opening ? "Open document" : action + " " + documentKind;
   submit.textContent = action;
   list.replaceChildren();
   byId("picker-locations").replaceChildren();

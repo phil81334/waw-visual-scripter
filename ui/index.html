@@ -5,10 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WaW Visual Scripter</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./graph.css">
 </head>
 <body>
   <header class="toolbar">
-    <div class="brand"><span class="brand-symbol" aria-hidden="true">≋</span> WaW Visual Scripter <small id="app-version">v0.2.0</small></div>
+    <div class="brand"><span class="brand-symbol" aria-hidden="true">≋</span> WaW Visual Scripter <small id="app-version">v0.3.0</small></div>
+    <div class="author-tabs" role="group" aria-label="Authoring workspace">
+      <button id="behaviour-tab" aria-pressed="true">Behaviours</button><button id="graph-tab" aria-pressed="false">Graph</button>
+    </div>
     <label class="filename"><input id="filename" aria-label="Script filename" spellcheck="false"><span>.gsc</span></label>
     <div class="toolbar-actions">
       <button id="open-reference" aria-haspopup="dialog">Reference…</button>
@@ -23,15 +27,22 @@
   </header>
   <main>
     <aside class="library pane">
-      <h2>Block library</h2>
+      <h2 id="library-title">Block library</h2>
       <div class="search"><input type="search" id="search" placeholder="Search blocks…" aria-label="Search blocks"></div>
       <nav id="catalog" aria-label="Blocks"></nav>
     </aside>
     <div class="split-view" id="split-view">
       <section class="workspace pane" id="workspace">
-        <div class="pane-head"><h2>Behaviours</h2><div class="tools"><button id="undo" title="Undo" aria-label="Undo">↶</button><button id="redo" title="Redo" aria-label="Redo">↷</button></div></div>
-        <div class="document-head"><span class="sequence-mark" aria-hidden="true">⑂</span><input id="title" aria-label="Behaviour name" title="Rename behaviour"></div>
+        <div class="pane-head"><h2 id="workspace-title">Behaviours</h2><div id="graph-controls" hidden>
+          <button id="graph-frame" title="Group the selection in a frame">Frame</button><button id="graph-comment" title="Add a canvas comment">Comment</button>
+        </div><div class="tools"><button id="undo" title="Undo" aria-label="Undo">↶</button><button id="redo" title="Redo" aria-label="Redo">↷</button></div></div>
+        <div class="document-head"><span class="sequence-mark" aria-hidden="true">⑂</span><input id="title" aria-label="Behaviour name" title="Rename behaviour">
+          <select id="graph-page" aria-label="Graph canvas" hidden></select><button id="edit-signature" hidden>Edit pins…</button>
+        </div>
         <div id="outline" class="scroll"></div>
+        <div id="graph-view" hidden tabindex="0" aria-label="Node graph canvas">
+          <div id="graph-surface"><div id="graph-world"><svg id="graph-wires" aria-hidden="true"></svg></div></div>
+        </div>
       </section>
       <div id="splitter" role="separator" tabindex="0" aria-label="Behaviours pane width" aria-orientation="vertical" aria-controls="workspace" aria-valuenow="60" title="Drag to resize · Arrow keys to adjust · Double-click to reset"></div>
       <section class="preview pane">
@@ -43,6 +54,25 @@
     </div>
   </main>
   <footer><span id="count"></span><span id="status" role="status"></span><button id="open-about" aria-haspopup="dialog">About</button></footer>
+  <dialog id="function-editor" class="app-dialog" aria-labelledby="function-heading">
+    <h2 id="function-heading">New function</h2>
+    <form id="signature-form">
+      <label>Function name <input id="function-name" required maxlength="40" autocomplete="off" spellcheck="false"></label>
+      <label id="copy-main-row"><input type="checkbox" id="copy-main"> Start with a copy of Main</label>
+      <div class="signature-columns">
+        <section><h3>Inputs</h3><div id="signature-inputs"></div><button type="button" id="add-input">+ Input</button></section>
+        <section><h3>Outputs</h3><div id="signature-outputs"></div><button type="button" id="add-output">+ Output</button></section>
+      </div>
+      <div id="signature-error" role="alert"></div>
+      <div class="dialog-actions"><button type="button" id="remove-function">Delete function</button><button type="button" id="cancel-signature">Cancel</button><button class="primary" id="apply-signature">Apply</button></div>
+    </form>
+  </dialog>
+  <dialog id="function-import" class="app-dialog" aria-labelledby="import-heading">
+    <h2 id="import-heading">Import a function</h2>
+    <label>Function <select id="import-choice"></select></label>
+    <div class="dialog-actions"><button id="cancel-import">Cancel</button><button id="accept-import" class="primary">Import</button></div>
+  </dialog>
+  <input type="file" id="function-file" accept=".wawvs" hidden>
   <dialog id="about" class="app-dialog" aria-labelledby="about-title">
     <h2 id="about-title">WaW Visual Scripter</h2>
     <p>Build a behaviour, read its GSC and export it for your World at War map. Use the game and Modtools to build and playtest your map.</p>

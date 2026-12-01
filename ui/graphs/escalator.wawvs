@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "mode": "Zombies",
+  "kind": "graph",
+  "title": "Escalator",
+  "filename": "escalator",
+  "notes": "Give every moving step the targetname escalator_step and make it a script_brushmodel with its own origin brush centred on the step. The sloping support stays a world brush. Place two script_origin entities named escalator_lower and escalator_upper at the centres of the two U-turns. Place the steps around both runs and ends using their origins as guides. Turn radius is measured perpendicular to the slope. Each step starts nearest its own placed origin and keeps its Radiant angles.",
+  "nodes": [
+    {
+      "id": "main",
+      "type": "entry",
+      "x": 28,
+      "y": 28,
+      "values": {}
+    },
+    {
+      "id": "steps",
+      "type": "findAll",
+      "x": 274,
+      "y": 28,
+      "values": {
+        "target": "escalator_step",
+        "as": "steps"
+      }
+    },
+    {
+      "id": "lower",
+      "type": "find",
+      "x": 520,
+      "y": 28,
+      "values": {
+        "target": "escalator_lower",
+        "as": "lower"
+      }
+    },
+    {
+      "id": "upper",
+      "type": "find",
+      "x": 28,
+      "y": 221,
+      "values": {
+        "target": "escalator_upper",
+        "as": "upper"
+      }
+    },
+    {
+      "id": "route",
+      "type": "loopPath",
+      "x": 274,
+      "y": 221,
+      "values": {
+        "from": "lower",
+        "to": "upper",
+        "radius": "24",
+        "as": "route"
+      }
+    },
+    {
+      "id": "loop",
+      "type": "each",
+      "x": 520,
+      "y": 221,
+      "values": {
+        "array": "items",
+        "item": "step",
+        "mode": "Together"
+      }
+    },
+    {
+      "id": "follow",
+      "type": "follow",
+      "x": 520,
+      "y": 414,
+      "values": {
+        "entity": "object",
+        "path": "route",
+        "speed": "48"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": "main",
+      "out": "next",
+      "to": "steps",
+      "input": "exec"
+    },
+    {
+      "from": "steps",
+      "out": "next",
+      "to": "lower",
+      "input": "exec"
+    },
+    {
+      "from": "lower",
+      "out": "next",
+      "to": "upper",
+      "input": "exec"
+    },
+    {
+      "from": "upper",
+      "out": "next",
+      "to": "route",
+      "input": "exec"
+    },
+    {
+      "from": "route",
+      "out": "next",
+      "to": "loop",
+      "input": "exec"
+    },
+    {
+      "from": "loop",
+      "out": "body",
+      "to": "follow",
+      "input": "exec"
+    },
+    {
+      "from": "steps",
+      "out": "value",
+      "to": "loop",
+      "input": "array"
+    },
+    {
+      "from": "lower",
+      "out": "value",
+      "to": "route",
+      "input": "from"
+    },
+    {
+      "from": "upper",
+      "out": "value",
+      "to": "route",
+      "input": "to"
+    },
+    {
+      "from": "loop",
+      "out": "value",
+      "to": "follow",
+      "input": "entity"
+    },
+    {
+      "from": "route",
+      "out": "value",
+      "to": "follow",
+      "input": "path"
+    }
+  ]
+}
