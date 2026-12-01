@@ -5,6 +5,8 @@ import {
   compileGraph,
   connect,
   createNode,
+  availableGraphNode,
+  graphNodeSearch,
   graphNodes,
   newGraph,
   parseEditorDocument,
@@ -16,6 +18,56 @@ function open(name, directory = "graphs") {
   const file = new URL("../ui/" + directory + "/" + name + ".wawvs", import.meta.url);
   return parseEditorDocument(readFileSync(file, "utf8"));
 }
+
+test("Equal feeds Branch and Get variable reads an assignment shared by both paths", () => {
+  const doc = newGraph();
+  function add(type, values = {}) {
+    const node = createNode(type, doc, 0, 0);
+    Object.assign(node.values, values);
+    doc.nodes.push(node);
+    return node.id;
+  }
+  function wire(from, out, to, input) {
+    doc.wires = connect(doc, {from, out, to, input});
+  }
+  const flow = (from, to, out = "next") => wire(from, out, to, "exec");
+  const left = add("numberValue");
+  const right = add("numberValue", {literal: "2"});
+  const equal = add("equalValues");
+  const branch = add("branchBoolean");
+  const setTrue = add("setVariable", {name: "duration"});
+  const setFalse = add("setVariable", {name: "duration"});
+  const get = add("getVariable", {name: "duration"});
+  const wait = add("wait");
+  for (const [from, to] of [["main", left], [left, right], [right, equal], [equal, branch], [branch, get], [get, wait]]) {
+    flow(from, to);
+  }
+  flow(branch, setTrue, "body");
+  flow(branch, setFalse, "otherwise");
+  wire(left, "value", equal, "left");
+  wire(right, "value", equal, "right");
+  wire(equal, "value", branch, "condition");
+  wire(left, "value", setTrue, "value");
+  wire(right, "value", setFalse, "value");
+  wire(get, "value", wait, "seconds");
+
+  assert.throws(() => wire(left, "value", branch, "condition"), /boolean/);
+  const result = compileGraph(parseEditorDocument(JSON.stringify(doc)));
+  assert.deepEqual(result.issues, []);
+  assert.match(result.source, /map_equal = map_number == map_number_2;/);
+  assert.match(result.source, /if \(map_equal\)[\s\S]*?map_duration = map_number;[\s\S]*?else[\s\S]*?map_duration = map_number_2;/);
+  assert.match(result.source, /map_current_value = map_duration;[\s\S]*?wait map_current_value;/);
+  doc.wires = doc.wires.filter(w => w.to !== setFalse);
+  assert.ok(compileGraph(doc).issues.some(issue => issue.id === get && /every path/.test(issue.message)));
+});
+
+test("GSC names find their graph operations and older Branch nodes stay loadable", () => {
+  assert.match(graphNodeSearch("find"), /getent\b/);
+  assert.match(graphNodeSearch("findAll"), /getentarray\b/);
+  assert.equal(availableGraphNode("branch", "Zombies"), false);
+  assert.equal(availableGraphNode("branchBoolean", "Zombies"), true);
+  assert.deepEqual(compileGraph(open("random_player_weapon")).issues, []);
+});
 
 test("random reward picks once and shares the winner and the actual weapon", () => {
   const graph = open("random_player_weapon");

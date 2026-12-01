@@ -1,7 +1,10 @@
 export const portTypes = new Map([
+  ["any", "Any value"],
+  ["generic-array", "Array"],
   ["entity", "Entity / player"],
   ["array", "Entity list"],
   ["number", "Number"],
+  ["boolean", "Boolean"],
   ["scalar", "Text or number"],
   ["string", "Text"],
   ["weapon-name", "Weapon name"],
@@ -10,10 +13,17 @@ export const portTypes = new Map([
 ]);
 const namePattern = /^[a-z][a-z0-9_]{0,39}$/i;
 const validId = (id) => typeof id === "string" && /^[a-z0-9_-]{1,80}$/i.test(id);
-export const boundary = (n) => n.type === "entry" || n.type === "return";
+export const boundary = (n) => ["entry", "inputs", "return"].includes(n.type);
 export const functionsOf = (doc) => doc.functions ?? [];
 export const functionById = (doc, id) => functionsOf(doc).find((fn) => fn.id === id);
 export const symbolFor = (fn) => "_fn_" + fn.name.toLowerCase();
+
+export function graphInterface(graph) {
+  return {
+    inputs: graph.nodes.find(n => n.type === "inputs")?.ports ?? (graph.kind === "graph" ? [] : graph.inputs ?? []),
+    outputs: graph.nodes.find(n => n.type === "return")?.ports ?? (graph.kind === "graph" ? [] : graph.outputs ?? []),
+  };
+}
 
 export function validateSignature(fn, others) {
   if (!validId(fn.id) || !namePattern.test(fn.name) || typeof fn.name !== "string")
@@ -39,19 +49,6 @@ export function validateSignature(fn, others) {
   }
 }
 
-export function newFunction() {
-  const start = { id: crypto.randomUUID(), type: "entry", x: 20, y: 40, values: {} };
-  const end = { id: crypto.randomUUID(), type: "return", x: 350, y: 40, values: {} };
-  return {
-    id: crypto.randomUUID(),
-    name: "",
-    inputs: [],
-    outputs: [],
-    nodes: [start, end],
-    wires: [{ from: start.id, out: "next", to: end.id, input: "exec" }],
-  };
-}
-
 // References use stable IDs so renaming functions or pins preserves their wires.
 export function dependencies(doc, fn) {
   const found = new Set(),
@@ -74,17 +71,13 @@ export function dependencies(doc, fn) {
   return found;
 }
 
-export function callableFunctions(doc, owner) {
-  return functionsOf(doc).filter(fn => !owner || !dependencies(doc, fn).has(owner.id));
-}
-
 // A library import is a snapshot. Remap the whole dependency closure together,
 // including calls inside other functions. The destination remains portable.
 export function importFunction(source, id, destination) {
   const fn = functionById(source, id);
   if (!fn) throw Error("Choose a graph to import.");
   const ids = dependencies(source, fn);
-  if (ids.size + functionsOf(destination).length > 64) throw Error("Use up to 64 reusable graphs per document.");
+  if (ids.size + functionsOf(destination).length > 64) throw Error("Use up to 64 graph definitions per document.");
   const remap = new Map([...ids].map((old) => [old, crypto.randomUUID()]));
   const names = new Set(functionsOf(destination).map((f) => f.name.toLowerCase()));
   const copies = [...ids].map((old) => {
@@ -100,4 +93,39 @@ export function importFunction(source, id, destination) {
     return copy;
   });
   return { copies, id: remap.get(id) };
+}
+
+export function importGraph(source, destination) {
+  const base = source.title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
+  const id = crypto.randomUUID();
+  const graph = {
+    id,
+    name: namePattern.test(base) ? base : namePattern.test(source.filename.slice(0, 40)) ? source.filename.slice(0, 40) : "graph",
+    ...graphInterface(source),
+    nodes: source.nodes, wires: source.wires, frames: source.frames, comments: source.comments,
+  };
+  return importFunction({ functions: [...functionsOf(source), graph] }, id, destination);
+}
+
+// Copies already embedded in a document can be opened as ordinary graphs.
+export function extractGraph(source, fn) {
+  const graph = structuredClone(fn);
+  const { inputs, outputs } = graphInterface(graph);
+  const main = graph.nodes.find(n => n.type === "entry");
+  if (inputs.length && !graph.nodes.some(n => n.type === "inputs")) {
+    const id = crypto.randomUUID();
+    graph.nodes.push({ id, type: "inputs", x: main.x, y: Math.min(1_000_000, main.y + 100), values: {}, ports: inputs });
+    for (const wire of graph.wires) {
+      if (wire.from === main.id && wire.out.startsWith("pin_")) wire.from = id;
+    }
+  }
+  const end = graph.nodes.find(n => n.type === "return");
+  if (end) end.ports = outputs;
+  const used = dependencies(source, fn);
+  used.delete(fn.id);
+  return {
+    version: 1, kind: "graph", mode: source.mode, title: fn.name, filename: fn.name.toLowerCase(), notes: "",
+    nodes: graph.nodes, wires: graph.wires, frames: graph.frames ?? [], comments: graph.comments ?? [],
+    functions: structuredClone(functionsOf(source).filter(dependency => used.has(dependency.id))),
+  };
 }

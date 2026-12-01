@@ -78,7 +78,7 @@ export function copyGroup(doc, selected) {
 // incident wires, including wires to nodes outside the current selection.
 export function deleteGroup(doc, selected) {
   const removed = new Set(selected);
-  for (const n of doc.nodes) if (boundary(n)) removed.delete(n.id);
+  for (const n of doc.nodes) if (n.type === "entry") removed.delete(n.id);
   const parents = new Map((doc.frames ?? []).map((f) => [f.id, f.parent]));
   for (const item of itemsOf(doc)) {
     while (removed.has(item.parent)) {

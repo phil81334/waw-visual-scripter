@@ -18,7 +18,7 @@ export function confirmAction(title, message, action) {
 
 // The embedded UI owns navigation and confirmations. Rust lists and accesses
 // files only when the user chooses a folder or submits a filename.
-export function pickFile(invoke, { action, suggested = "", stem, contents, documentKind = "behaviour" }) {
+export function pickFile(invoke, { action, suggested = "", stem, contentsForName, documentKind = "behaviour" }) {
   const opening = action === "Open";
   const script = action === "Export";
   const extension = script ? ".gsc" : ".wawvs";
@@ -123,7 +123,7 @@ export function pickFile(invoke, { action, suggested = "", stem, contents, docum
       if (opening) {
         document = parseDocument(await invoke("open_document", { folder, name }));
       } else {
-        const args = { folder, name, script, stem, contents };
+        const args = { folder, name, script, stem, contents: contentsForName(name, childPath(folder, name)) };
         const saved = await invoke("save_file", { ...args, overwrite: false });
         if (!saved) {
           const replace = await confirmAction("Replace file?", name + " already exists in this folder.", "Replace");

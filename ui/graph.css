@@ -353,22 +353,17 @@
   border-bottom: 1px solid var(--line);
 }
 .graph-browser-actions button { color: #b9dfd1; padding: 3px 5px; }
+.graph-browser-actions[hidden] { display: none; }
 .graph-browser-lists {
   min-height: 0;
   overflow: auto;
   scrollbar-width: thin;
   padding: 6px 7px;
 }
-.graph-list-document + .graph-list-document {
-  border-top: 1px solid var(--line);
-  margin-top: 4px;
-  padding-top: 4px;
-}
 .graph-list-row {
   display: flex;
   gap: 3px;
 }
-.graph-list-row.child { padding-left: 14px; color: #b5d9cd; }
 .graph-list-row > button:first-child {
   display: block;
   flex: 1;
@@ -378,7 +373,6 @@
   white-space: nowrap;
   text-align: left;
 }
-.graph-list-row .close-graph-tab { color: var(--muted); }
 .unsaved-document::after {
   content: "";
   display: inline-block;
@@ -389,6 +383,8 @@
   background: #e0b771;
 }
 .document-head[hidden],#empty-workspace[hidden] { display: none; }
+#graph-snap { flex: none; white-space: nowrap; }
+#graph-snap[aria-pressed="true"] { border-color: #476d62; background: #29443e; color: #e3f2ed; }
 #empty-workspace {
   flex: 1;
   display: grid;
@@ -427,7 +423,6 @@
   color: #e3f2ed;
   border-color: #476d62;
 }
-.canvas-tab.subgraph-tab [role="tab"] { color: #b8dbcd; }
 .canvas-tab [role="tab"] {
   min-width: 0;
   overflow: hidden;
@@ -448,16 +443,11 @@
   font-size: 10px;
 }
 .open-node-graph { color: #d4eadf; padding: 2px 4px; }
-#edit-signature { white-space: nowrap; }
-#function-editor { width: min(710px, 94vw); }
+.graph-port-controls { padding: 3px 6px 5px; }
+.graph-port-controls button { color: #d4eadf; }
+#graph-ports { width: min(440px, 94vw); }
 #signature-form { max-height: 76vh; overflow: auto; padding: 10px; }
-#signature-form > label, #function-import > label { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; }
-#function-import > label { margin: 12px; }
-.signature-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.signature-columns h3 { font-size: 12px; color: #afe0cb; margin: 6px 0; }
 .signature-pin { display: flex; gap: 3px; margin-bottom: 4px; }
 .signature-pin input { min-width: 0; flex: 1; }
 .signature-pin select { max-width: 45%; }
 #signature-error { color: #f3ac8e; margin: 6px 0; }
-#remove-function { margin-right: auto; }
-#function-editor [hidden] { display: none; }

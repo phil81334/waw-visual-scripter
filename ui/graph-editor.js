@@ -1,8 +1,8 @@
 import { canvasControls } from "./graph-canvas.js";
-import { blocks, groups, referenceKinds, supportsMode } from "./blocks.js";
-import { callableFunctions } from "./graph-functions.js";
+import { groups, referenceKinds } from "./blocks.js";
+import { functionsOf } from "./graph-functions.js";
 import { comparisons } from "./graph-primitives.js";
-import { connect, createNode, flowPorts, graphNodes, nodeSpec, pins } from "./graph.js";
+import { availableGraphNode, connect, createNode, flowPorts, graphNodes, graphNodeSearch, nodeSpec, pins } from "./graph.js";
 import { validCoordinate } from "./graph-layout.js";
 
 const $ = (id) => document.getElementById(id);
@@ -16,7 +16,7 @@ function element(tag, cls, text) {
   return el;
 }
 
-export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldChange, endField, status, selectNode }) {
+export function graphEditor({ getDocument, openFunction, editPorts, edit, fieldChange, endField, status, selectNode }) {
   const view = $("graph-view"),
     world = $("graph-world"),
     wires = $("graph-wires");
@@ -36,7 +36,6 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
     world,
     cards,
     getDocument,
-    getRoot,
     edit,
     selectNode,
     status,
@@ -136,7 +135,7 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
     const a = dir === "out" ? { id, port } : pending,
       b = dir === "in" ? { id, port } : pending;
     try {
-      const next = connect(getDocument(), { from: a.id, out: a.port, to: b.id, input: b.port }, getRoot());
+      const next = connect(getDocument(), { from: a.id, out: a.port, to: b.id, input: b.port });
       cancel();
       edit(() => {
         getDocument().wires = next;
@@ -157,19 +156,19 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
       });
   }
   function nodeOptions(point) {
-    const root = getRoot();
+    const root = getDocument();
     const builtIn = Object.entries(graphNodes)
-      .filter(([type]) => type !== "entry" && (!blocks[type] || supportsMode(type, root.mode)))
+      .filter(([type]) => availableGraphNode(type, root.mode))
       .map(([type, spec]) => ({
         label: spec.label,
         detail: spec.category,
-        search: (spec.label + " " + spec.category + " " + spec.tip).toLowerCase(),
+        search: graphNodeSearch(type),
         run: () => insert(type, undefined, point),
       }));
-    const functions = callableFunctions(root, owner()).map(fn => ({
+    const functions = functionsOf(root).map(fn => ({
       label: fn.name,
-      detail: "Reusable graph",
-      search: (fn.name + " " + fn.name.replaceAll("_", " ") + " reusable graph").toLowerCase(),
+        detail: "Graph call",
+        search: (fn.name + " " + fn.name.replaceAll("_", " ") + " graph call").toLowerCase(),
       run: () => insert("call", fn.id, point),
     }));
     return [...builtIn, ...functions];
@@ -178,6 +177,8 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
     if (!node) return [];
     const actions = [];
     if (node.type === "call") actions.push({ label: "Open graph", run: () => openFunction(node.functionId) });
+    if (node.type === "inputs" || node.type === "return")
+      actions.push({ label: "Edit pins…", run: () => editPorts(node) });
     const socket = target?.closest(".socket-row")?.querySelector(".socket.connected");
     if (socket) {
       const { port, dir } = socket.dataset;
@@ -232,8 +233,9 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
   }
   function field(n, f) {
     const label = element("label", "graph-field", f.label);
-    const choices =
-      f.kind === "comparison" ? comparisons : f.kind === "mode" ? ["Together", "In sequence"] : null;
+    const choices = {
+      comparison: comparisons, mode: ["Together", "In sequence"], "boolean-literal": ["true", "false"],
+    }[f.kind];
     const input = element(choices ? "select" : "input");
     if (choices) for (const choice of choices) input.add(new Option(choice, choice));
     input.value = n.values[f.key];
@@ -247,45 +249,51 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
     label.append(input);
     return label;
   }
-  const owner = () => getRoot() === getDocument() ? null : getDocument();
-  const specFor = n => nodeSpec(n, getRoot(), owner());
+  const specFor = n => nodeSpec(n, getDocument());
   function cardFor(n) {
     const spec = specFor(n),
       [symbol, color] = groups[spec.category],
-      ports = pins(n, getRoot(), owner());
+      ports = pins(n, getDocument());
     const card = element("section", "graph-card " + color);
     card.dataset.id = n.id;
-    card.addEventListener("focusin", () => selectNode(n.id));
     card.style.left = n.x + "px";
     card.style.top = n.y + "px";
     const head = element("header", "node-head");
     head.append(element("span", "node-icon", symbol), element("strong", "", spec.label));
     if (n.type === "call") {
       card.classList.add("subgraph-node");
-      head.title = "Double-click to open the reusable graph";
+      head.title = "Double-click to open the graph used by this call";
       head.ondblclick = () => openFunction(n.functionId);
       const open = element("button", "open-node-graph", "Open graph ↗");
       open.type = "button";
       open.setAttribute("aria-label", "Open " + spec.label + " graph");
       open.onclick = () => openFunction(n.functionId);
-      const kind = element("div", "subgraph-kind", "Reusable graph");
+      const kind = element("div", "subgraph-kind", "Graph call");
       kind.append(open);
       card.append(head, kind);
     }
     const grid = element("div", "pin-grid");
     const left = element("div"),
       right = element("div");
-    if (n.type !== "entry") left.append(pin(n, "exec", "in", "Run", true));
+    if (n.type !== "entry" && n.type !== "inputs") left.append(pin(n, "exec", "in", "Run", true));
     for (const f of ports.inputs) left.append(pin(n, f.key, "in", f.label, false));
     for (const port of ports.flows) {
       const label =
-        port === "body" ? (n.type === "branch" ? "True" : "Body") : port === "otherwise" ? "False" : "Next";
+        port === "body" ? (spec.alternate ? "True" : "Body") : port === "otherwise" ? "False" : "Next";
       right.append(pin(n, port, "out", label, true));
     }
     for (const p of ports.outputs) right.append(pin(n, p.key, "out", p.label, false));
     grid.append(left, right);
     if (n.type !== "call") card.append(head);
     card.append(grid);
+    if (n.type === "inputs" || n.type === "return") {
+      const controls = element("div", "graph-port-controls");
+      const button = element("button", "", n.type === "inputs" ? "Edit inputs…" : "Edit outputs…");
+      button.type = "button";
+      button.onclick = () => editPorts(n);
+      controls.append(button);
+      card.append(controls);
+    }
     for (const f of spec.fields) {
       if (referenceKinds.has(f.kind)) continue;
       if (
@@ -330,15 +338,19 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
     navigation.rendered();
     draw();
   }
-  function insert(type, functionId, point, {exact = false} = {}) {
+  function insert(type, functionId, point, { exact = false, copies } = {}) {
     const doc = getDocument();
     if (doc.nodes.length >= 250) {
       status("Graph limit reached (250 nodes).");
       return;
     }
+    if ((type === "inputs" || type === "return") && doc.nodes.some(n => n.type === type)) {
+      status("This graph already has an " + graphNodes[type].label + " node. Edit its pins on the canvas.");
+      return;
+    }
     const p = point ?? navigation.center();
-    let x = Math.round(p.x - width / 2),
-      y = Math.round(p.y - 48);
+    let x = navigation.place(p.x - width / 2),
+      y = navigation.place(p.y - 48);
     while (!exact && doc.nodes.some((n) => Math.abs(n.x - x) < width / 2 && Math.abs(n.y - y) < 40)) {
       x += 32;
       y += 48;
@@ -348,23 +360,27 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
       return;
     }
     const n = type === "call" ? {id: crypto.randomUUID(), type, functionId, x, y, values: {}}
-      : createNode(type, { nodes: doc.nodes, mode: getRoot().mode }, x, y);
-    const box = { x, y, w: width, h: 90 };
-    if (exact && doc.frames?.length) {
-      // Match the frame's containment check to the actual node, including its fields.
-      const preview = cardFor(n);
-      preview.style.visibility = "hidden";
-      world.append(preview);
-      box.w = preview.offsetWidth;
-      box.h = preview.offsetHeight;
-      preview.remove();
-    }
-    n.parent = navigation.parentFor(box, new Set());
-    edit(() => doc.nodes.push(n));
+      : createNode(type, doc, x, y);
+    edit(() => {
+      if (copies?.length) (doc.functions ??= []).push(...copies);
+      const box = { x, y, w: width, h: 90 };
+      if (exact && doc.frames?.length) {
+        // Match the frame's containment check to the actual node, including its fields.
+        const preview = cardFor(n);
+        preview.style.visibility = "hidden";
+        world.append(preview);
+        box.w = preview.offsetWidth;
+        box.h = preview.offsetHeight;
+        preview.remove();
+      }
+      n.parent = navigation.parentFor(box, new Set());
+      doc.nodes.push(n);
+    });
     navigation.selectAfter([n.id]);
+    return n.id;
   }
 
-  function makeDraggable(button, type, functionId) {
+  function makeDraggable(button, type, functionId, onDrop) {
     button.classList.add("graph-library-node");
     let suppressClick = false;
     // Pointer capture keeps the drag inside the editor instead of asking WebView2
@@ -400,7 +416,10 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
       if (drag?.button !== button || drag.pointerId !== event.pointerId) return;
       const point = drag.moved && libraryDropPoint(event, drag.graph);
       endLibraryDrag();
-      if (point) insert(drag.type, drag.functionId, navigation.scene(point), {exact: true});
+      if (!point) return;
+      const scene = navigation.scene(point);
+      if (onDrop) onDrop(scene);
+      else insert(drag.type, drag.functionId, scene, { exact: true });
     });
     for (const name of ["pointercancel", "lostpointercapture"]) {
       button.addEventListener(name, event => {
@@ -443,6 +462,7 @@ export function graphEditor({ getDocument, getRoot, openFunction, edit, fieldCha
   }
   return {
     render, insert, makeDraggable, mark,
+    makeGraphDraggable: (button, onDrop) => makeDraggable(button, null, null, onDrop),
     fit: navigation.fit, closePopup: navigation.closePopup, focus: navigation.focus,
     cameraState: navigation.cameraState, setCamera: navigation.setCamera,
   };

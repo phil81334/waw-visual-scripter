@@ -14,7 +14,7 @@
     </div>
     <div class="toolbar-group document-tools" role="group" aria-label="Documents">
       <button id="new">New</button><button id="open">Open…</button>
-      <button id="save">Save as…</button>
+      <button id="save" title="Save (Ctrl+S)">Save</button><button id="save-as" title="Save as (Ctrl+Shift+S)">Save as…</button>
     </div>
     <div class="toolbar-group output-tools" role="group" aria-label="Script tools">
       <button id="open-starters" aria-haspopup="dialog">Starters…</button>
@@ -29,9 +29,6 @@
         <h2 id="document-list-heading">Graphs</h2>
         <div class="graph-browser-actions">
           <button id="new-canvas">New graph</button>
-          <button id="new-subgraph" aria-haspopup="dialog" hidden>New reusable graph…</button>
-          <button id="import-subgraph" aria-haspopup="dialog" hidden>Import reusable graph…</button>
-          <button id="open-subgraph" aria-haspopup="dialog" hidden>Open reusable graph…</button>
         </div>
         <div class="graph-browser-lists">
           <nav id="open-graphs" aria-labelledby="document-list-heading"></nav>
@@ -52,7 +49,7 @@
           <select id="document-mode" aria-label="Document game mode" title="Game mode for this document">
             <option>Single player</option><option>Multiplayer</option><option selected>Zombies</option>
           </select>
-          <button id="edit-signature" hidden>Graph pins…</button>
+          <button id="graph-snap" type="button" aria-pressed="false" title="Align graph items to the 16-unit grid">Snap to grid</button>
         </div>
         <div id="graph-tabs" role="tablist" aria-label="Graph canvases" hidden></div>
         <div id="empty-workspace" hidden></div>
@@ -73,25 +70,15 @@
     </div>
   </main>
   <footer><span id="count"></span><span id="status" role="status"></span><span id="app-version">v0.3.0</span><button id="open-about" aria-haspopup="dialog">About</button></footer>
-  <dialog id="function-editor" class="app-dialog" aria-labelledby="function-heading">
-    <h2 id="function-heading">New graph</h2>
+  <dialog id="graph-ports" class="app-dialog" aria-labelledby="signature-heading">
+    <h2 id="signature-heading">Edit graph pins</h2>
     <form id="signature-form">
-      <label>Graph name <input id="function-name" required maxlength="40" autocomplete="off" spellcheck="false"></label>
-      <label id="copy-main-row"><input type="checkbox" id="copy-main"> Start with a copy of Main</label>
-      <div class="signature-columns">
-        <section><h3>Inputs</h3><div id="signature-inputs"></div><button type="button" id="add-input">+ Input</button></section>
-        <section><h3>Outputs</h3><div id="signature-outputs"></div><button type="button" id="add-output">+ Output</button></section>
-      </div>
+      <div id="signature-ports"></div>
+      <button type="button" id="signature-add">Add pin</button>
       <div id="signature-error" role="alert"></div>
-      <div class="dialog-actions"><button type="button" id="remove-function">Delete graph</button><button type="button" id="cancel-signature">Cancel</button><button class="primary" id="apply-signature">Apply</button></div>
+      <div class="dialog-actions"><button type="button" id="cancel-signature">Cancel</button><button class="primary" id="apply-signature">Apply</button></div>
     </form>
   </dialog>
-  <dialog id="function-import" class="app-dialog" aria-labelledby="import-heading">
-    <h2 id="import-heading">Import a graph</h2>
-    <label>Graph <select id="import-choice"></select></label>
-    <div class="dialog-actions"><button id="cancel-import">Cancel</button><button id="accept-import" class="primary">Import</button></div>
-  </dialog>
-  <input type="file" id="function-file" accept=".wawvs" hidden>
   <dialog id="about" class="app-dialog" aria-labelledby="about-title">
     <h2 id="about-title">WaW Visual Scripter</h2>
     <p>Build a behaviour, read its GSC and export it for your World at War map. Use the game and Modtools to build and playtest your map.</p>

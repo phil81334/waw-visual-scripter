@@ -1,12 +1,13 @@
 import { copyGroup, deleteGroup, itemsOf, pasteGroup, withChildren } from "./graph-layout.js";
 import { newGraph, validateCanvas } from "./graph.js";
-import { boundary, dependencies, functionById } from "./graph-functions.js";
+import { boundary } from "./graph-functions.js";
 import { graphPopup } from "./graph-popup.js";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const editable = "input,select,textarea,[contenteditable=true]";
 const format = "WaW Visual Scripter selection\n";
 const byId = (id) => document.getElementById(id);
+const gridSize = 16;
 
 function bounds(rects) {
   if (!rects.length) return null;
@@ -27,7 +28,6 @@ export function canvasControls({
   world,
   cards,
   getDocument,
-  getRoot,
   edit,
   selectNode,
   status,
@@ -42,6 +42,7 @@ export function canvasControls({
     panX = 0,
     panY = 0,
     selection = new Set(),
+    highlightedNode = null,
     gesture,
     lastPointer,
     activeDoc;
@@ -51,6 +52,14 @@ export function canvasControls({
   view.append(marquee);
   const focus = () => view.focus({ preventScroll: true });
   const popup = graphPopup(view, focus);
+  const snapButton = byId("graph-snap");
+  let snapping = false;
+  snapButton.onclick = () => {
+    snapping = !snapping;
+    snapButton.setAttribute("aria-pressed", String(snapping));
+  };
+  const place = value => snapping ? Math.round(value / gridSize) * gridSize : Math.round(value);
+  const moveBy = (origin, delta) => snapping ? place(origin + delta) - origin : Math.round(delta);
   const local = (e) => {
     const b = view.getBoundingClientRect();
     return { x: e.clientX - b.left, y: e.clientY - b.top };
@@ -62,13 +71,20 @@ export function canvasControls({
     const el = cards.get(id);
     return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
   };
-  function syncSelection(ids = selection) {
+  function syncSelection(ids = selection, preferred = highlightedNode) {
     selection = new Set([...ids].filter((id) => cards.has(id)));
     for (const [id, el] of cards) el.classList.toggle("selected", selection.has(id));
+    const isNode = id => cards.get(id)?.classList.contains("graph-card");
+    const next = selection.has(preferred) && isNode(preferred)
+      ? preferred : [...selection].findLast(isNode) ?? null;
+    if (next !== highlightedNode) {
+      highlightedNode = next;
+      selectNode(next);
+    }
   }
   function camera() {
     world.style.transform = "translate(" + panX + "px," + panY + "px) scale(" + zoom + ")";
-    view.style.backgroundSize = 16 * zoom + "px " + 16 * zoom + "px";
+    view.style.backgroundSize = gridSize * zoom + "px " + gridSize * zoom + "px";
     view.style.backgroundPosition = panX + "px " + panY + "px";
     redraw();
   }
@@ -167,19 +183,19 @@ export function canvasControls({
       const ids = new Set(selection);
       if (ids.has(id)) ids.delete(id);
       else ids.add(id);
-      syncSelection(ids);
+      syncSelection(ids, ids.has(id) ? id : highlightedNode);
       if (!ids.has(id)) {
         focus();
         e.preventDefault();
         return;
       }
-    } else if (!selection.has(id)) syncSelection([id]);
-    if (doc.nodes.some((n) => n.id === id)) selectNode(id);
+    } else syncSelection(selection.has(id) ? selection : [id], id);
     const moved = withChildren(doc, selection);
     const starts = itemsOf(doc)
       .filter((n) => moved.has(n.id))
       .map((n) => ({ item: n, x: n.x, y: n.y }));
-    begin(e, "move", { moved, starts, collapse: !e.ctrlKey && !e.shiftKey ? id : null });
+    const anchor = starts.find(({ item }) => item.id === id);
+    begin(e, "move", { moved, starts, anchor, collapse: !e.ctrlKey && !e.shiftKey ? id : null });
   });
   view.addEventListener("auxclick", event => {
     if (event.button === 1) event.preventDefault();
@@ -230,19 +246,16 @@ export function canvasControls({
     }
     if (g.type === "resize") {
       const el = cards.get(g.item.id);
-      el.style.width = clamp(Math.round(g.w + dx / zoom), g.minW, 2_100_000) + "px";
-      el.style.height = clamp(Math.round(g.h + dy / zoom), g.minH, 2_100_000) + "px";
+      el.style.width = clamp(g.w + moveBy(g.item.x + g.w, dx / zoom), g.minW, 2_100_000) + "px";
+      el.style.height = clamp(g.h + moveBy(g.item.y + g.h, dy / zoom), g.minH, 2_100_000) + "px";
     } else {
-      const shiftX = clamp(
-        Math.round(dx / zoom),
-        -1_000_000 - Math.min(...g.starts.map((n) => n.x)),
-        1_000_000 - Math.max(...g.starts.map((n) => n.x)),
-      );
-      const shiftY = clamp(
-        Math.round(dy / zoom),
-        -1_000_000 - Math.min(...g.starts.map((n) => n.y)),
-        1_000_000 - Math.max(...g.starts.map((n) => n.y)),
-      );
+      // Snap the grabbed item once so moving a group preserves the children's offsets.
+      const shift = (axis, delta) => {
+        const starts = g.starts.map(item => item[axis]);
+        const pixels = moveBy(g.anchor[axis], delta / zoom);
+        return clamp(pixels, -1_000_000 - Math.min(...starts), 1_000_000 - Math.max(...starts));
+      };
+      const shiftX = shift("x", dx), shiftY = shift("y", dy);
       for (const { item, x, y } of g.starts) {
         const el = cards.get(item.id);
         el.style.left = x + shiftX + "px";
@@ -319,7 +332,7 @@ export function canvasControls({
   }
   view.addEventListener("focusin", (e) => {
     const id = e.target.closest("[data-layout-id]")?.dataset.layoutId;
-    if (id && !selection.has(id)) syncSelection([id]);
+    if (id) syncSelection(selection.has(id) ? selection : [id], id);
   });
   function addFrame(p = center()) {
     const doc = getDocument();
@@ -328,13 +341,14 @@ export function canvasControls({
       return;
     }
     const box = bounds([...selection].map(rect));
+    const x = place(box ? box.x - 20 : p.x - 150);
+    const y = place(box ? box.y - 44 : p.y - 92);
     const f = {
       id: crypto.randomUUID(),
       title: "Frame",
-      x: Math.round(box ? box.x - 20 : p.x - 150),
-      y: Math.round(box ? box.y - 44 : p.y - 92),
-      width: box ? box.w + 40 : 300,
-      height: box ? box.h + 64 : 184,
+      x, y,
+      width: place(box ? box.x + box.w + 20 : x + 300) - x,
+      height: place(box ? box.y + box.h + 20 : y + 184) - y,
     };
     const members = withChildren(doc, selection);
     f.parent = parentFor({ x: f.x, y: f.y, w: f.width, h: f.height }, members);
@@ -355,8 +369,8 @@ export function canvasControls({
     const parent = selection.size === 1 ? (doc.frames ?? []).find((f) => selection.has(f.id)) : null;
     const c = {
       id: crypto.randomUUID(),
-      x: Math.round(parent ? parent.x + 16 : p.x - 110),
-      y: Math.round(parent ? parent.y + 42 : p.y - 48),
+      x: place(parent ? parent.x + 16 : p.x - 110),
+      y: place(parent ? parent.y + 42 : p.y - 48),
       text: "",
     };
     c.parent = parent?.id ?? parentFor({ x: c.x, y: c.y, w: 220, h: 96 }, new Set());
@@ -440,7 +454,7 @@ export function canvasControls({
     }
   }
   function canDelete() {
-    return [...selection].some(id => !getDocument().nodes.some(node => node.id === id && boundary(node)));
+    return [...selection].some(id => !getDocument().nodes.some(node => node.id === id && node.type === "entry"));
   }
   function remove() {
     if (!canDelete()) return;
@@ -451,8 +465,8 @@ export function canvasControls({
     const box = bounds(itemsOf(group).map((n) => ({ x: n.x, y: n.y, w: 0, h: 0 })));
     if (!box) return;
     const anchor = lastPointer ? scene(lastPointer) : center();
-    const dx = duplicate ? 32 : Math.round(anchor.x - box.x),
-      dy = duplicate ? 32 : Math.round(anchor.y - box.y);
+    const dx = moveBy(box.x, duplicate ? 32 : anchor.x - box.x),
+      dy = moveBy(box.y, duplicate ? 32 : anchor.y - box.y);
     let ids;
     edit(() => {
       const doc = getDocument();
@@ -486,8 +500,7 @@ export function canvasControls({
     const id = target?.closest("[data-layout-id]")?.dataset.layoutId;
     const node = doc.nodes.find(node => node.id === id);
     const frame = doc.frames?.find(frame => frame.id === id);
-    if (id && !selection.has(id)) syncSelection([id]);
-    if (node) selectNode(id);
+    if (id) syncSelection(selection.has(id) ? selection : [id], id);
     const position = scene(point);
     const actions = id ? [
       ...itemActions(node, target),
@@ -532,22 +545,16 @@ export function canvasControls({
       const group = JSON.parse(text.slice(format.length)),
         doc = newGraph();
       const entry = { ...doc.nodes[0], id: crypto.randomUUID() };
-      if (group.nodes.some(boundary)) throw Error("Function boundaries belong to their original graph.");
-      const root = getRoot();
-      const owner = getDocument();
+      if (group.nodes.some(boundary)) throw Error("Interface nodes belong to their original graph.");
       const validated = {
         ...doc,
-        functions: root.functions,
+        functions: getDocument().functions,
         nodes: [entry, ...group.nodes],
         wires: group.wires,
         frames: group.frames,
         comments: group.comments,
       };
       validateCanvas(validated, validated);
-      for (const n of group.nodes.filter(n => n.type === "call")) {
-        if (owner !== root && dependencies(root, functionById(root, n.functionId)).has(owner.id))
-          throw Error("Pasting this call would create a recursive function.");
-      }
       validated.nodes.shift();
       paste(validated);
     } catch (err) {
@@ -591,6 +598,7 @@ export function canvasControls({
     fit,
     scene,
     center,
+    place,
     selectAfter,
     parentFor,
     get zoom() {

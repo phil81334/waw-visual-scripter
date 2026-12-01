@@ -22,14 +22,19 @@ const storedValue = () => [
 export const valueFormats = ["Text", "Number", "Variable"];
 export const teamNames = ["allies", "axis"];
 export const chatterStates = ["Off", "On"];
-const listItems = new Map([["array", "entity"], ["weapon-array", "weapon-name"], ["key-list", "string"]]);
+const listItems = new Map([
+  ["array", "entity"], ["weapon-array", "weapon-name"], ["key-list", "string"], ["generic-array", "any"],
+]);
 export const listItemType = type => listItems.get(type);
 export const perkIds = ["specialty_fastreload", "specialty_rof", "specialty_quickrevive", "specialty_armorvest"];
 
 // The same compatibility rules drive validation, worker captures and suggestions.
-export const referenceKinds = new Set(["entity", "player", "array", "list", "path", "record", "table", "scalar"]);
+export const referenceKinds = new Set([
+  "entity", "player", "array", "list", "generic-array", "path", "record", "table", "scalar", "number", "any", "boolean",
+]);
 export function accepts(kind, type) {
-  if (kind === "list") return listItems.has(type);
+  if (kind === "list" || kind === "generic-array") return listItems.has(type);
+  if (kind === "any") return type !== undefined;
   if (kind === "scalar") return ["scalar", "number", "string", "weapon-name"].includes(type);
   if (kind === "player") return type === "entity"; // Trigger activators are checked in GSC.
   return type === kind;
@@ -37,10 +42,12 @@ export function accepts(kind, type) {
 const block = (category, label, fields, tip, container = false) => ({ category, label, fields, tip, container });
 
 export const groups = {
+  "Graph interface": ["↔", "mint"],
   Entities: ["◇", "sand"], Events: ["ϟ", "gold"], Logic: ["⑂", "blue"],
   Timing: ["◷", "aqua"], Movement: ["↗", "mint"], Flags: ["⚑", "clay"],
   Audio: ["♪", "rose"], FX: ["✧", "lilac"],
   Collections: ["▤", "blue"], Inventory: ["▦", "sand"], Zombies: ["ϟ", "clay"],
+  Variables: ["=", "aqua"],
 };
 
 export const blocks = {

@@ -15,7 +15,8 @@ const variable = name => "map_" + name.toLowerCase();
 const quoted = value => '"' + value + '"';
 const utility = String.raw`common_scripts\utility::`;
 const lookupTypes = {
-  size: "number", numberValue: "number", textValue: "string",
+  size: "number", numberValue: "number", textValue: "string", createArray: "generic-array", readArrayItem: "any",
+  booleanValue: "boolean", equalValues: "boolean", compareNumbers: "boolean",
   teamScore: "scalar",
   find: "entity", findAll: "array", players: "array", host: "entity", playerName: "string", trigger: "entity", loopPath: "path",
   weaponList: "weapon-array", weaponKeys: "weapon-array", spawnModel: "entity", spawnOrigin: "entity",
@@ -23,7 +24,7 @@ const lookupTypes = {
 };
 
 // Generate the preview, export text and line-to-block mapping in one pass.
-export function compile(doc, { lowerFunction, entryId = null } = {}) {
+export function compile(doc, { lowerFunction, entryId = null, inputId = null, rootSignature } = {}) {
   const mode = doc.mode ?? "Zombies";
   const multiplayer = mode === "Multiplayer";
   const issues = [];
@@ -101,8 +102,15 @@ export function compile(doc, { lowerFunction, entryId = null } = {}) {
         if (f.kind === "name" || f.kind === "optional-name") {
           if (!identifier.test(value)) error = "choose a name starting with a letter";
           else if (scope.has(value.toLowerCase())) error = "this name is already in use";
+        } else if (f.kind === "variable-read" || f.kind === "variable-write") {
+          if (!identifier.test(value)) error = "use a letter followed by up to 63 letters, numbers or underscores";
+          else if (f.kind === "variable-read" && !scope.has(value.toLowerCase()))
+            error = "assign this variable on every path before reading it";
         } else if (referenceKinds.has(f.kind)) {
-          if (!accepts(f.kind, scope.get(value.toLowerCase()))) error = "choose an earlier " + f.kind + " in this sequence";
+          if (!accepts(f.kind, scope.get(value.toLowerCase()))) {
+            const kind = { "generic-array": "array", any: "value" }[f.kind] ?? f.kind;
+            error = "choose an earlier " + kind + " in this sequence";
+          }
         } else if (f.kind === "operand") {
           if (!numericLiteral.test(value) && !accepts("scalar", scope.get(value.toLowerCase())))
             error = "wire a scalar value or enter a number";
@@ -132,6 +140,8 @@ export function compile(doc, { lowerFunction, entryId = null } = {}) {
           if (!numericLiteral.test(value) || !Number.isFinite(Number(value))) error = "enter a finite number";
         } else if (f.kind === "text-literal") {
           if (!safeText(value)) error = "enter up to 255 characters without double quotes, backslashes or line breaks";
+        } else if (f.kind === "boolean-literal") {
+          if (value !== "true" && value !== "false") error = "choose true or false";
         } else if (["positive", "angle"].includes(f.kind) && step.numericInputs?.[f.key] !== undefined) {
           const name = step.numericInputs[f.key];
           if (scope.get(name.toLowerCase()) !== "number") error = "wire an earlier Number";
@@ -164,26 +174,60 @@ export function compile(doc, { lowerFunction, entryId = null } = {}) {
         line("return;", 1);
       }
       switch (type) {
+        case "getVariable":
+          line(result + " = " + variable(v.name) + ";");
+          scope.set(v.as.toLowerCase(), scope.get(v.name.toLowerCase()));
+          break;
+        case "setVariable":
+          line(variable(v.name) + " = " + variable(v.value) + ";");
+          scope.set(v.name.toLowerCase(), scope.get(v.value.toLowerCase()));
+          break;
+        case "booleanValue":
         case "numberValue":
         case "textValue":
           line(result + " = " + (type === "textValue" ? quoted(v.literal) : v.literal) + ";");
+          break;
+        case "equalValues":
+        case "compareNumbers":
+          line(result + " = " + variable(v.left) + " " + (type === "equalValues" ? "==" : v.operator) + " " + variable(v.right) + ";");
+          break;
+        case "createArray":
+          line(result + " = [];");
+          break;
+        case "readArrayItem":
+          line(result + " = " + variable(v.array) + "[" + variable(v.index) + "];");
+          break;
+        case "setArrayItem":
+          line(variable(v.array) + "[" + variable(v.index) + "] = " + variable(v.item) + ";");
+          scope.set(v.array.toLowerCase(), "generic-array");
           break;
         case "size":
           comment("Count the items in the array at this point in the sequence.");
           line(result + " = " + variable(v.array) + ".size;");
           break;
-        case "branch": {
+        case "branch":
+        case "branchBoolean": {
           const operand = value => numericLiteral.test(value) ? value : variable(value);
-          comment("Choose a path using the current values. Continue after the comparison once that path finishes.");
-          line("if (" + operand(v.left) + " " + v.operator + " " + operand(v.right) + ")");
+          const condition = type === "branchBoolean"
+            ? variable(v.condition)
+            : operand(v.left) + " " + v.operator + " " + operand(v.right);
+          const trueScope = new Map(scope);
+          const falseScope = new Map(scope);
+          comment(type === "branchBoolean"
+            ? "Run the matching path, then continue after the branch."
+            : "Choose a path using the current values. Continue after the comparison once that path finishes.");
+          line("if (" + condition + ")");
           line("{");
-          emitSteps(step.steps, new Map(scope), out, depth + 1);
+          emitSteps(step.steps, trueScope, out, depth + 1);
           line("}");
           if (step.otherwise?.length) {
             line("else");
             line("{");
-            emitSteps(step.otherwise, new Map(scope), out, depth + 1);
+            emitSteps(step.otherwise, falseScope, out, depth + 1);
             line("}");
+          }
+          for (const [name, kind] of trueScope) {
+            if (falseScope.has(name)) scope.set(name, falseScope.get(name) === kind ? kind : "any");
           }
           break;
         }
@@ -439,7 +483,8 @@ export function compile(doc, { lowerFunction, entryId = null } = {}) {
                 }
                 for (const f of operations[node.type].fields) {
                   if (f.kind === "operand") referenced.add(node.values[f.key].toLowerCase());
-                  if (referenceKinds.has(f.kind)) referenced.add(node.values[f.key].toLowerCase());
+                  if (referenceKinds.has(f.kind) || f.kind === "variable-read")
+                    referenced.add(node.values[f.key].toLowerCase());
                   const ref = dataReference(f.kind, node.values);
                   if (ref) referenced.add(ref.toLowerCase());
                   if (f.kind === "message") {
@@ -486,7 +531,10 @@ export function compile(doc, { lowerFunction, entryId = null } = {}) {
   }
 
   const body = [];
-  emitSteps(doc.steps, new Map(), body, 1);
+  const inputs = rootSignature?.inputs ?? [];
+  const outputs = rootSignature?.outputs ?? [];
+  const callable = inputs.length > 0 || outputs.length > 0;
+  emitSteps(doc.steps, new Map(inputs.map(p => [p.name.toLowerCase(), p.kind])), body, 1);
   // Map iteration also visits functions discovered while emitting another function.
   // Library definitions become code only when a reachable call actually emits.
   for (const [fn, owners] of callers) {
@@ -524,7 +572,11 @@ export function compile(doc, { lowerFunction, entryId = null } = {}) {
     : "After the existing " + loader + "::main() call";
   const setup = (location, fn) => location + ", call " + mapCall + fn + "();";
   const pre = "Pre-cache (" + mapScript + "). " + (needsPrecache ? setup(preLocation, "init") : "No precache call is needed for this behaviour.");
-  const post = "Post-startup (" + mapScript + "). " + setup(postLocation, "main");
+  const mainCall = mapCall + "main(" + inputs.map(p => p.name).join(", ") + ");";
+  const exampleCall = outputs.length ? "result = " + mainCall : mainCall;
+  const post = callable
+    ? "When this graph should run, call " + exampleCall + (inputs.length ? " Supply the values from your script." : "")
+    : "Post-startup (" + mapScript + "). " + setup(postLocation, "main");
   for (const title of doc.title.split(/[\r\n\u2028\u2029]+/)) add("// " + title, entryId);
   add("// " + mode + " · Put this file in your mod's " + folder + " folder and include it in the mod build.");
   add("// Edit " + mapScript + " (replace <mapname> with your map's name).");
@@ -535,9 +587,15 @@ export function compile(doc, { lowerFunction, entryId = null } = {}) {
     add("//     " + mapCall + "init();");
   } else add("// No precache call is needed for this script.", entryId);
   add("//");
-  add("// Post-startup", entryId);
-  add("// " + postLocation + ", add:", entryId);
-  add("//     " + mapCall + "main();", entryId);
+  if (callable) {
+    add("// Call this graph when you need it:", entryId);
+    add("//     " + exampleCall, entryId, inputId ? [inputId] : []);
+    if (inputs.length) add("// Supply your own values for the arguments.", inputId);
+  } else {
+    add("// Post-startup", entryId);
+    add("// " + postLocation + ", add:", entryId);
+    add("//     " + mainCall, entryId);
+  }
   if (targets.size) {
     add("//");
     add("// Radiant targetnames looked up by this script");
@@ -560,14 +618,18 @@ export function compile(doc, { lowerFunction, entryId = null } = {}) {
   if (!needsPrecache) add("    // Nothing to precache.");
   add("}");
   add();
-  add("main()", entryId);
-  add("{", entryId);
-  add("    // Start on a separate thread so the map can continue initialising.", entryId);
-  add("    // A thread can wait for time or an event without pausing the script that started it.", entryId);
-  add("    level thread _main();", entryId);
-  add("}", entryId);
-  add();
-  add("_main()", entryId);
+  if (callable) {
+    add("main(" + inputs.map(p => variable(p.name)).join(", ") + ")", entryId, inputId ? [inputId] : []);
+  } else {
+    add("main()", entryId);
+    add("{", entryId);
+    add("    // Start on a separate thread so the map can continue initialising.", entryId);
+    add("    // A thread can wait for time or an event without pausing the script that started it.", entryId);
+    add("    level thread _main();", entryId);
+    add("}", entryId);
+    add();
+    add("_main()", entryId);
+  }
   add("{", entryId);
   lines.push(...body);
   add("}", entryId);

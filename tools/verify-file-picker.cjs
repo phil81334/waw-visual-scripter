@@ -65,7 +65,6 @@ async function verify() {
   const name = "Cargo lift.wawvs";
   const documentPath = path.join(folder, name);
   const speed = page => page.getByLabel("Follow path Units/s");
-  let expectedGsc;
   await launch("profile", async page => {
     await page.locator("#behaviour-tab").click();
     await page.locator("#open-starters").click();
@@ -76,15 +75,13 @@ async function verify() {
     await page.locator("#file-picker").waitFor({ state: "hidden" });
     const original = fs.readFileSync(documentPath, "utf8");
     await speed(page).fill("71");
-    await pick(page, "save", name);
+    await pick(page, "save-as", name);
     await page.locator("#confirm-cancel").click();
     assert.equal(fs.readFileSync(documentPath, "utf8"), original);
     await page.locator("#picker-submit").click();
     await page.locator("#confirm-accept").click();
     await page.locator("#file-picker").waitFor({ state: "hidden" });
     assert.equal(JSON.parse(fs.readFileSync(documentPath, "utf8")).steps.at(-1).steps[0].values.speed, "71");
-    const lines = await page.locator("#code .code-text").allTextContents();
-    expectedGsc = lines.join("\n") + "\n";
   });
   // Relaunch with the same profile. Documents must be reopened explicitly.
   await launch("profile", async page => {
@@ -92,12 +89,78 @@ async function verify() {
     assert.equal(await page.locator("#open-graphs button").count(), 0);
     await pick(page, "open", name);
     await page.locator("#file-picker").waitFor({ state: "hidden" });
+    await speed(page).waitFor();
     assert.equal(await speed(page).inputValue(), "71");
+    assert.equal(await page.locator("#open-graphs .close-graph-tab").count(), 0);
+    assert.equal(await page.locator("#graph-tabs .close-graph-tab").count(), 1);
+    await speed(page).fill("73");
+    await page.locator("#save").click();
+    await page.waitForFunction(() => document.querySelector("#status").textContent.startsWith("Saved "));
+    assert.equal(await page.locator("#file-picker").isHidden(), true);
+    assert.equal(await page.locator("#confirmation").isHidden(), true);
+    assert.equal(JSON.parse(fs.readFileSync(documentPath, "utf8")).steps.at(-1).steps[0].values.speed, "73");
+    const expectedGsc = (await page.locator("#code .code-text").allTextContents()).join("\n") + "\n";
     await pick(page, "export", "escalator");
     await page.locator("#file-picker").waitFor({ state: "hidden" });
     assert.deepEqual(fs.readFileSync(path.join(folder, "escalator.gsc")), Buffer.from(expectedGsc));
   });
-  console.log("PASS: save, cancel overwrite, replace, restart, open from disk and exact GSC export.");
+  console.log("PASS: behaviour tab-only close, Save As confirmation, direct Save after reopen and exact GSC export.");
 }
 
-verify().catch(error => { console.error(error); process.exitCode = 1; });
+async function verifyGraphFirstSave() {
+  const name = "Array append.wawvs";
+  await launch("graph-profile", async page => {
+    const click = id => page.locator("#" + id).click();
+    const button = label => page.getByRole("button", { name: label, exact: true });
+    const title = () => page.locator("#title").inputValue();
+    const pickerClosed = () => page.locator("#file-picker").waitFor({ state: "hidden" });
+    const fromDisk = file => JSON.parse(fs.readFileSync(path.join(folder, file), "utf8"));
+
+    await click("new");
+    await page.locator("#catalog").getByText("Wait", { exact: true }).click();
+    await button("Main Next output").evaluate(node => node.click());
+    await button("Wait Run input").evaluate(node => node.click());
+    await pick(page, "save", "Array append");
+    await pickerClosed();
+    assert.equal(await title(), "Array append");
+    assert.equal(await page.getByRole("tab", { name: "Array append", exact: true }).count(), 1);
+    assert.equal(await page.locator("#open-graphs").getByText("Array append", { exact: true }).count(), 1);
+    assert.equal(fromDisk(name).title, "Array append");
+    assert.equal(fromDisk(name).filename, "array_append");
+    await page.locator("#graph-view").press("Control+z");
+    assert.equal(await title(), "Array append");
+    await page.locator("#graph-view").press("Control+y");
+    await button("Close Array append tab").click();
+    await pick(page, "open", name);
+    await pickerClosed();
+    await page.getByRole("tab", { name: "Array append", exact: true, selected: true }).waitFor();
+    assert.equal(await title(), "Array append");
+    await page.locator("#title").fill("Array append renamed");
+    await page.locator("#title").press("Control+s");
+    await page.waitForFunction(() => document.querySelector("#status").textContent.startsWith("Saved "));
+    assert.equal(await page.locator("#file-picker").isHidden(), true);
+    assert.equal(fromDisk(name).title, "Array append renamed");
+    const expected = (await page.locator("#code .code-text").allTextContents()).join("\n") + "\n";
+    assert.match(expected, /array_append::main/);
+    await pick(page, "export", "array_append.gsc");
+    await pickerClosed();
+    assert.equal(fs.readFileSync(path.join(folder, "array_append.gsc"), "utf8"), expected);
+
+    await click("new");
+    await page.locator("#title").fill("My custom title");
+    await page.locator(".setup summary").click();
+    await page.locator("#filename").fill("custom_script");
+    await pick(page, "save", "Different file name.wawvs");
+    await pickerClosed();
+    const named = fromDisk("Different file name.wawvs");
+    assert.equal(named.title, "My custom title");
+    assert.equal(named.filename, "custom_script");
+    await pick(page, "save-as", name);
+    await page.locator("#picker-status").filter({ hasText: "This file is open in another tab." }).waitFor();
+    await click("picker-cancel");
+    assert.equal(fromDisk(name).title, "Array append renamed");
+  });
+  console.log("PASS: first graph save names the graph and script, Ctrl+S writes to the open file, and Save As respects other tabs.");
+}
+
+verify().then(verifyGraphFirstSave).catch(error => { console.error(error); process.exitCode = 1; });

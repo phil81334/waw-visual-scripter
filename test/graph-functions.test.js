@@ -9,7 +9,7 @@ import {
   parseEditorDocument,
   reconcileFunctionWires,
 } from "../ui/graph.js";
-import { importFunction, newFunction } from "../ui/graph-functions.js";
+import { extractGraph, importFunction, importGraph } from "../ui/graph-functions.js";
 import { deleteGroup } from "../ui/graph-layout.js";
 
 const starter = () =>
@@ -18,6 +18,12 @@ const roundTrip = (doc) => parseEditorDocument(JSON.stringify(doc));
 const wire = (from, out, to, input) => ({ from, out, to, input });
 const flow = (from, to) => wire(from, "next", to, "exec");
 const call = (id, fn) => ({ id, type: "call", functionId: fn.id, x: 0, y: 0, values: {} });
+
+function legacyFunction(name) {
+  const entry = { id: "start", type: "entry", x: 20, y: 40, values: {} };
+  const end = { id: "end", type: "return", x: 350, y: 40, values: {} };
+  return { id: name, name, inputs: [], outputs: [], nodes: [entry, end], wires: [flow(entry.id, end.id)] };
+}
 
 test("two caller instances share one definition and keep independent typed outputs", () => {
   const doc = starter(),
@@ -98,8 +104,7 @@ test("Count a group generates only reachable nodes and identifies the owners of 
 test("dependency imports carry nested calls, resolve local name conflicts and reject indirect recursion", () => {
   const src = starter(),
     count = src.functions[0];
-  const wrapper = newFunction();
-  wrapper.name = "announce_count";
+  const wrapper = legacyFunction("announce_count");
   wrapper.nodes = structuredClone(src.nodes);
   wrapper.nodes.push({ id: "done", type: "return", values: {}, x: 0, y: 0 });
   wrapper.wires = [...structuredClone(src.wires), flow("message", "done")];
@@ -167,8 +172,7 @@ test("function calls in workers capture arguments; function assets enter the sha
 
 test("a literal argument can control the duration of a reusable wait", () => {
   const doc = newGraph(),
-    fn = newFunction();
-  fn.name = "delay";
+    fn = legacyFunction("delay");
   fn.inputs.push({ id: "duration", name: "duration", kind: "number" });
   const [entry, end] = fn.nodes;
   const wait = createNode("wait", doc, 0, 0);
@@ -195,4 +199,102 @@ test("a literal argument can control the duration of a reusable wait", () => {
   const text = createNode("textValue", doc, 0, 0);
   doc.nodes.push(text);
   assert.throws(() => connect(doc, wire(text.id, "value", "delay", "pin_duration")), /needs a number/);
+});
+
+test("indexed array primitives compose into a reusable append and return", () => {
+  const append = newGraph();
+  append.title = "Append";
+  append.filename = "append";
+  const input = createNode("inputs", append, 0, 0);
+  input.ports = [
+    { id: "items", name: "items", kind: "generic-array" },
+    { id: "item", name: "item", kind: "any" },
+  ];
+  const end = createNode("return", append, 0, 0);
+  end.ports = [{ id: "updated", name: "updated", kind: "generic-array" }];
+  const length = createNode("size", append, 0, 0);
+  const write = createNode("setArrayItem", append, 0, 0);
+  append.nodes.push(input, end, length, write);
+  for (const connection of [
+    flow("main", length.id),
+    flow(length.id, write.id),
+    flow(write.id, end.id),
+    wire(input.id, "pin_items", length.id, "array"),
+    wire(input.id, "pin_items", write.id, "array"),
+    wire(input.id, "pin_item", write.id, "item"),
+    wire(length.id, "value", write.id, "index"),
+    wire(write.id, "value", end.id, "pin_updated"),
+  ]) append.wires = connect(append, connection);
+
+  const saved = roundTrip(append);
+  const standalone = compileGraph(saved);
+  assert.deepEqual(standalone.issues, []);
+  assert.match(standalone.source, /^main\(map_items, map_item\)$/m);
+  assert.match(standalone.source, /return map_items;/);
+  assert.match(standalone.post, /result = maps\\append::main\(items, item\);/);
+  assert.throws(() => connect(append, flow("main", input.id)), /Run input/);
+
+  const doc = newGraph();
+  const { id, copies } = importGraph(saved, doc);
+  doc.functions = copies;
+
+  const array = createNode("createArray", doc, 0, 0);
+  const text = createNode("textValue", doc, 0, 0);
+  const use = call("append_here", { id });
+  const index = createNode("numberValue", doc, 0, 0);
+  index.values.literal = "0";
+  const read = createNode("readArrayItem", doc, 0, 0);
+  doc.nodes.push(array, text, use, index, read);
+  for (const connection of [
+    flow("main", array.id),
+    flow(array.id, text.id),
+    flow(text.id, use.id),
+    flow(use.id, index.id),
+    flow(index.id, read.id),
+    wire(array.id, "value", use.id, "pin_items"),
+    wire(text.id, "value", use.id, "pin_item"),
+    wire(use.id, "pin_updated", read.id, "array"),
+    wire(index.id, "value", read.id, "index"),
+  ]) doc.wires = connect(doc, connection);
+
+  const { source, issues } = compileGraph(roundTrip(doc));
+  assert.deepEqual(issues, []);
+  assert.match(source, /map_items = \[\];/);
+  assert.match(source, /map_updated = _fn_append\(map_items, map_text\);/);
+  assert.match(source, /map_length = map_items\.size;[\s\S]*map_items\[map_length\] = map_item;[\s\S]*return map_items;/);
+  assert.match(source, /map_item = map_updated\[map_number\];/);
+  assert.throws(() => connect(doc, wire(text.id, "value", use.id, "pin_items")), /needs an indexed array/);
+  assert.throws(() => connect(doc, wire(text.id, "value", read.id, "index")), /needs a number/);
+
+  deleteGroup(append, [input.id, end.id]);
+  assert.ok(append.nodes.every(n => !["inputs", "return"].includes(n.type)));
+  assert.doesNotThrow(() => roundTrip(append));
+  assert.ok(compileGraph(append).issues.some(issue => issue.message.includes("Connect the Array input")));
+});
+
+test("an ordinary graph can be called with no data pins and brings along its dependencies", () => {
+  const graph = starter();
+  const standalone = extractGraph(graph, graph.functions[0]);
+  assert.match(compileGraph(roundTrip(standalone)).source, /^main\(map_items\)$/m);
+  assert.deepEqual(compileGraph(standalone).issues, []);
+
+  const target = newGraph();
+  const { id, copies } = importGraph(graph, target);
+  target.functions = copies;
+  target.nodes.push(call("run", { id }));
+  target.wires.push(flow("main", "run"));
+  const { source, issues } = compileGraph(roundTrip(target));
+  assert.deepEqual(issues, []);
+  assert.match(source, /_fn_count_a_group\(\);/);
+  assert.match(source, /_fn_count_group\(map_members\);/);
+  assert.equal(copies.length, 2);
+  assert.ok(copies.every(fn => fn.id !== graph.functions[0].id));
+
+  const empty = newGraph();
+  empty.title = "Empty";
+  const imported = importGraph(empty, target);
+  target.functions.push(...imported.copies);
+  target.nodes.push(call("noop", imported));
+  target.wires.push(flow("run", "noop"));
+  assert.deepEqual(compileGraph(roundTrip(target)).issues, []);
 });

@@ -6,11 +6,11 @@ import { enablePaneResizing, enableSetupResizing } from "./splitter.js";
 import { enableReference } from "./reference.js";
 import { enableStarters } from "./starters.js";
 import { enableDialogResizing } from "./browser-ui.js";
-import { compileGraph, graphNodes, newGraph, parseEditorDocument } from "./graph.js";
+import { availableGraphNode, compileGraph, graphNamesForFirstSave, graphNodes, graphNodeSearch, newGraph, parseEditorDocument } from "./graph.js";
 import { graphEditor } from "./graph-editor.js";
-import { documentCanvases, renderDocumentTabs } from "./graph-tabs.js";
-import { functionEditor } from "./function-editor.js";
-import { functionById, functionsOf } from "./graph-functions.js";
+import { documentTitle, renderDocumentTabs } from "./graph-tabs.js";
+import { graphPorts } from "./graph-ports.js";
+import { extractGraph, functionById, functionsOf, importGraph } from "./graph-functions.js";
 
 const $ = id => document.getElementById(id);
 window.addEventListener("contextmenu", event => event.preventDefault(), {capture:true});
@@ -25,10 +25,6 @@ const invoke = window.__TAURI__?.core.invoke;
 let displayedMode;
 let history = [], future = [];
 let doc, result, selected = null, position = { parent: null, after: null };
-let functionId = null;
-const currentFunction = () => doc && functionById(doc, functionId);
-const activeCanvas = () => currentFunction() ?? doc;
-const lineId = id => currentFunction() ? functionId + "/" + id : id;
 let busy = false, fieldSession = null;
 
 function el(tag, cls, value) {
@@ -63,19 +59,10 @@ function checkpoint() {
   future.length = 0;
 }
 
-function graphSnapshots(doc) {
-  return new Map(functionsOf(doc).map(graph => [graph.id, JSON.stringify(graph)]));
-}
-
 function updateDirtyState() {
   const dirty = JSON.stringify(doc) !== session.savedSnapshot;
-  const dirtyGraphs = new Set([...graphSnapshots(doc)]
-    .filter(([id, snapshot]) => snapshot !== session.savedGraphs.get(id))
-    .map(([id]) => id));
-  const changed = dirty !== session.dirty || dirtyGraphs.size !== session.dirtyGraphs.size ||
-    [...dirtyGraphs].some(id => !session.dirtyGraphs.has(id));
+  const changed = dirty !== session.dirty;
   session.dirty = dirty;
-  session.dirtyGraphs = dirtyGraphs;
   if (changed) renderTabs();
 }
 
@@ -97,15 +84,19 @@ function renderLibrary() {
   const collapsed = new Set([...nav.querySelectorAll("details:not([open])")].map(d => d.dataset.category));
   const items = [];
   if (inGraph()) {
-    const group = functionUI.library(query);
+    const group = graphCallLibrary(query);
     if (group) {
       group.open = !!query || !collapsed.has(group.dataset.category);
       items.push(group);
     }
   }
   for (const [category, [symbol, colour]] of Object.entries(groups)) {
-    const entries = Object.entries(inGraph() ? graphNodes : blocks).filter(([type, b]) => type !== "entry" && (!blocks[type] || supportsMode(type, doc.mode))
-      && b.category === category && (b.label + " " + category).toLowerCase().includes(query));
+    const entries = Object.entries(inGraph() ? graphNodes : blocks).filter(([type, spec]) => {
+      if (spec.category !== category) return false;
+      return inGraph()
+        ? availableGraphNode(type, doc.mode) && graphNodeSearch(type).includes(query)
+        : supportsMode(type, doc.mode) && (spec.label + " " + category).toLowerCase().includes(query);
+    });
     if (!entries.length) continue;
     const group = el("details");
     group.className = colour;
@@ -126,6 +117,22 @@ function renderLibrary() {
     items.push(group);
   }
   nav.replaceChildren(...(items.length ? items : [el("p", "search", "No matches.")]));
+}
+
+function graphCallLibrary(query) {
+  const graphs = functionsOf(doc).filter(fn => (fn.name + " " + fn.name.replaceAll("_", " ") + " graph call")
+    .toLowerCase().includes(query));
+  if (!graphs.length) return null;
+  const group = el("details", "mint");
+  group.dataset.category = "Graph calls";
+  group.append(el("summary", "", "↗  Graph calls"));
+  for (const fn of graphs) {
+    const entry = button(fn.name, "Add a call to " + fn.name, () => canvas.insert("call", fn.id));
+    entry.className = "lib-block";
+    canvas.makeDraggable(entry, "call", fn.id);
+    group.append(entry);
+  }
+  return group;
 }
 
 function insert(type) {
@@ -344,26 +351,14 @@ function refreshPreview() {
   $("copy").disabled = !!result.issues.length;
   $("undo").disabled = !history.length;
   $("redo").disabled = !future.length;
-  if (inGraph()) {
-    const prefix = currentFunction() ? functionId + "/" : "";
-    canvas.mark(result.issues.filter(i => !prefix || i.id?.startsWith(prefix)).map(i => ({id: i.id?.slice(prefix.length)})));
-  }
-  $("count").textContent = inGraph() ? activeCanvas().nodes.length + " nodes" : countSteps(doc.steps) + " blocks";
-  const fn = currentFunction();
-  const unused = fn && !result.functions.has(fn.id);
-  $("status").textContent = unused
-    ? "Connect a " + fn.name + " node to the flow from Main to include this graph in the script."
-    : result.issues[0]?.message || "Ready to export";
+  if (inGraph()) canvas.mark(result.issues);
+  $("count").textContent = inGraph() ? doc.nodes.length + " nodes" : countSteps(doc.steps) + " blocks";
+  $("status").textContent = result.issues[0]?.message || "Ready to export";
   $("status").classList.toggle("bad", !!result.issues.length);
 }
 
 function refresh() {
   const graph = inGraph();
-  const missingGraph = functionId && !currentFunction();
-  if (missingGraph) {
-    functionId = null;
-    lastCanvas.set(graph, {session, graphId: null});
-  }
   const layout = graph ? "graph" : "behaviour";
   if (displayedMode !== layout) {
     displayedMode = layout;
@@ -371,11 +366,12 @@ function refresh() {
     $("behaviour-tab").setAttribute("aria-pressed", String(!graph));
     $("workspace-title").textContent = graph ? "Graph" : "Behaviours";
     $("document-list-heading").textContent = graph ? "Graphs" : "Behaviours";
-    $("new-canvas").textContent = graph ? "New graph" : "New behaviour";
+    $("new").textContent = graph ? "New graph" : "New";
+    $("new-canvas").parentElement.hidden = graph;
     $("graph-tabs").setAttribute("aria-label", graph ? "Graph canvases" : "Behaviour documents");
     $("title").setAttribute("aria-label",graph ? "Graph name" : "Behaviour name");
     $("title").title = graph ? "Rename graph" : "Rename behaviour";
-    $("document-mode").title = graph ? "Game mode for this document and its reusable graphs" : "Game mode for this behaviour";
+    $("document-mode").title = graph ? "Game mode for this graph and its calls" : "Game mode for this behaviour";
     $("library-title").textContent = graph ? "Node library" : "Block library";
     $("search").placeholder = graph ? "Search nodes…" : "Search blocks…";
     $("search").setAttribute("aria-label", graph ? "Search nodes" : "Search blocks");
@@ -383,25 +379,22 @@ function refresh() {
     $("splitter").setAttribute("aria-label", graph ? "Graph pane width" : "Behaviours pane width");
   }
   $("document-mode").value = activeMode();
+  $("graph-snap").hidden = !graph;
   $("outline").hidden = graph || !doc;
   $("graph-view").hidden = $("graph-controls").hidden = !graph || !doc;
   $("graph-browser").hidden = false;
-  $("new-subgraph").hidden = $("import-subgraph").hidden = !graph || !doc;
-  $("open-subgraph").hidden = !graph || !doc || !closedGraphs().length;
   $("undo").parentElement.hidden = graph || !doc;
-  $("edit-signature").hidden = !currentFunction();
   $("title").closest(".document-head").hidden = !doc;
   $("empty-workspace").hidden = !!doc;
   $("empty-workspace").textContent = graph ? "Create a graph, open a file, or choose a starter." : "Create a behaviour, open a file, or choose a starter.";
   $("filename").value = doc?.filename ?? "";
   $("title").value = doc?.title ?? "";
   $("notes").value = doc?.notes ?? "";
-  $("save").disabled = $("filename").disabled = $("notes").disabled = !doc;
+  $("save").disabled = $("save-as").disabled = $("filename").disabled = $("notes").disabled = !doc;
   renderTabs();
   renderLibrary();
   if (graph && doc) {
     canvas.render();
-    if (missingGraph) showCanvasCamera();
   }
   else {
     canvas.closePopup();
@@ -411,20 +404,20 @@ function refresh() {
   refreshPreview();
 }
 
-function loadDocument(incoming, message, fileName = "", filePath = "") {
+function loadDocument(incoming, message, fileName = "", filePath = "", copyOf = null) {
   const existing = filePath && sessions.find(item => item.filePath?.toLowerCase() === filePath.toLowerCase());
   if (existing) {
-    activateCanvas(existing, null);
+    activateCanvas(existing);
     $("status").textContent = "Already open. Switched to " + existing.doc.title + ".";
     return;
   }
   const draft = {
     id: crypto.randomUUID(), doc: incoming, fileName, filePath, dirty: false,
-    savedSnapshot: JSON.stringify(incoming), savedGraphs: graphSnapshots(incoming), dirtyGraphs: new Set(),
-    history: [], future: [], openGraphs: new Set(), cameras: new Map(),
+    savedSnapshot: JSON.stringify(incoming), history: [], future: [], camera: null,
+    importedGraphs: new Map(), copyOf,
   };
   sessions.push(draft);
-  activateCanvas(draft, null);
+  activateCanvas(draft);
   $("status").textContent = message;
 }
 
@@ -436,17 +429,33 @@ async function fileAction(action) {
   finally { busy = false; $("export").disabled = !result || !!result.issues.length; }
 }
 
-async function save(script) {
+async function save(script, choosePath = false) {
   if (!doc || (script && result.issues.length)) return;
   const snapshot = JSON.stringify(doc);
-  const contents = script ? result.source : JSON.stringify(doc, null, 2) + "\n";
+  const firstGraphSave = !script && inGraph() && !session.fileName;
+  let savedNames;
+  const contentsForName = (name, path) => {
+    if (script) return result.source;
+    if (path && sessions.some(entry => entry !== session && entry.filePath?.toLowerCase() === path.toLowerCase()))
+      throw Error("This file is open in another tab. Choose a different filename.");
+    savedNames = firstGraphSave ? graphNamesForFirstSave(doc, name) : undefined;
+    return JSON.stringify({ ...doc, ...savedNames }, null, 2) + "\n";
+  };
   const stem = /^[a-z][a-z0-9_]{0,63}$/i.test(doc.filename) ? doc.filename : "behaviour";
   const name = stem + (script ? ".gsc" : ".wawvs");
   let destination = name;
-  if (invoke) {
+  if (invoke && !script && !choosePath && session.filePath) {
+    const { filePath, fileName } = session;
+    // Keep the separator when the document lives at a drive root.
+    const folder = filePath.slice(0, -fileName.length);
+    await invoke("save_file", {
+      folder, name: fileName, script: false, stem, contents: contentsForName(fileName), overwrite: true,
+    });
+    destination = filePath;
+  } else if (invoke) {
     const chosen = await pickFile(invoke, {
       action: script ? "Export" : "Save", documentKind: inGraph() ? "graph" : "behaviour",
-      suggested: script ? name : session.fileName || name, stem, contents,
+      suggested: script ? name : session.fileName || name, stem, contentsForName,
     });
     if (!chosen) return;
     destination = chosen.path;
@@ -455,31 +464,48 @@ async function save(script) {
       session.filePath = chosen.path;
     }
   } else {
-    const url = URL.createObjectURL(new Blob([contents], { type: "text/plain;charset=utf-8" }));
+    const download = script ? name : session.fileName || name;
+    const url = URL.createObjectURL(new Blob([contentsForName(download)], { type: "text/plain;charset=utf-8" }));
     const a = el("a");
     a.href = url;
-    a.download = name;
+    a.download = download;
     a.click();
+    if (!script) session.fileName = download;
+    destination = download;
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   if (!script && JSON.stringify(doc) === snapshot) {
-    session.savedSnapshot = snapshot;
-    session.savedGraphs = graphSnapshots(doc);
+    if (savedNames) applySavedGraphNames(savedNames);
+    session.savedSnapshot = JSON.stringify(doc);
     updateDirtyState();
     renderTabs();
   }
   $("status").textContent = (script ? "Exported " : "Saved ") + destination;
 }
 
+function applySavedGraphNames(names) {
+  const changed = Object.keys(names).filter(key => names[key] !== doc[key]);
+  if (!changed.length) return;
+  // Undoing node edits should keep the name that was chosen when the file was saved.
+  for (const stack of [history, future]) {
+    for (const [i, snapshot] of stack.entries()) {
+      const previous = JSON.parse(snapshot);
+      for (const key of changed) {
+        if (previous[key] === doc[key]) previous[key] = names[key];
+      }
+      stack[i] = JSON.stringify(previous);
+    }
+  }
+  Object.assign(doc, names);
+  $("title").value = doc.title;
+  $("filename").value = doc.filename;
+  refreshPreview();
+}
+
 function restore(from, to) {
   if (!from.length) return;
   to.push(JSON.stringify(doc));
-  const previousCanvas = functionId;
-  if (inGraph()) session.cameras.set(previousCanvas, canvas.cameraState());
   session.doc = doc = JSON.parse(from.pop());
-  for (const graphId of session.openGraphs) {
-    if (!functionById(doc, graphId)) session.openGraphs.delete(graphId);
-  }
   selected = null;
   position = { parent: null, after: null };
   fieldSession = null;
@@ -490,6 +516,7 @@ function restore(from, to) {
 $("undo").onclick = () => restore(history, future);
 $("redo").onclick = () => restore(future, history);
 $("save").onclick = () => fileAction(() => save(false));
+$("save-as").onclick = () => fileAction(() => save(false, true));
 $("export").onclick = () => fileAction(() => save(true));
 $("new").onclick = $("new-canvas").onclick = () => fileAction(() => loadDocument(
   inGraph() ? newGraph(activeMode()) : newDocument(activeMode()),
@@ -539,7 +566,7 @@ document.addEventListener("keydown", e => {
   if (e.ctrlKey && !e.altKey && ["o", "s"].includes(e.key.toLowerCase())) {
     e.preventDefault();
     if (document.querySelector("dialog[open]")) return;
-    $(e.key.toLowerCase() === "o" ? "open" : "save").click();
+    $(e.key.toLowerCase() === "o" ? "open" : e.shiftKey ? "save-as" : "save").click();
   }
 });
 enablePaneResizing($("split-view"), $("splitter"));
@@ -550,34 +577,25 @@ enableStarters(activeMode, inGraph, starter => fileAction(() =>
 for (const dialog of document.querySelectorAll(".browser-dialog")) enableDialogResizing(dialog);
 enableSetupResizing(document.querySelector(".preview"), $("setup-splitter"));
 function showCanvasCamera() {
-  const saved = session.cameras.get(functionId);
-  if (saved) canvas.setCamera(saved);
+  if (session.camera) canvas.setCamera(session.camera);
   else canvas.fit();
 }
 
 function renderTabs() {
-  return renderDocumentTabs(sessions.filter(entry => belongsToWorkspace(entry)), session, functionId, {
+  return renderDocumentTabs(sessions.filter(entry => belongsToWorkspace(entry)), session, {
     activate: activateCanvas, close: closeCanvas,
+    dragGraph: (button, entry) => canvas.makeGraphDraggable(button, point => dropGraph(entry, point)),
   });
 }
 
-function closedGraphs() {
-  return doc ? functionsOf(doc).filter(graph => !session.openGraphs.has(graph.id)) : [];
-}
-
-function activateCanvas(entry, graphId, focusTab = false) {
-  if (entry && graphId && !functionById(entry.doc, graphId)) return;
-  if (session && inGraph()) session.cameras.set(functionId, canvas.cameraState());
-  if (entry) {
-    if (graphId) entry.openGraphs.add(graphId);
-    graphWorkspace = entry.doc.kind === "graph";
-  }
+function activateCanvas(entry, focusTab = false) {
+  if (session && inGraph()) session.camera = canvas.cameraState();
+  if (entry) graphWorkspace = entry.doc.kind === "graph";
   session = entry;
   doc = entry?.doc;
-  functionId = graphId;
   history = entry?.history ?? [];
   future = entry?.future ?? [];
-  lastCanvas.set(inGraph(), {session, graphId});
+  lastCanvas.set(inGraph(), session);
   position = { parent: null, after: null };
   selected = fieldSession = null;
   $("search").value = "";
@@ -586,71 +604,69 @@ function activateCanvas(entry, graphId, focusTab = false) {
   if (focusTab) $("graph-tabs").querySelector('[aria-selected="true"]')?.focus({preventScroll: true});
   else if (doc && inGraph()) canvas.focus();
   $("code").scrollTop = 0;
-  if (currentFunction()) {
-    const entry = currentFunction().nodes.find(n => n.type === "entry");
-    selected = lineId(entry.id);
-    markCode(true);
-  }
 }
 
 function openFunction(id) {
-  activateCanvas(session, id);
+  const fn = functionById(doc, id);
+  if (!fn) return;
+  const existing = sessions.find(entry => entry.copyOf?.session === session.id && entry.copyOf.graph === id);
+  if (existing) {
+    activateCanvas(existing);
+    return;
+  }
+  loadDocument(extractGraph(doc, fn), "Opened the graph used by this call.", "", "", { session: session.id, graph: id });
+}
+
+function dropGraph(source, point) {
+  if (busy || !inGraph() || !doc || session === source) return;
+  try {
+    const snapshot = JSON.stringify(source.doc);
+    const previous = session.importedGraphs.get(source.id);
+    const imported = previous?.snapshot === snapshot && functionById(doc, previous.id)
+      ? previous : importGraph(source.doc, doc);
+    if (canvas.insert("call", imported.id, point, { exact: true, copies: imported.copies })) {
+      session.importedGraphs.set(source.id, { id: imported.id, snapshot });
+    }
+  } catch (err) {
+    $("status").textContent = err.message;
+  }
 }
 
 function fallbackDocument() {
   return sessions.findLast(entry => belongsToWorkspace(entry)) ?? null;
 }
 
-function activateFallback(preferred) {
-  const next = preferred ?? fallbackDocument();
-  activateCanvas(next, null, true);
-  if (!next) $("new-canvas").focus();
-}
-
 function closeCanvas(closed) {
   return fileAction(async () => {
-    const {session: entry, graphId, name} = closed;
-    const dirty = graphId ? entry.dirtyGraphs.has(graphId) : entry.dirty;
-    if (dirty) {
+    const {session: entry, name} = closed;
+    if (entry.dirty) {
       const workspace = entry.doc.kind === "graph" ? "Graphs" : "Behaviours";
-      const message = graphId
-        ? name + " has unsaved changes. Closing this tab keeps them in " + documentCanvases(entry)[0].name + "."
-        : name + " in " + workspace + " has unsaved changes.";
-      if (!await confirmAction("Close " + name + "?", message, graphId ? "Close tab" : "Discard and close")) return;
+      if (!await confirmAction("Close " + name + "?", name + " in " + workspace + " has unsaved changes.", "Discard and close")) return;
     }
-    if (graphId) {
-      entry.openGraphs.delete(graphId);
-      if (entry === session) $("open-subgraph").hidden = false;
-    } else sessions.splice(sessions.indexOf(entry), 1);
-    if (entry === session && (!graphId || graphId === functionId)) activateFallback(graphId ? entry : undefined);
-    else renderTabs()?.focus({preventScroll: true});
+    sessions.splice(sessions.indexOf(entry), 1);
+    if (entry === session) {
+      const next = fallbackDocument();
+      activateCanvas(next, true);
+      if (!next) $("new").focus();
+    } else renderTabs()?.focus({preventScroll: true});
   });
 }
 
 function switchWorkspace(graph) {
   if (inGraph() === graph) return;
-  if (session && inGraph()) session.cameras.set(functionId, canvas.cameraState());
+  if (session && inGraph()) session.camera = canvas.cameraState();
   session = null;
   graphWorkspace = graph;
   const previous = lastCanvas.get(graph);
-  const saved = previous?.session && sessions.includes(previous.session) &&
-    (!previous.graphId || previous.session.openGraphs.has(previous.graphId));
-  if (saved) {
-    activateCanvas(previous.session, previous.graphId);
-  } else {
-    activateCanvas(fallbackDocument(), null);
-  }
+  activateCanvas(sessions.includes(previous) ? previous : fallbackDocument());
 }
-const functionUI = functionEditor({root: () => doc, current: currentFunction, open: openFunction,
-  closedGraphs, edit, invoke, run: fileAction, status: msg => { $("status").textContent = msg; },
-  insert: id => canvas.insert("call", id), makeDraggable: (button, id) => canvas.makeDraggable(button, "call", id)});
-const canvas = graphEditor({getDocument: activeCanvas, getRoot: () => doc, openFunction, edit, fieldChange: inputChange,
+const editPorts = graphPorts({ currentGraph: () => doc, edit });
+const canvas = graphEditor({getDocument: () => doc, openFunction, editPorts, edit, fieldChange: inputChange,
   endField: () => { fieldSession = null; }, status: message => { $("status").textContent = message; },
   selectNode: id => {
-    id = lineId(id);
     if (id === selected) return;
     selected = id;
-    markCode(true);
+    markCode(id !== null);
   },
 });
 
@@ -668,7 +684,7 @@ function unsavedDocumentsMessage(entries) {
     const documents = entries.filter(entry => belongsToWorkspace(entry, graph));
     if (!documents.length) continue;
     const list = el("ul");
-    for (const entry of documents) list.append(el("li", "", documentCanvases(entry)[0].name));
+    for (const entry of documents) list.append(el("li", "", documentTitle(entry)));
     message.append(el("h3", "", label), list);
   }
   return message;

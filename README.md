@@ -18,7 +18,13 @@ The editor runs independently of the game and Modtools. **Save as…** writes an
 
 ## Graph workspace
 
-Each launch starts with an empty Graphs workspace. **New**, **Open…** and **Starters…** add documents to the sidebar and open their own tabs in both editors. Documents keep their own undo history, and graphs keep their own reusable graph tabs and canvas positions during the session. Close a document from either the sidebar or its tab. The app warns before closing an unsaved document and lists all unsaved documents by workspace before quitting. **Save as…** saves an editable `.wawvs` document. **Export** writes the active document's script.
+### What belongs in the node library
+
+Graphs combine GSC language primitives with World at War operations. Variables, comparisons, control flow and arrays should be usable on their own and composable into reusable graphs. Gameplay nodes can give common actions readable names. Search should also find those nodes by their GSC names, such as `getEntArray` for **Find entities**. Keep one set of categories based on what the nodes do, such as **Logic**, **Variables**, **Collections** and **Entities**. Behaviours uses guided blocks for common tasks.
+
+Each launch starts with an empty Graphs workspace. **New graph**, **Open…** and **Starters…** add graphs to the sidebar and open one tab per graph. The sidebar lists open graphs. Click a name to switch to its tab, and close the graph from its tab. Each document keeps its own undo history and canvas position during the session. The app warns before closing an unsaved document and lists all unsaved documents by workspace before quitting. **Save as…** saves an editable `.wawvs` document. **Export** writes the active document's script.
+
+**Save** (Ctrl+S) asks for a file on the first save, then writes back to that file. **Save as…** (Ctrl+Shift+S) lets you choose another location or name. On the first save, a file name such as `Array append.wawvs` sets the default graph title to **Array append** and the default GSC filename to `array_append.gsc`. Any title or script filename you already entered is kept.
 
 In **Graph → Starters…**, select an example, then **Open in Graph**:
 
@@ -28,24 +34,30 @@ In **Graph → Starters…**, select an example, then **Open in Graph**:
 
 Drag a node from the library to place it on the canvas or inside a frame. Click a library entry for automatic placement. Connect pins by clicking them in turn or dragging between them. Gold pins control execution from **Main**. Green pins pass values and support multiple consumers. Alt-click a pin to disconnect it. **Branch** has True and False paths and a shared Next output. **For each** exposes its item inside Body and continues at Next. A node must run before another node can use its value.
 
+**Set variable** assigns a named local and can update it later. **Get variable** reads its value at that point in execution. Assign a variable before reading it on every path. **Equal (==)** and **Compare numbers** produce Boolean values. Wire one into **Branch → Condition** to drive its True or False path. Older graphs with the combined **Compare and branch** node still open and export.
+
 Scroll to zoom at the pointer and hold the middle mouse button to pan. Press **Space** on the canvas to search and add a node at the pointer. Use the arrow keys and **Enter** to choose a result. Right-click for graph actions such as **Add node**, **Frame selection**, **Duplicate** or **Disconnect pin**. **Shift+F10** also opens the menu.
 
 Left-click selects an item. Drag on empty space to box-select, or Shift/Ctrl-click to change the selection. Drag selected nodes together. **F** fits the selection or the whole graph. Use **Ctrl+A**, **Ctrl+C/X/V**, **Ctrl+D**, **Delete**, **Ctrl+Z** and **Ctrl+Y** on the canvas. Inside text fields the usual text-editing shortcuts apply.
+
+Click empty canvas to clear the selection and its GSC highlight. **Snap to grid** aligns nodes, frames and comments as you place or move them. A frame and its contents keep their spacing when moved together.
 
 Choose **Frame** to enclose selected items, or create an empty frame and drag nodes into it. Drag the title bar to move its contents together, double-click the title to rename it, and drag the bottom corner to resize. Moving an item out releases it. Deleting just the frame keeps its contents. Choose **Comment** to add an editable note. Frames, comments and group membership are saved in the graph document. The live preview and exported GSC use the executable nodes and wires.
 
 ### Open and reuse graphs
 
-1. Choose **New graph…** in the top half of the sidebar. Name the graph and add the typed inputs and outputs you need. Choose **Start with a copy of Main** to reuse the contents of Main.
-2. Inside the new graph, wire execution from **Inputs** through its nodes to **Return**. Connect each result to its matching Return pin. **Graph pins…** edits the inputs and outputs. Renaming a pin keeps its wires.
-3. Switch back to the document's tab. Add the graph from **Reusable graphs** in the node library and wire its **Run**, **Next**, and data pins. Its card is marked **Reusable graph** and has an **Open graph** button. Select its node to highlight the GSC call and definition. Open reusable graphs appear under their document in the sidebar. A reusable graph is saved with its document. Use **Open reusable graph…** to reopen it after closing its tab.
-4. To reuse a graph in another document, save the original file first. In the destination choose **Import graph…** and pick a reusable graph from the file. It imports a copy of that graph and its dependencies.
+1. Create or open the graph as usual. To accept values, add **Inputs** from **Graph interface** and click **Edit inputs…** on the node. Add **Outputs** and click **Edit outputs…** to return named values. Both nodes are optional. Renaming a pin keeps its wires.
+2. Wire execution from **Main** through the actions. If you added **Outputs**, wire the last action's **Next** to its **Run**, then wire each return value into its matching data pin. **Inputs** passes values through its data pins.
+3. With the source open, switch to the destination graph and drag the source's name from the **Graphs** list into the canvas. Wire the new call's **Run**, **Next** and any exposed data pins. A graph with no inputs or outputs has just the execution pins.
+4. Each call uses a copy saved inside the destination document, including its dependencies. To pick up edits to the source, drag it in again and replace the old call. Use **Open graph** on a call node to inspect a copy in its own tab. Select the call node to highlight the generated GSC call and definition.
 
 Use **Hide GSC** in the toolbar to give the visual editor the full width. **Show GSC** restores the preview and the splitter position.
 
 Use a **Number** or **Text** node to supply a literal argument. For example, give a function a Number input called `duration` and wire it to **Wait → Seconds**. The calling graph then controls the delay.
 
-Calls run synchronously, so a wait inside a function also pauses its caller. Put the call in **Start sequence** when it should run in parallel. A function can return nothing, one value directly, or multiple named values. For multiple outputs the exporter packs the values into one GSC array and unpacks them at the call node. Calls between functions are supported. Recursive calls are excluded.
+**Create array** creates an empty indexed array. **Read array item** and **Set array item** use a whole-number index, starting at zero. To append, send the same array to **Array length** and **Set array item**, then use the length as the index. The setter's **Updated array** pin carries that array after the write. Use **Array** and **Any value** pins to pass an array and an item through a reusable graph.
+
+Calls run synchronously, so a wait inside a graph also pauses its caller. Put the call in **Start sequence** when it should run in parallel. A graph can return nothing, one value directly, or multiple named values. For multiple outputs the exporter packs the values into one GSC array and unpacks them at the call node. Exporting a graph with exposed pins gives it a callable `main` with those arguments and return values. A graph with no data pins keeps the threaded map startup entry point.
 
 ## Starter behaviours
 
@@ -112,13 +124,13 @@ Each write accepts **Text**, **Number** or **Variable**. Choose **Variable** to 
 
 ## Author a behaviour
 
-1. Choose **New** to create a behaviour or **Open…** to load a saved `.wawvs` document in a tab. Edit its title above the editor and its script filename under **Map setup**.
+1. Choose **New** to create a behaviour or **Open…** to load a saved `.wawvs` document in a tab. Switch between open behaviours from the sidebar or their tabs. Close a behaviour from its tab. Edit its title above the editor and its script filename under **Map setup**.
 2. Click a block in the library to insert it. Click an existing row to insert after it, or **+ Add nested step** to insert inside a sequence, condition or loop. Use the arrows to reorder siblings. Undo and redo are beside **Behaviours**.
 3. Use **Find entity** for a unique Radiant targetname or **Find entities** for a group. The **As** field names the result for later rows. Entity, array and path fields suggest names available at that point in the sequence.
 4. Select a row to highlight its generated code. Warnings explain missing values or references. You can save an unfinished document and come back to it.
-5. **Save as…** writes the editable document for later sessions. **Export** writes the script. Expand **Map setup** for the generated integration calls and Radiant targetnames, or to edit designer notes saved in the document.
+5. **Save** (Ctrl+S) writes to the behaviour's open file. On the first save it asks where to put the file. Use **Save as…** to pick a different name or location. **Export** writes the script. Expand **Map setup** for the generated integration calls and Radiant targetnames, or to edit designer notes saved in the document.
 
-In the Windows app, **Open…**, **Save as…** and **Export** use the built-in file picker. Browse from a drive or paste a folder path and press Enter. Double-click a document to open it. The picker remembers the last document folder and GSC export folder separately. Saving over an existing file asks for confirmation.
+In the Windows app, **Open…**, **Save as…** and **Export** use the built-in file picker. Browse from a drive or paste a folder path and press Enter. Double-click a document to open it. The picker remembers the last document folder and GSC export folder separately. Choosing an existing file in **Save as…** or **Export** asks for confirmation.
 
 Drag the top edge of the open **Map setup** panel to make room for notes. With the divider focused, use the up and down arrows to adjust its height. Double-click to restore its default height.
 
