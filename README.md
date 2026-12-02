@@ -1,12 +1,12 @@
 # WaW Visual Scripter
 
-Build behaviours for World at War single player, multiplayer and Zombies. Assemble blocks, see the GSC change as you work, then export one commented script for your map. Made by [phil81334](https://github.com/phil81334) with JavaScript, Rust and Tauri.
+Build scripts for World at War single player, multiplayer and Zombies. Wire nodes in **Graphs** or assemble blocks in **Behaviours**, see the GSC change as you work, then export one commented script for your map. Made by [phil81334](https://github.com/phil81334) with JavaScript, Rust and Tauri.
 
 WaW Visual Scripter is not affiliated with Treyarch, Activision or any modding community.
 
-![The Two-switch puzzle starter open in the maximized Behaviours editor, with its generated GSC on the right](images/preview.png)
+![The Escalator starter open in the Graphs editor, with wired nodes and generated GSC side by side](images/graph-preview.png)
 
-**Popup screenshots** · [Scripting Reference](images/scripting-reference.png) · [Starters](images/starter-browser.png)
+**More screenshots** · [Behaviours](images/preview.png) · [Scripting Reference](images/scripting-reference.png) · [Starters](images/starter-browser.png)
 
 ## Download and run
 
@@ -14,7 +14,7 @@ WaW Visual Scripter is not affiliated with Treyarch, Activision or any modding c
 2. Run it from any folder. If Windows needs the web runtime, install the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download-section).
 3. Open **Starters…** and choose a game mode, or open **Reference…** to look up a function offline. The executable includes 41 behaviour starters, three graph starters and the reference for 458 engine functions and 180 utility functions.
 
-The editor runs independently of the game and Modtools. **Save as…** writes an editable `.wawvs` document. **Export** writes a GSC script for inclusion in your mod. Follow **Map setup** to connect it to your map, then build and playtest with your normal WaW tools. The editor checks block inputs and variable references. Asset availability, Radiant targetnames and gameplay still need checking in your map.
+The editor runs independently of the game and Modtools. **Save** and **Save as…** write editable `.wawvs` documents. **Export** writes a GSC script for inclusion in your mod. Follow **Map setup** to connect it to your map, then build and playtest with your normal WaW tools. The editor checks inputs, connections and variable references. Asset availability, Radiant targetnames and gameplay still need checking in your map.
 
 ## Graph workspace
 
@@ -26,7 +26,7 @@ Each launch starts with an empty Graphs workspace. **New graph**, **Open…** an
 
 **Save** (Ctrl+S) asks for a file on the first save, then writes back to that file. **Save as…** (Ctrl+Shift+S) lets you choose another location or name. On the first save, a file name such as `Array append.wawvs` sets the default graph title to **Array append** and the default GSC filename to `array_append.gsc`. Any title or script filename you already entered is kept.
 
-In **Graph → Starters…**, select an example, then **Open in Graph**:
+In **Graphs → Starters…**, select an example, then **Open in Graph**:
 
 - [Random player weapon](ui/graphs/random_player_weapon.wawvs) (Zombies) waits for the starting players, checks the list length and selects one player. The same winner feeds the loadout, weapon and name nodes. Change the weapon ID in **Give weapon** or the announcement in **Show message**.
 - [Escalator](ui/graphs/escalator.wawvs) (all three modes) builds a rounded path between two Radiant markers. **For each** starts a worker for each tread. Change the marker targetnames, turn radius or travel speed. **Map setup** lists the required entities.
@@ -187,13 +187,14 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 node --test
 ```
 
-With Playwright available to Node, run `node tools/verify-file-picker.cjs` to check the release executable. The test saves a behaviour, checks overwrite confirmation, then reopens the file in a fresh instance and compares the exported GSC with the original preview. Its files and WebView2 profiles stay under `.local/verification`.
+With Playwright available to Node, run `node tools/verify-file-picker.cjs release/v0.3.0/waw-visual-scripter.exe` to check the packaged executable. It verifies Save and Save As, reopens a saved behaviour in a fresh instance and compares the exported GSC with the editor preview. Its files and WebView2 profiles stay under `.local/verification`.
 
 ## Project layout
 
 | Directory | Contents |
 | --- | --- |
-| [ui/](ui/) | Behaviours editor, block library, GSC generator and file picker |
+| [ui/](ui/) | Graphs and Behaviours editors, GSC generator and file picker |
+| [ui/graphs/](ui/graphs/) | Editable starter graphs |
 | [ui/examples/](ui/examples/) | Editable starter behaviours |
 | [ui/reference/](ui/reference/) | Offline function entries and stock script citations |
 | [src-tauri/](src-tauri/) | Windows host, file operations and Cargo lockfile |

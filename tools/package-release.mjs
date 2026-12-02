@@ -27,7 +27,10 @@ const sourceInputs = [
 function archive() {
   if (!existsSync(built)) throw Error("Build the release executable first: " + built);
   const destination = join(release, exe);
-  if (existsSync(destination) && existsSync(join(release, "release-info.md"))) {
+  const record = join(release, "release-info.md");
+  // A prepared release has a local record before the GitHub release goes live.
+  const archived = existsSync(record) && !/^- Published: Pending\.\r?$/m.test(readFileSync(record, "utf8"));
+  if (existsSync(destination) && archived) {
     if (digest(destination) !== digest(built)) {
       throw Error(tag + " is archived. Choose a new version to package the changed executable under release/.");
     }

@@ -67,6 +67,7 @@ async function verify() {
   const speed = page => page.getByLabel("Follow path Units/s");
   await launch("profile", async page => {
     await page.locator("#behaviour-tab").click();
+    assert.equal(await page.locator("#new-canvas").textContent(), "New behaviour");
     await page.locator("#open-starters").click();
     await page.locator('[data-filename="escalator"]').click();
     await page.locator("#use-starter").click();
@@ -159,8 +160,21 @@ async function verifyGraphFirstSave() {
     await page.locator("#picker-status").filter({ hasText: "This file is open in another tab." }).waitFor();
     await click("picker-cancel");
     assert.equal(fromDisk(name).title, "Array append renamed");
+
+    await click("open-starters");
+    await page.locator('[data-filename="count_group"]').click();
+    await click("use-starter");
+    await button("Open count_group graph").evaluate(node => node.click());
+    await page.getByRole("tab", { name: "count_group", exact: true, selected: true }).waitFor();
+    const callable = (await page.locator("#code .code-text").allTextContents()).join("\n") + "\n";
+    const setupCall = "result = maps\\count_group::main(items);";
+    assert.ok(callable.includes(setupCall));
+    await pick(page, "export", "group_size.gsc");
+    await pickerClosed();
+    assert.equal(fs.readFileSync(path.join(folder, "group_size.gsc"), "utf8"),
+      callable.replace(setupCall, "result = maps\\group_size::main(items);"));
   });
-  console.log("PASS: first graph save names the graph and script, Ctrl+S writes to the open file, and Save As respects other tabs.");
+  console.log("PASS: graph naming, direct Save, Save As protection and renamed exports with arguments.");
 }
 
 verify().then(verifyGraphFirstSave).catch(error => { console.error(error); process.exitCode = 1; });
