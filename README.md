@@ -4,9 +4,9 @@ Build scripts for World at War single player, multiplayer and Zombies. Wire node
 
 WaW Visual Scripter is not affiliated with Treyarch, Activision or any modding community.
 
-![The Escalator starter open in the Graphs editor, with wired nodes and generated GSC side by side](images/graph-preview.png)
+![The Escalator starter in the maximized Graphs workspace, with wired nodes alongside generated GSC](images/graphs-workspace.jpg)
 
-**More screenshots** · [Behaviours](images/preview.png) · [Scripting Reference](images/scripting-reference.png) · [Starters](images/starter-browser.png)
+**More screenshots** · [Behaviours workspace](images/behaviours-workspace.jpg) · [Engine Functions scripting reference](images/engine-functions-reference.jpg)
 
 ## Download and run
 
